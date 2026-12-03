@@ -1,0 +1,114 @@
+using System.Security.Claims;
+using System.Text.Json.Serialization;
+using BookADeal.Api.Data;
+using BookADeal.Api.Domain;
+using BookADeal.Api.Endpoints;
+using BookADeal.Api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ---------- Configuration ----------
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
+if (jwt.SigningKey.Length < 32)
+    throw new InvalidOperationException("Set Jwt:SigningKey (32+ characters) in user secrets or an environment variable.");
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+
+// ---------- Services ----------
+builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddDataProtection();
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddSingleton<DealTokenService>();
+builder.Services.AddScoped<SettingsService>();
+builder.Services.AddScoped<StayService>();
+builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<OfferService>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddHostedService<BackgroundJobs>();
+
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwt.Issuer,
+            ValidAudience = jwt.Audience,
+            IssuerSigningKey = jwt.Key(),
+            NameClaimType = ClaimTypes.Name,
+            RoleClaimType = ClaimTypes.Role,
+        };
+        o.Events = new JwtBearerEvents
+        {
+            // A suspended account loses access straight away, not when its token runs out.
+            OnTokenValidated = async ctx =>
+            {
+                var db = ctx.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var id = int.TryParse(ctx.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var n) ? n : 0;
+                var user = await db.Users.AsNoTracking().Where(u => u.Id == id).Select(u => new { u.IsSuspended, u.Role }).FirstOrDefaultAsync();
+                if (user is null || user.IsSuspended) ctx.Fail("Account unavailable.");
+                else if (ctx.Principal?.IsInRole(user.Role.ToString()) != true) ctx.Fail("Role changed. Sign in again.");
+            },
+        };
+    });
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(OwnerEndpoints.Policy, p => p.RequireRole(nameof(UserRole.Owner), nameof(UserRole.Admin)))
+    .AddPolicy(AdminEndpoints.Policy, p => p.RequireRole(nameof(UserRole.Admin)));
+
+var app = builder.Build();
+
+// ---------- Database ----------
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.EnsureCreatedAsync();
+    if (app.Configuration.GetValue("Seed:DemoData", true))
+        await SeedData.EnsureSeededAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>());
+}
+
+// ---------- Pipeline ----------
+app.UseExceptionHandler(e => e.Run(async ctx =>
+{
+    var error = ctx.Features.Get<IExceptionHandlerFeature>()?.Error;
+    var (status, message) = error switch
+    {
+        AppException a => (a.StatusCode, a.Message),
+        BadHttpRequestException b => (b.StatusCode, "Some of the details sent were not valid."),
+        _ => (StatusCodes.Status500InternalServerError, "Something went wrong. Please try again."),
+    };
+    if (status >= 500) app.Logger.LogError(error, "Unhandled error");
+    ctx.Response.StatusCode = status;
+    await ctx.Response.WriteAsJsonAsync(new { error = message });
+}));
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(UploadEndpoints.Folder(app.Environment)),
+    RequestPath = "/uploads",
+});
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapPublicEndpoints();
+app.MapGuestEndpoints();
+app.MapOwnerEndpoints();
+app.MapAdminEndpoints();
+app.MapUploadEndpoints();
+
+// The built React app is copied to wwwroot. Any non-API route falls back to it.
+app.MapFallback("/api/{**rest}", () => Results.NotFound(new { error = "Not found." }));
+app.MapFallbackToFile("index.html");
+
+app.Run();
+
+public partial class Program;

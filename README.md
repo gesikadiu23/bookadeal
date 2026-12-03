@@ -1,0 +1,81 @@
+# bookadeal.com
+
+A booking site where guests search **with a budget** and owners decide how far below their list price they will go.
+
+- **Within budget**: the list price fits. The guest pays the list price.
+- **Instant deal (tier 1)**: the list price is above the budget, but the owner's *instant approval* discount covers it. The guest pays **their budget** and the booking is confirmed straight away (e.g. a €120 room that auto-approves €100 shows as "€20 off").
+- **Special deal (tier 2)**: the budget is between the instant floor and the owner's *manual approval* floor. The guest sees an **anonymous card** (type, area, stars, rating, facilities; no name or photos) and can send their budget as an offer to one or many of them at once. The owner can **accept, decline or counter**. The first offer that becomes a booking wins, and the rest of that batch is withdrawn.
+- Below every floor: not shown.
+
+Tier percentages apply to **each night's price** (calendar overrides such as weekends carry through). Floors never leave the API in a guest-facing response.
+
+## Stack
+
+| Part | Tech |
+|---|---|
+| API | ASP.NET Core (.NET 10) minimal APIs, EF Core 10 + SQLite, JWT auth |
+| Web | React 19 + TypeScript + Vite, React Router, lucide icons, hand-written CSS on the Microsoft Teams (Fluent 2) palette |
+| Tests | xUnit: pricing rules and the offer flow against in-memory SQLite |
+
+```
+src/BookADeal.Api/
+  Domain/Entities.cs         users, properties, calendar, bookings, offers, reviews, settings
+  Pricing/PricingEngine.cs   quotes, tier floors, classification (the core rules)
+  Services/                  stays & availability, bookings, offers, deal tokens, auth, background jobs
+  Endpoints/                 public, guest, owner (/api/owner), admin (/api/admin), uploads
+  Data/SeedData.cs           demo data: ~45 listings across Albania, past stays, open offers
+tests/BookADeal.Tests/       28 tests
+web/src/
+  pages/                     guest site: home → refine (optional) → results → property → confirm
+  pages/owner/               host portal: dashboard, listings + editor (tiers, photos, calendar), offers, bookings
+  pages/admin/               admin panel: overview, properties, users, bookings, offers, settings
+```
+
+## Run it locally
+
+Prerequisites: .NET 10 SDK and Node 20+.
+
+```powershell
+dotnet run --project src/BookADeal.Api
+```
+
+```powershell
+cd web; npm install; npm run dev
+```
+
+Open http://localhost:5173. The API listens on http://localhost:5080 and Vite proxies `/api` and `/uploads` to it. The SQLite database (`src/BookADeal.Api/bookadeal.db`) is created and seeded on first start; delete it to start over.
+
+### Demo accounts
+
+All use the password `Bookadeal!2026` (development seed only). In development the sign-in page also has one-click buttons for them.
+
+| Role | Email |
+|---|---|
+| Guest | guest@bookadeal.test |
+| Host | owner@bookadeal.test (also elira@, gentian@, blerina@) |
+| Admin | admin@bookadeal.test |
+
+Try the brief's example: search **Tirana**, 3 nights, budget **€300**. You get stays within budget, instant deals (Skanderbeg Square Hotel: €360 → €300) and one hidden special deal you can send an offer to. Sign in as `elira@bookadeal.test` to answer it.
+
+### Tests
+
+```powershell
+dotnet test
+```
+
+### Single-process build
+
+```powershell
+cd web; npm run build
+```
+
+This writes the app into `src/BookADeal.Api/wwwroot`, so `dotnet run --project src/BookADeal.Api` serves the site and the API together on port 5080.
+
+## Before going to production
+
+- Set `Jwt:SigningKey` (32+ characters) through user secrets or an environment variable; the development key lives in `appsettings.Development.json` only.
+- Swap SQLite for SQL Server or Postgres, and `EnsureCreated` for EF migrations (remove the decimal→double conversion in `AppDbContext`).
+- Payments are "pay at the property" for now; there is no card capture or hold yet.
+- Uploaded photos go to `App_Data/uploads` on disk; move them to blob storage.
+- Demo photos are hot-linked from Unsplash; replace them with your own.
+- Consider rate-limiting search per guest, so nobody can probe owners' floors by repeatedly searching with lower budgets.

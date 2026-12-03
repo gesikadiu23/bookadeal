@@ -1,0 +1,225 @@
+/* Host portal and admin panel shell. Teams-style dark rail + light canvas. */
+
+.portal {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--canvas);
+}
+
+.portal-rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 14px;
+  background: linear-gradient(180deg, var(--brand-10) 0%, var(--brand-20) 100%);
+  color: #e6e6f5;
+  overflow-y: auto;
+}
+.portal-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 10px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 8px;
+}
+.portal-name {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand-140);
+  background: rgba(127, 133, 245, 0.16);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.portal-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.portal-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #c8c8dc;
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s;
+}
+.portal-link svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.portal-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+.portal-link.active {
+  background: rgba(127, 133, 245, 0.2);
+  color: #fff;
+}
+.portal-link.active::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--brand-100);
+}
+.portal-count {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--brand-100);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.portal-rail-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.portal-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px 0;
+}
+.portal-user .avatar {
+  background: var(--brand-100);
+  color: #fff;
+}
+.portal-user-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+.portal-user-text b {
+  font-size: 13px;
+  color: #fff;
+  font-weight: 600;
+}
+.portal-user-text span {
+  font-size: 11px;
+  color: #a9a9c4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.portal-signout {
+  border: 0;
+  background: transparent;
+  color: #a9a9c4;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.portal-signout:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.portal-signout svg {
+  width: 16px;
+  height: 16px;
+}
+
+.portal-main {
+  min-width: 0;
+  padding: 28px 36px 56px;
+}
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.page-header h1 {
+  font-size: 26px;
+}
+.page-header p {
+  margin-top: 4px;
+}
+
+/* Section spacing inside portal pages */
+.portal-section + .portal-section {
+  margin-top: 24px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.toolbar .input,
+.toolbar .select {
+  height: 34px;
+}
+.toolbar .search {
+  max-width: 280px;
+}
+
+.logo-inverted .logo-word {
+  color: #fff;
+}
+.logo-inverted .logo-tld {
+  color: #a9a9c4;
+}
+
+@media (max-width: 900px) {
+  .portal {
+    grid-template-columns: 1fr;
+  }
+  .portal-rail {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 12px;
+  }
+  .portal-brand {
+    border: 0;
+    padding: 0 8px;
+    margin: 0;
+  }
+  .portal-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .portal-link.active::before {
+    display: none;
+  }
+  .portal-rail-foot {
+    display: none;
+  }
+  .portal-main {
+    padding: 20px 16px 40px;
+  }
+}

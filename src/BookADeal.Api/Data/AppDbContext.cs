@@ -1,0 +1,54 @@
+using BookADeal.Api.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace BookADeal.Api.Data;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Property> Properties => Set<Property>();
+    public DbSet<CalendarDay> CalendarDays => Set<CalendarDay>();
+    public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<Offer> Offers => Set<Offer>();
+    public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<PlatformSettings> Settings => Set<PlatformSettings>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder builder)
+    {
+        // SQLite has no decimal type. Storing money as REAL keeps comparisons and sums in SQL.
+        // Remove these two lines when moving to SQL Server or Postgres.
+        builder.Properties<decimal>().HaveConversion<double>();
+        builder.Properties<decimal?>().HaveConversion<double?>();
+        builder.Properties<Enum>().HaveConversion<string>();
+    }
+
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        b.Entity<User>().HasIndex(u => u.Email).IsUnique();
+
+        b.Entity<Property>(e =>
+        {
+            e.HasOne(p => p.Owner).WithMany(u => u.Properties).HasForeignKey(p => p.OwnerId);
+            e.HasIndex(p => new { p.City, p.Status });
+        });
+
+        b.Entity<CalendarDay>().HasIndex(d => new { d.PropertyId, d.Date }).IsUnique();
+
+        b.Entity<Booking>(e =>
+        {
+            e.HasIndex(x => x.Reference).IsUnique();
+            e.HasIndex(x => new { x.PropertyId, x.CheckIn, x.CheckOut });
+            e.HasOne(x => x.Guest).WithMany().HasForeignKey(x => x.GuestId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Review).WithOne(r => r.Booking).HasForeignKey<Review>(r => r.BookingId);
+        });
+
+        b.Entity<Offer>(e =>
+        {
+            e.HasIndex(x => x.BatchId);
+            e.HasIndex(x => new { x.PropertyId, x.Status });
+            e.HasOne(x => x.Guest).WithMany().HasForeignKey(x => x.GuestId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<Review>().HasOne(r => r.Guest).WithMany().HasForeignKey(r => r.GuestId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

@@ -1,0 +1,22 @@
+## .NET
+bin/
+obj/
+*.user
+.vs/
+.idea/
+TestResults/
+
+## Local data
+src/BookADeal.Api/bookadeal.db*
+src/BookADeal.Api/App_Data/
+
+## Front-end build output (copied into the API by `npm run build`)
+src/BookADeal.Api/wwwroot/
+
+## Node
+web/node_modules/
+web/dist/
+*.log
+
+## Claude Code local settings
+.claude/settings.local.json
