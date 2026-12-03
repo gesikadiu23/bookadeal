@@ -43,6 +43,8 @@ export interface Destination {
   fromPrice: number;
   image: string | null;
   tags: string[];
+  /** Cover photos of the city's listings, best rated first. */
+  gallery: string[];
 }
 
 export interface PropertyCard {

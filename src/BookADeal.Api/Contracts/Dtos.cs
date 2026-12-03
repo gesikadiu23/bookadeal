@@ -10,7 +10,8 @@ public record AuthResponse(string Token, UserDto User);
 
 // ---------- Catalogue ----------
 public record MetaDto(IReadOnlyList<string> Facilities, IReadOnlyList<string> Tags, IReadOnlyList<string> Types, IReadOnlyList<string> Cities, decimal MaxDiscountPercent);
-public record DestinationDto(string City, string Country, int PropertyCount, decimal FromPrice, string? Image, IReadOnlyList<string> Tags);
+/// <param name="Gallery">Cover photos of the city's listings, best rated first, for the home page carousel.</param>
+public record DestinationDto(string City, string Country, int PropertyCount, decimal FromPrice, string? Image, IReadOnlyList<string> Tags, IReadOnlyList<string> Gallery);
 
 // ---------- Search ----------
 public enum ResultKind { Standard, Instant }

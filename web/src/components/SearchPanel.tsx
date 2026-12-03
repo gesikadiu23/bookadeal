@@ -19,7 +19,16 @@ function loadDestinations() {
  * The main search: where, when, budget, who. On the home page it leads to the optional refine step;
  * on the results page (compact) it searches again straight away and keeps the filters.
  */
-export function SearchPanel({ initial, compact = false }: { initial: SearchState; compact?: boolean }) {
+export function SearchPanel({
+  initial,
+  compact = false,
+  onCityChange,
+}: {
+  initial: SearchState;
+  compact?: boolean;
+  /** Called with whatever is in the Where field as it changes (the home page uses it for the hero photos). */
+  onCityChange?: (city: string) => void;
+}) {
   const navigate = useNavigate();
   const [s, setS] = useState<SearchState>(initial);
   const [budgetText, setBudgetText] = useState(initial.budget ? String(initial.budget) : "");
@@ -38,6 +47,10 @@ export function SearchPanel({ initial, compact = false }: { initial: SearchState
   useEffect(() => {
     loadDestinations().then(setDestinations);
   }, []);
+
+  useEffect(() => {
+    onCityChange?.(s.city);
+  }, [s.city, onCityChange]);
 
   useEffect(() => {
     const close = (e: MouseEvent) => {

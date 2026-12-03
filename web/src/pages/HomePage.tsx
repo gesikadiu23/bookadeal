@@ -1,44 +1,75 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Clock, EyeOff, Zap } from "lucide-react";
+import { HeroCarousel, type HeroSlide } from "../components/HeroCarousel";
 import { SearchPanel } from "../components/SearchPanel";
 import { api, toQuery } from "../lib/api";
 import { dateRange, money, plural } from "../lib/format";
-import { destinationImage, heroImages } from "../lib/images";
+import { destinationImage, heroImages, sized } from "../lib/images";
 import { defaultSearch, recentSearches, searchQuery } from "../lib/search";
 import type { Destination } from "../lib/types";
 import { useAsync } from "../lib/useAsync";
+
+/** "Sarande" matches "Sarandë", "TIRANA" matches "Tirana". */
+const normalize = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .trim()
+    .toLowerCase();
+
+const unique = (slides: HeroSlide[]) => slides.filter((s, i) => slides.findIndex((x) => x.src === s.src) === i);
+
+/**
+ * Hero photos: the city typed or picked in Where (its scenery, then its listings' cover photos),
+ * or, before a city is chosen, a tour of every destination.
+ */
+function heroSlides(destinations: Destination[] | undefined, city: string): HeroSlide[] {
+  const all = destinations ?? [];
+  const picked = city ? all.find((d) => normalize(d.city) === normalize(city)) : undefined;
+
+  if (picked) {
+    const detail = `${plural(picked.propertyCount, "stay")} from ${money(picked.fromPrice)} a night`;
+    return unique([
+      { src: destinationImage(picked.city, picked.image) ?? heroImages.main, place: picked.city, detail },
+      ...picked.gallery.map((url) => ({ src: sized(url, 1600)!, place: picked.city, detail })),
+    ]);
+  }
+
+  return unique([
+    { src: heroImages.main, place: "Albania", detail: all.length ? `${all.length} destinations` : undefined },
+    ...all.map((d) => ({
+      src: destinationImage(d.city, d.image) ?? heroImages.main,
+      place: d.city,
+      detail: `from ${money(d.fromPrice)} a night`,
+    })),
+  ]);
+}
 
 export default function HomePage() {
   const initial = useMemo(defaultSearch, []);
   const destinations = useAsync(() => api.get<Destination[]>("/api/destinations"), []);
   const recent = useMemo(recentSearches, []);
+  const [city, setCity] = useState("");
+  const slides = useMemo(() => heroSlides(destinations.data, city), [destinations.data, city]);
+  const pickedCity = slides[0]?.place !== "Albania" ? slides[0]?.place : undefined;
 
   return (
     <>
       <section className="hero">
         <div className="container">
-          <div className="hero-frame">
-            <div className="hero-side">
-              <img src={heroImages.left} alt="" />
+          <HeroCarousel slides={slides}>
+            <div className="hero-copy">
+              <span className="eyebrow">{pickedCity ? `Stays in ${pickedCity}` : "Stays across Albania"}</span>
+              <h1>Name your price. We'll find the stay.</h1>
+              <p>
+                Tell us your budget. See every place that fits it, plus better places whose owners are ready to drop their
+                price to meet yours.
+              </p>
             </div>
-            <div className="hero-main">
-              <img src={heroImages.main} alt="A resort pool at sunset" />
-              <div className="hero-copy">
-                <span className="eyebrow">Stays across Albania</span>
-                <h1>Name your price. We'll find the stay.</h1>
-                <p>
-                  Tell us your budget. See every place that fits it, plus better places whose owners are ready to drop
-                  their price to meet yours.
-                </p>
-              </div>
-            </div>
-            <div className="hero-side">
-              <img src={heroImages.right} alt="" />
-            </div>
-          </div>
+          </HeroCarousel>
           <div className="hero-search">
-            <SearchPanel initial={initial} />
+            <SearchPanel initial={initial} onCityChange={setCity} />
           </div>
 
           <div className="tier-strip">

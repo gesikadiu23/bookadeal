@@ -54,7 +54,8 @@ public static class PublicEndpoints
                 .Select(g => new DestinationDto(
                     g.Key.City, g.Key.Country, g.Count(), g.Min(p => p.BasePricePerNight),
                     g.OrderByDescending(p => p.Rating).SelectMany(p => p.Photos).FirstOrDefault(),
-                    g.SelectMany(p => p.Tags).GroupBy(t => t).OrderByDescending(t => t.Count()).Take(3).Select(t => t.Key).ToList()))
+                    g.SelectMany(p => p.Tags).GroupBy(t => t).OrderByDescending(t => t.Count()).Take(3).Select(t => t.Key).ToList(),
+                    g.OrderByDescending(p => p.Rating).Select(p => p.Photos.FirstOrDefault()).OfType<string>().Distinct().Take(8).ToList()))
                 .OrderByDescending(d => d.PropertyCount)
                 .ToList();
         });

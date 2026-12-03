@@ -429,16 +429,25 @@
 }
 .hero-side {
   height: 420px;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-xl);
   overflow: hidden;
   opacity: 0.55;
   filter: saturate(0.85);
+  background: var(--brand-160);
+  cursor: pointer;
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
 }
-.hero-side img,
-.hero-main img {
+.hero-side:hover {
+  opacity: 0.8;
+  transform: scale(1.02);
+}
+.hero-side img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  animation: fade 0.8s var(--ease);
 }
 .hero-main {
   position: relative;
@@ -446,12 +455,107 @@
   border-radius: var(--radius-xl);
   overflow: hidden;
   box-shadow: var(--shadow-3);
+  background: var(--brand-10);
 }
 .hero-main::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(43, 43, 64, 0.1) 0%, rgba(43, 43, 64, 0.25) 45%, rgba(43, 43, 64, 0.82) 100%);
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(43, 43, 64, 0.35) 0%, rgba(43, 43, 64, 0.1) 22%, rgba(43, 43, 64, 0.25) 45%, rgba(43, 43, 64, 0.82) 100%);
+}
+/* Slides are stacked and cross-fade; the active one slowly zooms in. */
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1);
+  transition: opacity 1s var(--ease), transform 7s linear;
+}
+.hero-slide.active {
+  opacity: 1;
+  transform: scale(1.07);
+}
+.hero-place {
+  position: absolute;
+  z-index: 3;
+  top: 20px;
+  left: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 220px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--brand-10);
+  font-size: 13px;
+  box-shadow: var(--shadow-2);
+  white-space: nowrap;
+  overflow: hidden;
+  animation: fade 0.5s var(--ease);
+}
+.hero-place svg {
+  color: var(--brand);
+  flex: none;
+}
+.hero-place span {
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero-place span::before {
+  content: "·";
+  margin: 0 6px 0 2px;
+}
+.hero-controls {
+  position: absolute;
+  z-index: 3;
+  top: 18px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(43, 43, 64, 0.45);
+  backdrop-filter: blur(10px);
+}
+.hero-controls > button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+}
+.hero-controls > button:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+.hero-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hero-dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: width 0.3s var(--ease), background 0.3s;
+}
+.hero-dots button[aria-selected="true"] {
+  width: 20px;
+  background: #fff;
 }
 .hero-copy {
   position: absolute;
@@ -461,8 +565,11 @@
   bottom: 120px;
   color: #fff;
 }
+.hero-copy {
+  text-shadow: 0 2px 18px rgba(20, 20, 40, 0.45);
+}
 .hero-copy .eyebrow {
-  color: var(--brand-140);
+  color: var(--brand-150);
 }
 .hero-copy h1 {
   color: #fff;
@@ -1863,6 +1970,16 @@
   }
   .hero-copy h1 {
     font-size: 34px;
+  }
+  .hero-dots {
+    display: none;
+  }
+  .hero-place {
+    left: 16px;
+    max-width: calc(100% - 120px);
+  }
+  .hero-controls {
+    right: 14px;
   }
   .tier-strip,
   .summary-strip,
