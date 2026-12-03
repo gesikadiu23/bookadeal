@@ -158,12 +158,10 @@ public static class AdminEndpoints
         var accepted = offers.Count(s => s is OfferStatus.Accepted or OfferStatus.CounterAccepted);
 
         // Bucket by the platform's local day (Tirana), like every other date on the site.
-        var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Tirane");
-        DateOnly LocalDay(DateTime utc) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), tz));
         var today = Clock.Today;
         var last30 = Enumerable.Range(0, 30).Select(i => today.AddDays(i - 29)).Select(d =>
         {
-            var day = bookings.Where(b => LocalDay(b.CreatedAt) == d).ToList();
+            var day = bookings.Where(b => Clock.LocalDay(b.CreatedAt) == d).ToList();
             return new DailyPointDto(d, day.Count, day.Sum(b => b.PaidTotal));
         }).ToList();
 

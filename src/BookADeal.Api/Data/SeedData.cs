@@ -12,6 +12,7 @@ namespace BookADeal.Api.Data;
 /// </summary>
 public static class SeedData
 {
+    /// <summary>Development default. Deployments set Seed:DemoPassword (or get a random one).</summary>
     public const string DemoPassword = "Bookadeal!2026";
 
     private const string U = "https://images.unsplash.com/photo-";
@@ -130,7 +131,7 @@ public static class SeedData
         (10, "Stunning! The photos don't do it justice."),
     ];
 
-    public static async Task EnsureSeededAsync(AppDbContext db, IPasswordHasher<User> hasher)
+    public static async Task EnsureSeededAsync(AppDbContext db, IPasswordHasher<User> hasher, string password = DemoPassword)
     {
         if (await db.Users.AnyAsync()) return;
 
@@ -142,7 +143,7 @@ public static class SeedData
         User NewUser(string name, string email, UserRole role, int daysAgo)
         {
             var u = new User { FullName = name, Email = email, Role = role, CreatedAt = DateTime.UtcNow.AddDays(-daysAgo) };
-            u.PasswordHash = hasher.HashPassword(u, DemoPassword);
+            u.PasswordHash = hasher.HashPassword(u, password);
             db.Users.Add(u);
             return u;
         }

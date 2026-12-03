@@ -71,6 +71,20 @@ cd web; npm run build
 
 This writes the app into `src/BookADeal.Api/wwwroot`, so `dotnet run --project src/BookADeal.Api` serves the site and the API together on port 5080.
 
+## Deploy to Render
+
+The repo has a [`Dockerfile`](Dockerfile) (builds the React app and the API into one container) and a [`render.yaml`](render.yaml) Blueprint.
+
+1. Push this repo to GitHub (a private repo is fine).
+2. On [render.com](https://render.com), sign in with GitHub, then **New → Blueprint**, pick the repo and **Apply**.
+3. Render builds the image (about 5–10 minutes the first time) and serves it at `https://bookadeal-xxxx.onrender.com`. Every push to `main` redeploys.
+
+Render generates two secrets on the service's **Environment** tab:
+- `Jwt__SigningKey` signs sign-in tokens.
+- `Seed__DemoPassword` is the password of all the demo accounts on the deployed site. The development password in this README does **not** work there, and the sign-in page has no demo buttons in production builds.
+
+On the free plan the service sleeps after 15 minutes without visitors (the next visit takes about 30 seconds), and the SQLite database and uploaded photos are wiped on every deploy or restart: the demo data is re-seeded, but anything created on the site is lost. For a lasting demo, use a paid plan with a persistent disk mounted at `/app/App_Data`, or switch to Postgres.
+
 ## Before going to production
 
 - Set `Jwt:SigningKey` (32+ characters) through user secrets or an environment variable; the development key lives in `appsettings.Development.json` only.

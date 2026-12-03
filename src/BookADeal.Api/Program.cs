@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 using BookADeal.Api.Data;
 using BookADeal.Api.Domain;
@@ -12,6 +13,10 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Hosts like Render tell the app which port to listen on.
+if (Environment.GetEnvironmentVariable("PORT") is { Length: > 0 } port)
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 // ---------- Configuration ----------
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
@@ -71,23 +76,37 @@ await using (var scope = app.Services.CreateAsyncScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.EnsureCreatedAsync();
     if (app.Configuration.GetValue("Seed:DemoData", true))
-        await SeedData.EnsureSeededAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>());
+    {
+        // Outside development the demo accounts never use the password from the source code.
+        var password = app.Configuration["Seed:DemoPassword"];
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            password = app.Environment.IsDevelopment() ? SeedData.DemoPassword : Convert.ToBase64String(RandomNumberGenerator.GetBytes(18));
+            if (!app.Environment.IsDevelopment())
+                app.Logger.LogWarning("Seed:DemoPassword is not set; demo accounts got a random password nobody knows.");
+        }
+        await SeedData.EnsureSeededAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(), password);
+    }
 }
 
 // ---------- Pipeline ----------
-app.UseExceptionHandler(e => e.Run(async ctx =>
+app.UseExceptionHandler(new ExceptionHandlerOptions
 {
-    var error = ctx.Features.Get<IExceptionHandlerFeature>()?.Error;
-    var (status, message) = error switch
+    // Expected failures (wrong password, dates taken…) are answers, not errors: keep them out of the error log.
+    SuppressDiagnosticsCallback = c => c.Exception is AppException or BadHttpRequestException,
+    ExceptionHandler = async ctx =>
     {
-        AppException a => (a.StatusCode, a.Message),
-        BadHttpRequestException b => (b.StatusCode, "Some of the details sent were not valid."),
-        _ => (StatusCodes.Status500InternalServerError, "Something went wrong. Please try again."),
-    };
-    if (status >= 500) app.Logger.LogError(error, "Unhandled error");
-    ctx.Response.StatusCode = status;
-    await ctx.Response.WriteAsJsonAsync(new { error = message });
-}));
+        var error = ctx.Features.Get<IExceptionHandlerFeature>()?.Error;
+        var (status, message) = error switch
+        {
+            AppException a => (a.StatusCode, a.Message),
+            BadHttpRequestException b => (b.StatusCode, "Some of the details sent were not valid."),
+            _ => (StatusCodes.Status500InternalServerError, "Something went wrong. Please try again."),
+        };
+        ctx.Response.StatusCode = status;
+        await ctx.Response.WriteAsJsonAsync(new { error = message });
+    },
+});
 
 app.UseDefaultFiles();
 app.UseStaticFiles();

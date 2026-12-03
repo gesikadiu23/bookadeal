@@ -33,14 +33,26 @@ public class SettingsService(AppDbContext db)
 
 public static class Clock
 {
-    /// <summary>Today in the platform's time zone. All properties are in Albania (CET).</summary>
-    public static DateOnly Today
+    /// <summary>
+    /// The platform's time zone. All properties are in Albania (CET/CEST). Slim Linux images can lack time zone data,
+    /// so fall back to the Windows name and finally to a fixed UTC+1.
+    /// </summary>
+    public static readonly TimeZoneInfo Zone = FindZone();
+
+    /// <summary>Today in the platform's time zone.</summary>
+    public static DateOnly Today => LocalDay(DateTime.UtcNow);
+
+    public static DateOnly LocalDay(DateTime utc) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zone));
+
+    private static TimeZoneInfo FindZone()
     {
-        get
+        foreach (var id in new[] { "Europe/Tirane", "Central European Standard Time" })
         {
-            var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Tirane");
-            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz));
+            try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+            catch (Exception e) when (e is TimeZoneNotFoundException or InvalidTimeZoneException) { }
         }
+        return TimeZoneInfo.CreateCustomTimeZone("CET", TimeSpan.FromHours(1), "CET", "CET");
     }
 }
 

@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/node_modules/
+web/dist/
+src/BookADeal.Api/wwwroot/
+src/BookADeal.Api/App_Data/
+src/BookADeal.Api/bookadeal.db*
+tests/
+.git/
+.vs/
+.idea/
+.claude/
+*.md
