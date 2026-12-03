@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import {
   BedDouble,
@@ -21,12 +21,15 @@ import { DateRangeCalendar, useDismiss } from "../components/DateRangePicker";
 import { FacilityIcon, TagIcon } from "../components/icons";
 import { Avatar, Empty, ErrorNote, Loading, Rating, Stars } from "../components/ui";
 import { api, toQuery } from "../lib/api";
-import { longDate, money, nightsBetween, plural, propertyTypeLabel, ratingWord, timeLeft, unlockedOfferStatuses, weekdayDate } from "../lib/format";
+import { isWeekendNight, longDate, money, nightsBetween, plural, propertyTypeLabel, ratingWord, timeLeft, unlockedOfferStatuses, weekdayDate } from "../lib/format";
 import { sized } from "../lib/images";
+import { pickRoom, roomParam, sleeps } from "../lib/rooms";
 import { readSearch, searchQuery } from "../lib/search";
-import type { LiveOffer, PropertyDetail } from "../lib/types";
+import type { LiveOffer, PropertyDetail, RoomType } from "../lib/types";
 import { useAsync } from "../lib/useAsync";
 import { useNow } from "../lib/useNow";
+
+const PropertyMap = lazy(() => import("../components/maps/PropertyMap").then((m) => ({ default: m.PropertyMap })));
 
 export default function PropertyPage() {
   const { id } = useParams();
@@ -56,7 +59,17 @@ export default function PropertyPage() {
   const closeDates = useCallback(() => setShowDates(false), []);
   useDismiss(datesRef, showDates, closeDates);
 
-  const update = (patch: Partial<typeof s>) => setParams(new URLSearchParams(toQuery(searchQuery({ ...s, ...patch })).slice(1)), { replace: true });
+  const wantedRoom = roomParam(params);
+  const roomQuery = (roomId: number | null) => ({ room: roomId !== null ? String(roomId) : null, offer: offerId });
+  // A different party size can rule a room type out, so the room is picked again for it.
+  const update = (patch: Partial<typeof s>) => {
+    const keepRoom = patch.guests === undefined && patch.rooms === undefined;
+    setParams(new URLSearchParams(toQuery({ ...searchQuery({ ...s, ...patch }), ...roomQuery(keepRoom ? wantedRoom : null) }).slice(1)), {
+      replace: true,
+    });
+  };
+  const chooseRoom = (roomId: number) =>
+    setParams(new URLSearchParams(toQuery({ ...searchQuery(s), ...roomQuery(roomId) }).slice(1)), { replace: true });
 
   if (detail.loading && !detail.data) return <Loading />;
   if (detail.error && !detail.data)
@@ -66,13 +79,16 @@ export default function PropertyPage() {
       </div>
     );
   const p = detail.data!;
-  const q = p.quote;
   const nights = nightsBetween(s.checkIn, s.checkOut);
   // Opened from an unlocked special deal: the owner's yes (or the counter the guest took) sets the price.
   const o =
     offer.data && unlockedOfferStatuses.includes(offer.data.status) && offer.data.property?.id === p.id && new Date(offer.data.expiresAt).getTime() > now
       ? offer.data
       : null;
+  // An unlocked offer is for one room type; otherwise the guest picks (the cheapest free one to start with).
+  const room = pickRoom(p, o?.property?.roomTypeId ?? wantedRoom);
+  const q = room?.quote ?? null;
+  const several = p.roomTypes.length > 1;
   const instant = !o && q?.kind === "Instant";
   const view = o
     ? { list: o.listTotal, pay: o.payTotal, saving: o.listTotal - o.payTotal, label: o.counterAmount ? "Counter-offer you took" : "Your accepted offer" }
@@ -81,7 +97,8 @@ export default function PropertyPage() {
       : null;
   const discounted = !!o || instant;
   const overBudget = !!q && !o && s.budget !== null && !instant && q.payTotal > s.budget;
-  const reserve = () => navigate(`/book/${p.id}${toQuery({ ...searchQuery({ ...s }), offer: o ? String(o.id) : null })}`);
+  const reserve = () =>
+    navigate(`/book/${p.id}${toQuery({ ...searchQuery({ ...s }), room: room ? String(room.id) : null, offer: o ? String(o.id) : null })}`);
 
   return (
     <div className="container" style={{ paddingTop: 20 }}>
@@ -113,11 +130,33 @@ export default function PropertyPage() {
           </div>
 
           <div className="facts">
-            <Fact icon={<Users />} title={`Sleeps ${p.maxGuestsPerUnit}`} text="per room or unit" />
-            <Fact icon={<BedDouble />} title={plural(p.bedrooms, "bedroom")} text={p.type === "Hotel" || p.type === "Hostel" ? "per room" : "in the unit"} />
-            <Fact icon={<DoorOpen />} title={plural(p.units, "unit")} text="of this kind" />
+            {several ? (
+              <Fact icon={<DoorOpen />} title={plural(p.roomTypes.length, "room type")} text={`from ${money(p.fromPrice)} a night`} />
+            ) : room ? (
+              <>
+                <Fact icon={<Users />} title={`Sleeps ${room.maxGuests}`} text={`per ${room.name.toLowerCase()}`} />
+                <Fact icon={<BedDouble />} title={plural(room.bedrooms, "bedroom")} text={p.type === "Hotel" || p.type === "Hostel" ? "per room" : "in the unit"} />
+              </>
+            ) : null}
+            {several && <Fact icon={<Users />} title={`Up to ${Math.max(...p.roomTypes.map((r) => r.maxGuests))} guests`} text="in one room or unit" />}
             <Fact icon={<UserRound />} title={`Hosted by ${p.hostName}`} text="replies to offers within a day" />
           </div>
+
+          {p.roomTypes.length > 0 && (
+            <section style={{ marginBottom: 28 }}>
+              <h3 style={{ marginBottom: 4 }}>{several ? "Choose your room" : "Your room"}</h3>
+              <p className="muted small" style={{ marginBottom: 12 }}>
+                {hasDates
+                  ? `Prices for ${plural(nights, "night")}, ${plural(s.guests, "guest")}${s.rooms > 1 ? ` in ${s.rooms} rooms` : ""}.`
+                  : "Pick your dates to see prices for your stay."}
+              </p>
+              <div className="room-list">
+                {p.roomTypes.map((r) => (
+                  <RoomRow key={r.id} r={r} selected={r.id === room?.id} locked={!!o} onSelect={() => chooseRoom(r.id)} rooms={s.rooms} />
+                ))}
+              </div>
+            </section>
+          )}
 
           <section>
             <h3 style={{ marginBottom: 10 }}>About this stay</h3>
@@ -145,6 +184,21 @@ export default function PropertyPage() {
               ))}
             </div>
           </section>
+
+          {p.latitude !== null && p.longitude !== null && (
+            <>
+              <hr className="divider" style={{ margin: "28px 0" }} />
+              <section>
+                <h3 style={{ marginBottom: 4 }}>Where you'll stay</h3>
+                <p className="muted small" style={{ marginBottom: 12 }}>
+                  {p.area ? `${p.area}, ${p.city}` : p.city} · {p.distanceKm} km from the centre
+                </p>
+                <Suspense fallback={<div className="map-box map-property skeleton" />}>
+                  <PropertyMap latitude={p.latitude} longitude={p.longitude} name={p.name} />
+                </Suspense>
+              </section>
+            </>
+          )}
 
           <hr className="divider" style={{ margin: "28px 0" }} />
 
@@ -197,6 +251,12 @@ export default function PropertyPage() {
               </div>
             </div>
           )}
+          {room && several && (
+            <div className="book-room">
+              <span className="small muted">{o ? "Your unlocked room" : "Selected room"}</span>
+              <b>{room.name}</b>
+            </div>
+          )}
           <div className="row" style={{ alignItems: "flex-end", marginBottom: 16 }}>
             <div className="spacer">
               {view ? (
@@ -210,8 +270,11 @@ export default function PropertyPage() {
                 </>
               ) : (
                 <>
-                  <div className="price-now">{money(p.basePricePerNight)}</div>
+                  <div className="price-now">{money(room?.basePricePerNight ?? p.fromPrice)}</div>
                   <div className="price-for">per night, before deals</div>
+                  {room && room.weekendPricePerNight !== null && room.weekendPricePerNight !== room.basePricePerNight && (
+                    <div className="price-for">{money(room.weekendPricePerNight)} on Friday and Saturday nights</div>
+                  )}
                 </>
               )}
             </div>
@@ -243,7 +306,7 @@ export default function PropertyPage() {
             <label>
               Guests
               <select value={s.guests} onChange={(e) => update({ guests: Number(e.target.value), rooms: Math.min(s.rooms, Number(e.target.value)) })}>
-                {Array.from({ length: Math.min(20, p.maxGuestsPerUnit * p.units) }, (_, i) => i + 1).map((n) => (
+                {Array.from({ length: Math.max(s.guests, Math.min(20, (room?.maxGuests ?? 2) * (room?.units ?? 1))) }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>
                     {plural(n, "guest")}
                   </option>
@@ -253,7 +316,7 @@ export default function PropertyPage() {
             <label>
               Rooms
               <select value={s.rooms} onChange={(e) => update({ rooms: Number(e.target.value) })}>
-                {Array.from({ length: Math.min(10, p.units) }, (_, i) => i + 1).map((n) => (
+                {Array.from({ length: Math.max(s.rooms, Math.min(10, room?.units ?? 1)) }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>
                     {plural(n, "room")}
                   </option>
@@ -275,7 +338,10 @@ export default function PropertyPage() {
               {showNights &&
                 q.nights.map((n) => (
                   <div key={n.date} className="breakdown-row small muted">
-                    <span>{weekdayDate(n.date)}</span>
+                    <span>
+                      {weekdayDate(n.date)}
+                      {isWeekendNight(n.date) && room?.weekendPricePerNight != null && n.price === room.weekendPricePerNight && " · weekend"}
+                    </span>
                     <span>{money(n.price * q.rooms)}</span>
                   </div>
                 ))}
@@ -301,7 +367,9 @@ export default function PropertyPage() {
 
           {q && !q.available ? (
             <div className="alert alert-warning" style={{ marginTop: 16 }}>
-              Not available for these dates or guests. Try other dates.
+              {several
+                ? `The ${room?.name.toLowerCase() ?? "room"} isn't available for these dates or guests. Try another room or other dates.`
+                : "Not available for these dates or guests. Try other dates."}
             </div>
           ) : (
             <button className={`btn btn-lg btn-block ${discounted ? "btn-success" : "btn-primary"}`} style={{ marginTop: 18 }} disabled={!hasDates && !q} onClick={reserve}>
@@ -315,6 +383,59 @@ export default function PropertyPage() {
       </div>
 
       {lightbox !== null && <Lightbox photos={p.photos} index={lightbox} onChange={setLightbox} onClose={() => setLightbox(null)} />}
+    </div>
+  );
+}
+
+/** One room type in the list: what it is, who fits, and the price for the stay when there are dates. */
+function RoomRow({ r, selected, locked, onSelect, rooms }: { r: RoomType; selected: boolean; locked: boolean; onSelect: () => void; rooms: number }) {
+  const q = r.quote;
+  const unavailable = !!q && !q.available;
+  return (
+    <div className={`room-row${selected ? " is-selected" : ""}${unavailable ? " is-unavailable" : ""}`}>
+      <div className="room-row-main">
+        <b>{r.name}</b>
+        <span className="small muted">
+          {sleeps(r)}
+          {r.units > 1 && ` · ${r.units} of this kind`}
+        </span>
+        {r.description && <span className="small">{r.description}</span>}
+      </div>
+      <div className="room-row-price">
+        {q ? (
+          unavailable ? (
+            <span className="small muted">Not available</span>
+          ) : (
+            <>
+              {q.kind === "Instant" && <span className="price-was small">{money(q.listTotal)}</span>}
+              <b>{money(q.payTotal)}</b>
+              <span className="small muted">
+                {rooms > 1 ? `for ${rooms} rooms` : "total"}
+                {q.unitsLeft > 0 && q.unitsLeft <= 2 && q.unitsLeft < r.units && <span className="room-left"> · only {q.unitsLeft} left</span>}
+              </span>
+              {q.kind === "Instant" && (
+                <span className="small" style={{ color: "var(--success)", fontWeight: 600 }}>
+                  <Zap size={12} style={{ verticalAlign: -1 }} /> Instant deal
+                </span>
+              )}
+            </>
+          )
+        ) : (
+          <>
+            <b>{money(r.basePricePerNight)}</b>
+            <span className="small muted">per night</span>
+          </>
+        )}
+      </div>
+      <button
+        type="button"
+        className={`btn btn-sm ${selected ? "btn-primary" : ""}`}
+        onClick={onSelect}
+        disabled={locked && !selected}
+        aria-pressed={selected}
+      >
+        {selected ? "Selected" : "Select"}
+      </button>
     </div>
   );
 }

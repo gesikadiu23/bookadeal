@@ -61,15 +61,15 @@ public static class AdminEndpoints
                 props = props.Where(p => p.Name.ToLower().Contains(term) || p.City.ToLower().Contains(term) || p.Owner.Email.ToLower().Contains(term));
             }
             if (Enum.TryParse<PropertyStatus>(status, true, out var s)) props = props.Where(p => p.Status == s);
-            var list = await props.Include(p => p.Owner)
+            var list = await props.Include(p => p.Owner).Include(p => p.RoomTypes)
                 .OrderBy(p => p.Status == PropertyStatus.PendingReview ? 0 : 1).ThenByDescending(p => p.CreatedAt)
-                .Take(500).ToListAsync(ct);
+                .Take(2000).ToListAsync(ct);
             var ids = list.Select(p => p.Id).ToList();
             var counts = await db.Bookings.Where(b => ids.Contains(b.PropertyId)).GroupBy(b => b.PropertyId)
                 .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count, ct);
             return list.Select(p => new AdminPropertyDto(
                 p.Id, p.Name, p.Type, p.Status, p.City, p.Area, p.Owner.FullName, p.Owner.Email, p.Stars, Math.Round(p.Rating, 1),
-                p.BasePricePerNight, p.AutoAcceptDiscountPercent, p.ManualApprovalDiscountPercent, p.Photos.FirstOrDefault(),
+                p.FromPrice(), p.RoomTypes.Count(r => !r.IsArchived), p.AutoAcceptDiscountPercent, p.ManualApprovalDiscountPercent, p.Photos.FirstOrDefault(),
                 p.CreatedAt, counts.GetValueOrDefault(p.Id))).ToList();
         });
 
@@ -92,7 +92,7 @@ public static class AdminEndpoints
         // ---------- Bookings and offers ----------
         admin.MapGet("/bookings", async (string? status, string? q, AppDbContext db, CancellationToken ct) =>
         {
-            var bookings = db.Bookings.AsNoTracking().Include(b => b.Property).Include(b => b.Guest).Include(b => b.Review).AsQueryable();
+            var bookings = db.Bookings.AsNoTracking().Include(b => b.Property).Include(b => b.RoomType).Include(b => b.Guest).Include(b => b.Review).AsQueryable();
             if (Enum.TryParse<BookingStatus>(status, true, out var s)) bookings = bookings.Where(b => b.Status == s);
             if (!string.IsNullOrWhiteSpace(q))
             {
@@ -105,7 +105,7 @@ public static class AdminEndpoints
 
         admin.MapPost("/bookings/{id:int}/cancel", async (int id, AppDbContext db, CancellationToken ct) =>
         {
-            var b = await db.Bookings.Include(x => x.Property).Include(x => x.Guest).Include(x => x.Review).FirstOrDefaultAsync(x => x.Id == id, ct)
+            var b = await db.Bookings.Include(x => x.Property).Include(x => x.RoomType).Include(x => x.Guest).Include(x => x.Review).FirstOrDefaultAsync(x => x.Id == id, ct)
                     ?? throw AppException.NotFound("Booking not found.");
             if (b.Status != BookingStatus.Confirmed) throw new AppException("Only confirmed bookings can be cancelled.");
             b.Status = BookingStatus.Cancelled;
@@ -116,7 +116,7 @@ public static class AdminEndpoints
 
         admin.MapGet("/offers", async (string? status, AppDbContext db, CancellationToken ct) =>
         {
-            var offers = db.Offers.AsNoTracking().Include(o => o.Property).Include(o => o.Guest).AsQueryable();
+            var offers = db.Offers.AsNoTracking().Include(o => o.Property).Include(o => o.RoomType).Include(o => o.Guest).AsQueryable();
             if (Enum.TryParse<OfferStatus>(status, true, out var s)) offers = offers.Where(o => o.Status == s);
             var list = await offers.OrderByDescending(o => o.CreatedAt).Take(500).ToListAsync(ct);
             return list.Select(o => o.ToOwnerDto()).ToList();

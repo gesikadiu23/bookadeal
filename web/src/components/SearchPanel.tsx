@@ -82,7 +82,8 @@ export function SearchPanel({
     if (s.checkIn < today()) return setError("Check-in can't be in the past.");
     if (budget !== null && (Number.isNaN(budget) || budget <= 0)) return setError("Enter a budget above zero, or leave it empty.");
     setError(undefined);
-    const next = { ...s, budget };
+    // Typing a place replaces a map area searched before.
+    const next = { ...s, budget, bbox: s.city.trim() ? null : s.bbox };
     rememberSearch(next);
     navigate((compact ? "/search" : "/search/refine") + toQuery(searchQuery(next)));
   };
@@ -97,7 +98,7 @@ export function SearchPanel({
           <input
             id="sp-city"
             autoComplete="off"
-            placeholder="Anywhere in Albania"
+            placeholder={s.bbox ? "The map area you chose" : "Anywhere in Albania"}
             value={s.city}
             onChange={(e) => {
               set({ city: e.target.value });

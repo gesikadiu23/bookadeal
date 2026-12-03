@@ -77,7 +77,7 @@ export default function BookingPage() {
           <div className="grid grid-3">
             <Info icon={<CalendarDays />} label="Check-in" value={weekdayDate(b.checkIn)} />
             <Info icon={<CalendarDays />} label="Check-out" value={weekdayDate(b.checkOut)} />
-            <Info icon={<Users />} label="Guests" value={`${plural(b.guests, "guest")}, ${plural(b.rooms, "room")}`} />
+            <Info icon={<Users />} label="Room and guests" value={`${b.rooms > 1 ? `${b.rooms} × ` : ""}${b.roomTypeName}, ${plural(b.guests, "guest")}`} />
           </div>
 
           <div className="breakdown card" style={{ padding: 16, boxShadow: "none" }}>

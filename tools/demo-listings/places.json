@@ -1,0 +1,1713 @@
+{
+  "_note": "Approximate coordinates for the demo listings' towns and areas. Geocoded with OpenStreetMap Nominatim (data © OpenStreetMap contributors, ODbL) and adjusted by hand.",
+  "cities": {
+    "Tirana": {
+      "center": [
+        41.32814,
+        19.81843
+      ],
+      "land": null
+    },
+    "Durrës": {
+      "center": [
+        41.31326,
+        19.44623
+      ],
+      "land": 10
+    },
+    "Sarandë": {
+      "center": [
+        39.87475,
+        20.00665
+      ],
+      "land": 353
+    },
+    "Vlorë": {
+      "center": [
+        40.47086,
+        19.49181
+      ],
+      "land": 29
+    },
+    "Ksamil": {
+      "center": [
+        39.7695,
+        20.003
+      ],
+      "land": 100
+    },
+    "Himarë": {
+      "center": [
+        40.10216,
+        19.7473
+      ],
+      "land": 23
+    },
+    "Dhërmi": {
+      "center": [
+        40.144,
+        19.639
+      ],
+      "land": 33
+    },
+    "Borsh": {
+      "center": [
+        40.0465,
+        19.8545
+      ],
+      "land": 30
+    },
+    "Berat": {
+      "center": [
+        40.704,
+        19.956
+      ],
+      "land": null
+    },
+    "Gjirokastër": {
+      "center": [
+        40.07539,
+        20.14309
+      ],
+      "land": null
+    },
+    "Shkodër": {
+      "center": [
+        42.06814,
+        19.51214
+      ],
+      "land": null
+    },
+    "Theth": {
+      "center": [
+        42.3925,
+        19.7785
+      ],
+      "land": null
+    },
+    "Valbonë": {
+      "center": [
+        42.45314,
+        19.89318
+      ],
+      "land": null
+    },
+    "Koman": {
+      "center": [
+        42.103,
+        19.821
+      ],
+      "land": 239
+    },
+    "Korçë": {
+      "center": [
+        40.61574,
+        20.78082
+      ],
+      "land": null
+    },
+    "Pogradec": {
+      "center": [
+        40.9015,
+        20.6555
+      ],
+      "land": 210
+    },
+    "Përmet": {
+      "center": [
+        40.23326,
+        20.35336
+      ],
+      "land": null
+    },
+    "Krujë": {
+      "center": [
+        41.51125,
+        19.79285
+      ],
+      "land": null
+    },
+    "Shëngjin": {
+      "center": [
+        41.80978,
+        19.59898
+      ],
+      "land": 55
+    },
+    "Velipojë": {
+      "center": [
+        41.8645,
+        19.426
+      ],
+      "land": 10
+    },
+    "Elbasan": {
+      "center": [
+        41.11268,
+        20.08209
+      ],
+      "land": null
+    },
+    "Fier": {
+      "center": [
+        40.72511,
+        19.55821
+      ],
+      "land": null
+    },
+    "Divjakë": {
+      "center": [
+        40.99562,
+        19.53312
+      ],
+      "land": null
+    },
+    "Lezhë": {
+      "center": [
+        41.78342,
+        19.64428
+      ],
+      "land": null
+    },
+    "Bogë": {
+      "center": [
+        42.3971,
+        19.64373
+      ],
+      "land": null
+    },
+    "Kukës": {
+      "center": [
+        42.0772,
+        20.41596
+      ],
+      "land": null
+    },
+    "Delvinë": {
+      "center": [
+        39.94992,
+        20.09753
+      ],
+      "land": null
+    },
+    "Tepelenë": {
+      "center": [
+        40.29823,
+        20.02087
+      ],
+      "land": null
+    },
+    "Kavajë": {
+      "center": [
+        41.18342,
+        19.55995
+      ],
+      "land": null
+    }
+  },
+  "areas": {
+    "Tirana|Blloku": {
+      "at": [
+        41.32133,
+        19.81607
+      ],
+      "spread": 0.4,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Ish-Blloku": {
+      "at": [
+        41.32043,
+        19.81814
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Skanderbeg Square": {
+      "at": [
+        41.32688,
+        19.81782
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Pazari i Ri": {
+      "at": [
+        41.33025,
+        19.82435
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Komuna e Parisit": {
+      "at": [
+        41.31561,
+        19.80484
+      ],
+      "spread": 0.4,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Grand Park": {
+      "at": [
+        41.3088,
+        19.8105
+      ],
+      "spread": 0.35,
+      "land": 252,
+      "source": "manual"
+    },
+    "Tirana|Myslym Shyri": {
+      "at": [
+        41.32462,
+        19.80944
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Rruga e Kavajës": {
+      "at": [
+        41.32574,
+        19.80326
+      ],
+      "spread": 0.35,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Tirana e Re": {
+      "at": [
+        41.31741,
+        19.812
+      ],
+      "spread": 0.35,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Dajti": {
+      "at": [
+        41.364,
+        19.892
+      ],
+      "spread": 0.5,
+      "land": null,
+      "source": "manual"
+    },
+    "Tirana|Petrelë": {
+      "at": [
+        41.25427,
+        19.85654
+      ],
+      "spread": 0.35,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Lana river": {
+      "at": [
+        41.3237,
+        19.815
+      ],
+      "spread": 0.25,
+      "land": 0,
+      "source": "manual"
+    },
+    "Tirana|Sauk": {
+      "at": [
+        41.29235,
+        19.83967
+      ],
+      "spread": 0.45,
+      "land": null,
+      "source": "manual"
+    },
+    "Tirana|Kodra e Diellit": {
+      "at": [
+        41.30728,
+        19.79405
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Sheshi Nënë Tereza": {
+      "at": [
+        41.31755,
+        19.82139
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Toptani": {
+      "at": [
+        41.32655,
+        19.82257
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Liqeni Artificial": {
+      "at": [
+        41.30904,
+        19.82522
+      ],
+      "spread": 0.2,
+      "land": 129,
+      "source": "manual"
+    },
+    "Tirana|Rruga e Elbasanit": {
+      "at": [
+        41.31691,
+        19.83309
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Selitë": {
+      "at": [
+        41.31411,
+        19.79453
+      ],
+      "spread": 0.35,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Linzë": {
+      "at": [
+        41.34952,
+        19.86044
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tirana|Zogu i Zi": {
+      "at": [
+        41.33336,
+        19.80429
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Durrës|Old Town": {
+      "at": [
+        41.31212,
+        19.445
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Durrës|Port": {
+      "at": [
+        41.31728,
+        19.45483
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Durrës|Promenade": {
+      "at": [
+        41.31039,
+        19.44063
+      ],
+      "spread": 0.25,
+      "land": 13,
+      "source": "manual"
+    },
+    "Durrës|Currila": {
+      "at": [
+        41.32369,
+        19.42697
+      ],
+      "spread": 0.3,
+      "land": 25,
+      "source": "manual"
+    },
+    "Durrës|Plazh": {
+      "at": [
+        41.30231,
+        19.49434
+      ],
+      "spread": 1,
+      "land": 48,
+      "source": "manual"
+    },
+    "Durrës|Plepa": {
+      "at": [
+        41.29136,
+        19.50564
+      ],
+      "spread": 0.3,
+      "land": 60,
+      "source": "nominatim"
+    },
+    "Durrës|Shkëmbi i Kavajës": {
+      "at": [
+        41.28298,
+        19.512
+      ],
+      "spread": 0.3,
+      "land": 65,
+      "source": "manual"
+    },
+    "Durrës|Golem": {
+      "at": [
+        41.25193,
+        19.52056
+      ],
+      "spread": 1,
+      "land": 93,
+      "source": "manual"
+    },
+    "Durrës|Mali i Robit": {
+      "at": [
+        41.23652,
+        19.51629
+      ],
+      "spread": 0.3,
+      "land": 108,
+      "source": "nominatim"
+    },
+    "Sarandë|Promenade": {
+      "at": [
+        39.87431,
+        20.00912
+      ],
+      "spread": 0.35,
+      "land": 8,
+      "source": "manual"
+    },
+    "Sarandë|Centre": {
+      "at": [
+        39.87453,
+        20.00648
+      ],
+      "spread": 0.25,
+      "land": 341,
+      "source": "nominatim"
+    },
+    "Sarandë|Port": {
+      "at": [
+        39.87288,
+        20.00343
+      ],
+      "spread": 0.15,
+      "land": 342,
+      "source": "nominatim"
+    },
+    "Sarandë|Hill streets": {
+      "at": [
+        39.883,
+        20.008
+      ],
+      "spread": 0.35,
+      "land": null,
+      "source": "manual"
+    },
+    "Sarandë|Hill road": {
+      "at": [
+        39.87061,
+        19.99615
+      ],
+      "spread": 0.15,
+      "land": 3,
+      "source": "nominatim"
+    },
+    "Sarandë|Rruga Butrinti": {
+      "at": [
+        39.86036,
+        20.01941
+      ],
+      "spread": 0.25,
+      "land": 70,
+      "source": "nominatim"
+    },
+    "Sarandë|Lëkurësi": {
+      "at": [
+        39.86516,
+        20.02424
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Sarandë|Ftelia bay": {
+      "at": [
+        39.84874,
+        20.02304
+      ],
+      "spread": 0.3,
+      "land": 118,
+      "source": "manual"
+    },
+    "Sarandë|Pasqyra": {
+      "at": [
+        39.80423,
+        20.00648
+      ],
+      "spread": 0.25,
+      "land": 100,
+      "source": "nominatim"
+    },
+    "Sarandë|Mesopotam": {
+      "at": [
+        39.90602,
+        20.09848
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Sarandë|Lukovë": {
+      "at": [
+        39.99156,
+        19.90786
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Sarandë|Butrint road": {
+      "at": [
+        39.845,
+        20.03
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "manual"
+    },
+    "Vlorë|Sheshi i Flamurit": {
+      "at": [
+        40.46852,
+        19.49004
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Vlorë|Kuzum Baba": {
+      "at": [
+        40.46489,
+        19.49212
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Vlorë|Lungomare": {
+      "at": [
+        40.44811,
+        19.49264
+      ],
+      "spread": 0.5,
+      "land": 43,
+      "source": "manual"
+    },
+    "Vlorë|Skelë": {
+      "at": [
+        40.45463,
+        19.47776
+      ],
+      "spread": 0.3,
+      "land": 23,
+      "source": "manual"
+    },
+    "Vlorë|Uji i Ftohtë": {
+      "at": [
+        40.42115,
+        19.48972
+      ],
+      "spread": 0.35,
+      "land": 125,
+      "source": "nominatim"
+    },
+    "Vlorë|Radhimë": {
+      "at": [
+        40.3704,
+        19.48398
+      ],
+      "spread": 0.35,
+      "land": 83,
+      "source": "manual"
+    },
+    "Vlorë|Orikum": {
+      "at": [
+        40.33213,
+        19.46627
+      ],
+      "spread": 0.4,
+      "land": 124,
+      "source": "manual"
+    },
+    "Vlorë|Zvërnec": {
+      "at": [
+        40.51665,
+        19.40786
+      ],
+      "spread": 0.15,
+      "land": 68,
+      "source": "manual"
+    },
+    "Vlorë|Narta": {
+      "at": [
+        40.50359,
+        19.45181
+      ],
+      "spread": 0.25,
+      "land": 135,
+      "source": "manual"
+    },
+    "Ksamil|Seafront": {
+      "at": [
+        39.77493,
+        20.00221
+      ],
+      "spread": 0.2,
+      "land": 73,
+      "source": "manual"
+    },
+    "Ksamil|Ksamil Islands": {
+      "at": [
+        39.77681,
+        20.00181
+      ],
+      "spread": 0.2,
+      "land": 78,
+      "source": "manual"
+    },
+    "Ksamil|Village centre": {
+      "at": [
+        39.7712,
+        20.0045
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "manual"
+    },
+    "Ksamil|Centre": {
+      "at": [
+        39.7665,
+        20.0045
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "manual"
+    },
+    "Ksamil|Coast road": {
+      "at": [
+        39.779,
+        20.00564
+      ],
+      "spread": 0.2,
+      "land": 180,
+      "source": "manual"
+    },
+    "Ksamil|South coves": {
+      "at": [
+        39.75398,
+        19.99967
+      ],
+      "spread": 0.25,
+      "land": 35,
+      "source": "manual"
+    },
+    "Ksamil|Butrint road": {
+      "at": [
+        39.755,
+        20.013
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "manual"
+    },
+    "Ksamil|Lake Butrint shore": {
+      "at": [
+        39.77232,
+        20.01811
+      ],
+      "spread": 0.2,
+      "land": 208,
+      "source": "manual"
+    },
+    "Ksamil|Butrint lagoon": {
+      "at": [
+        39.75497,
+        20.02263
+      ],
+      "spread": 0.25,
+      "land": 0,
+      "source": "manual"
+    },
+    "Ksamil|Bora Bora Beach": {
+      "at": [
+        39.77135,
+        19.99931
+      ],
+      "spread": 0.2,
+      "land": 93,
+      "source": "nominatim"
+    },
+    "Himarë|Spile": {
+      "at": [
+        40.1015,
+        19.74567
+      ],
+      "spread": 0.3,
+      "land": 23,
+      "source": "nominatim"
+    },
+    "Himarë|Old Town": {
+      "at": [
+        40.11778,
+        19.73167
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Himarë|Livadhi": {
+      "at": [
+        40.10751,
+        19.72772
+      ],
+      "spread": 0.35,
+      "land": 43,
+      "source": "nominatim"
+    },
+    "Himarë|Potami": {
+      "at": [
+        40.09293,
+        19.75569
+      ],
+      "spread": 0.25,
+      "land": 90,
+      "source": "nominatim"
+    },
+    "Himarë|Llamani": {
+      "at": [
+        40.08064,
+        19.76776
+      ],
+      "spread": 0.2,
+      "land": 55,
+      "source": "nominatim"
+    },
+    "Himarë|Qeparo": {
+      "at": [
+        40.061,
+        19.829
+      ],
+      "spread": 0.35,
+      "land": null,
+      "source": "manual"
+    },
+    "Himarë|Porto Palermo": {
+      "at": [
+        40.06971,
+        19.78984
+      ],
+      "spread": 0.2,
+      "land": 35,
+      "source": "manual"
+    },
+    "Himarë|Jale": {
+      "at": [
+        40.11983,
+        19.70342
+      ],
+      "spread": 0.2,
+      "land": 75,
+      "source": "nominatim"
+    },
+    "Himarë|Dhërmi": {
+      "at": [
+        40.14088,
+        19.64327
+      ],
+      "spread": 0.3,
+      "land": 43,
+      "source": "nominatim"
+    },
+    "Dhërmi|Dhërmi beach": {
+      "at": [
+        40.14023,
+        19.64247
+      ],
+      "spread": 0.35,
+      "land": 43,
+      "source": "nominatim"
+    },
+    "Dhërmi|Old village": {
+      "at": [
+        40.1512,
+        19.64141
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Dhërmi|Drymades": {
+      "at": [
+        40.15317,
+        19.61525
+      ],
+      "spread": 0.35,
+      "land": 43,
+      "source": "manual"
+    },
+    "Dhërmi|Jalë": {
+      "at": [
+        40.11955,
+        19.70254
+      ],
+      "spread": 0.2,
+      "land": 75,
+      "source": "nominatim"
+    },
+    "Dhërmi|Vuno": {
+      "at": [
+        40.13802,
+        19.69558
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Dhërmi|Palasë": {
+      "at": [
+        40.16679,
+        19.62398
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Dhërmi|Llogara": {
+      "at": [
+        40.20286,
+        19.58888
+      ],
+      "spread": 0.35,
+      "land": null,
+      "source": "manual"
+    },
+    "Dhërmi|Gjipe": {
+      "at": [
+        40.13594,
+        19.67618
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Borsh|Beachfront": {
+      "at": [
+        40.04673,
+        19.84998
+      ],
+      "spread": 0.8,
+      "land": 28,
+      "source": "manual"
+    },
+    "Borsh|Olive groves": {
+      "at": [
+        40.048,
+        19.862
+      ],
+      "spread": 0.4,
+      "land": null,
+      "source": "manual"
+    },
+    "Borsh|Old Borsh": {
+      "at": [
+        40.06844,
+        19.8546
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Borsh|Lukovë": {
+      "at": [
+        39.99542,
+        19.90743
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "manual"
+    },
+    "Berat|Mangalem": {
+      "at": [
+        40.70539,
+        19.94994
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Berat|Gorica": {
+      "at": [
+        40.70257,
+        19.94672
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Berat|Kala": {
+      "at": [
+        40.70807,
+        19.94553
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Berat|Boulevard": {
+      "at": [
+        40.7048,
+        19.95224
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Berat|Uznova": {
+      "at": [
+        40.68946,
+        19.97884
+      ],
+      "spread": 0.4,
+      "land": null,
+      "source": "manual"
+    },
+    "Berat|Tomorr foothills": {
+      "at": [
+        40.736,
+        20.112
+      ],
+      "spread": 0.4,
+      "land": null,
+      "source": "manual"
+    },
+    "Berat|Roshnik road": {
+      "at": [
+        40.723,
+        20.02
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "manual"
+    },
+    "Berat|Çorovodë road": {
+      "at": [
+        40.508,
+        20.225
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "manual"
+    },
+    "Gjirokastër|Old Bazaar": {
+      "at": [
+        40.0747,
+        20.14202
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Gjirokastër|Palorto": {
+      "at": [
+        40.07578,
+        20.13547
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Gjirokastër|Varosh": {
+      "at": [
+        40.07681,
+        20.13651
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Gjirokastër|Castle Hill": {
+      "at": [
+        40.0719,
+        20.1397
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Gjirokastër|New town": {
+      "at": [
+        40.087,
+        20.15
+      ],
+      "spread": 0.4,
+      "land": null,
+      "source": "manual"
+    },
+    "Gjirokastër|Viroi": {
+      "at": [
+        40.09847,
+        20.12453
+      ],
+      "spread": 0.15,
+      "land": 140,
+      "source": "nominatim"
+    },
+    "Gjirokastër|Lazarat": {
+      "at": [
+        40.04866,
+        20.15064
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Gjirokastër|Drino Valley": {
+      "at": [
+        40.0985,
+        20.196
+      ],
+      "spread": 0.4,
+      "land": null,
+      "source": "manual"
+    },
+    "Shkodër|Pedonalja": {
+      "at": [
+        42.06847,
+        19.51645
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Shkodër|Gjuhadol": {
+      "at": [
+        42.06596,
+        19.51852
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Shkodër|Rozafa": {
+      "at": [
+        42.0481,
+        19.49758
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Shkodër|Shirokë": {
+      "at": [
+        42.05885,
+        19.45749
+      ],
+      "spread": 0.25,
+      "land": 200,
+      "source": "nominatim"
+    },
+    "Shkodër|Zogaj": {
+      "at": [
+        42.07065,
+        19.39998
+      ],
+      "spread": 0.25,
+      "land": 197,
+      "source": "nominatim"
+    },
+    "Theth|Village centre": {
+      "at": [
+        42.3901,
+        19.78008
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Theth|Okol": {
+      "at": [
+        42.41671,
+        19.75638
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Theth|Grunas": {
+      "at": [
+        42.3776,
+        19.79137
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Theth|Ndërlysaj": {
+      "at": [
+        42.35452,
+        19.77075
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Theth|Kulla": {
+      "at": [
+        42.38565,
+        19.78199
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Theth|Valbona pass": {
+      "at": [
+        42.4045,
+        19.81
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "manual"
+    },
+    "Theth|Valbona": {
+      "at": [
+        42.4475,
+        19.883
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "manual"
+    },
+    "Valbonë|Valbonë village": {
+      "at": [
+        42.448,
+        19.885
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "manual"
+    },
+    "Valbonë|Rragam": {
+      "at": [
+        42.41166,
+        19.84031
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Valbonë|Dragobi": {
+      "at": [
+        42.43479,
+        19.98458
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Valbonë|Trailhead": {
+      "at": [
+        42.42633,
+        19.8703
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Koman|Dam": {
+      "at": [
+        42.10876,
+        19.8258
+      ],
+      "spread": 0.15,
+      "land": 290,
+      "source": "nominatim"
+    },
+    "Koman|Lake shore": {
+      "at": [
+        42.123,
+        19.85161
+      ],
+      "spread": 0.12,
+      "land": 305,
+      "source": "manual"
+    },
+    "Korçë|Old Bazaar": {
+      "at": [
+        40.61775,
+        20.77476
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Korçë|Pedonalja": {
+      "at": [
+        40.6173,
+        20.77876
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Korçë|Bulevardi Shën Gjergji": {
+      "at": [
+        40.6182,
+        20.77671
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Korçë|Centre": {
+      "at": [
+        40.61846,
+        20.77875
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Korçë|Mborje": {
+      "at": [
+        40.60613,
+        20.80112
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Korçë|Voskopojë": {
+      "at": [
+        40.6332,
+        20.59061
+      ],
+      "spread": 0.4,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Korçë|Dardhë": {
+      "at": [
+        40.51878,
+        20.82737
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Pogradec|Lakefront": {
+      "at": [
+        40.90414,
+        20.65551
+      ],
+      "spread": 0.2,
+      "land": 200,
+      "source": "manual"
+    },
+    "Pogradec|Tushemisht": {
+      "at": [
+        40.90234,
+        20.71949
+      ],
+      "spread": 0.15,
+      "land": 165,
+      "source": "nominatim"
+    },
+    "Pogradec|Drilon": {
+      "at": [
+        40.89718,
+        20.7137
+      ],
+      "spread": 0.15,
+      "land": 133,
+      "source": "nominatim"
+    },
+    "Pogradec|Lin": {
+      "at": [
+        41.06635,
+        20.63952
+      ],
+      "spread": 0.15,
+      "land": 201,
+      "source": "nominatim"
+    },
+    "Përmet|Centre": {
+      "at": [
+        40.23537,
+        20.35437
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Përmet|Leusë": {
+      "at": [
+        40.21892,
+        20.35606
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Përmet|Bënja": {
+      "at": [
+        40.24203,
+        20.42891
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Përmet|Vjosa riverside": {
+      "at": [
+        40.24659,
+        20.34168
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Krujë|Castle": {
+      "at": [
+        41.50703,
+        19.79407
+      ],
+      "spread": 0.12,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Krujë|Old Bazaar": {
+      "at": [
+        41.50979,
+        19.79422
+      ],
+      "spread": 0.12,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Krujë|Sari Salltik": {
+      "at": [
+        41.51634,
+        19.80097
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Shëngjin|Beach": {
+      "at": [
+        41.80325,
+        19.60056
+      ],
+      "spread": 0.5,
+      "land": 78,
+      "source": "manual"
+    },
+    "Shëngjin|Harbour": {
+      "at": [
+        41.8142,
+        19.58902
+      ],
+      "spread": 0.2,
+      "land": 2,
+      "source": "nominatim"
+    },
+    "Shëngjin|Hill": {
+      "at": [
+        41.8195,
+        19.5935
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "manual"
+    },
+    "Shëngjin|Rana e Hedhun": {
+      "at": [
+        41.82041,
+        19.56321
+      ],
+      "spread": 0.3,
+      "land": 45,
+      "source": "manual"
+    },
+    "Shëngjin|Kune-Vain": {
+      "at": [
+        41.74697,
+        19.6101
+      ],
+      "spread": 0.25,
+      "land": 87,
+      "source": "manual"
+    },
+    "Velipojë|Beachfront": {
+      "at": [
+        41.86208,
+        19.42536
+      ],
+      "spread": 0.6,
+      "land": 15,
+      "source": "manual"
+    },
+    "Velipojë|Viluni lagoon": {
+      "at": [
+        41.86539,
+        19.4659
+      ],
+      "spread": 0.2,
+      "land": 125,
+      "source": "manual"
+    },
+    "Velipojë|Buna delta": {
+      "at": [
+        41.85276,
+        19.39067
+      ],
+      "spread": 0.3,
+      "land": 345,
+      "source": "manual"
+    },
+    "Elbasan|Castle": {
+      "at": [
+        41.11332,
+        20.08163
+      ],
+      "spread": 0.15,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Elbasan|Centre": {
+      "at": [
+        41.10998,
+        20.08828
+      ],
+      "spread": 0.4,
+      "land": null,
+      "source": "manual"
+    },
+    "Elbasan|Llixha": {
+      "at": [
+        41.03431,
+        20.07397
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Elbasan|Shebenik": {
+      "at": [
+        41.315,
+        20.41
+      ],
+      "spread": 0.4,
+      "land": null,
+      "source": "manual"
+    },
+    "Fier|Centre": {
+      "at": [
+        40.72216,
+        19.55679
+      ],
+      "spread": 0.4,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Fier|Apollonia": {
+      "at": [
+        40.72516,
+        19.47593
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Fier|Seman": {
+      "at": [
+        40.78967,
+        19.37649
+      ],
+      "spread": 0.4,
+      "land": 93,
+      "source": "manual"
+    },
+    "Divjakë|Centre": {
+      "at": [
+        40.99356,
+        19.53083
+      ],
+      "spread": 0.35,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Divjakë|Karavasta": {
+      "at": [
+        40.93022,
+        19.53022
+      ],
+      "spread": 0.25,
+      "land": 86,
+      "source": "manual"
+    },
+    "Divjakë|Pine forest": {
+      "at": [
+        40.97173,
+        19.47705
+      ],
+      "spread": 0.4,
+      "land": 103,
+      "source": "nominatim"
+    },
+    "Lezhë|Centre": {
+      "at": [
+        41.78218,
+        19.64681
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Lezhë|Castle hill": {
+      "at": [
+        41.78642,
+        19.65202
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Lezhë|Tale": {
+      "at": [
+        41.69462,
+        19.58274
+      ],
+      "spread": 0.3,
+      "land": 98,
+      "source": "manual"
+    },
+    "Bogë|Village": {
+      "at": [
+        42.39964,
+        19.64498
+      ],
+      "spread": 0.35,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Bogë|Qafa e Thorës": {
+      "at": [
+        42.38849,
+        19.71968
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Kukës|Centre": {
+      "at": [
+        42.07809,
+        20.41805
+      ],
+      "spread": 0.3,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Kukës|Lakeside": {
+      "at": [
+        42.08623,
+        20.41156
+      ],
+      "spread": 0.25,
+      "land": 95,
+      "source": "manual"
+    },
+    "Kukës|Gjallica": {
+      "at": [
+        42.02137,
+        20.45499
+      ],
+      "spread": 0.35,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Delvinë|Old town": {
+      "at": [
+        39.94839,
+        20.09291
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Delvinë|Blue Eye": {
+      "at": [
+        39.92124,
+        20.1913
+      ],
+      "spread": 0.2,
+      "land": 133,
+      "source": "nominatim"
+    },
+    "Tepelenë|Castle": {
+      "at": [
+        40.29964,
+        20.01984
+      ],
+      "spread": 0.2,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Tepelenë|Bënçë": {
+      "at": [
+        40.2545,
+        20.00443
+      ],
+      "spread": 0.25,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Kavajë|Centre": {
+      "at": [
+        41.18477,
+        19.55685
+      ],
+      "spread": 0.35,
+      "land": null,
+      "source": "nominatim"
+    },
+    "Kavajë|Qerret": {
+      "at": [
+        41.2079,
+        19.49677
+      ],
+      "spread": 0.4,
+      "land": 128,
+      "source": "manual"
+    },
+    "Kavajë|Karpen": {
+      "at": [
+        41.17889,
+        19.47705
+      ],
+      "spread": 0.3,
+      "land": 128,
+      "source": "manual"
+    }
+  }
+}

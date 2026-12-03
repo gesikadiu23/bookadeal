@@ -82,7 +82,8 @@ export default function TripsPage() {
                 <MapPin /> {b.property.area}, {b.property.city}
               </div>
               <div className="small muted">
-                {dateRange(b.checkIn, b.checkOut)} · {plural(b.nights, "night")} · {plural(b.guests, "guest")}
+                {b.rooms > 1 ? `${b.rooms} × ` : ""}
+                {b.roomTypeName} · {dateRange(b.checkIn, b.checkOut)} · {plural(b.nights, "night")} · {plural(b.guests, "guest")}
               </div>
             </div>
             <div className="trip-side">

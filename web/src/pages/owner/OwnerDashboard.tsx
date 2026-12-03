@@ -135,7 +135,7 @@ export default function OwnerDashboard() {
                         <div className="spacer" style={{ minWidth: 0 }}>
                           <div className="strong own-ellipsis">{b.guestName}</div>
                           <div className="small muted own-ellipsis">
-                            {b.property.name} · {dateRange(b.checkIn, b.checkOut)} · {plural(b.guests, "guest")}
+                            {b.property.name} · {b.roomTypeName} · {dateRange(b.checkIn, b.checkOut)} · {plural(b.guests, "guest")}
                           </div>
                         </div>
                         <span className="strong nowrap">{money(b.paidTotal)}</span>

@@ -7,6 +7,7 @@ import { ErrorNote, Loading, Stars } from "../components/ui";
 import { api, toQuery } from "../lib/api";
 import { dateRange, money, nightsBetween, plural, propertyTypeLabel, timeLeft, unlockedOfferStatuses, weekdayDate } from "../lib/format";
 import { sized } from "../lib/images";
+import { pickRoom, roomParam, sleeps } from "../lib/rooms";
 import { readSearch, searchQuery } from "../lib/search";
 import type { Booking, LiveOffer, PropertyDetail } from "../lib/types";
 import { useAction, useAsync } from "../lib/useAsync";
@@ -38,9 +39,11 @@ export default function CheckoutPage() {
   if (!detail.data) return <div className="container" style={{ paddingTop: 40 }}><ErrorNote message={detail.error} onRetry={detail.reload} /></div>;
 
   const p = detail.data;
-  const q = p.quote;
-  const nights = nightsBetween(s.checkIn, s.checkOut);
   const o = offer.data;
+  // An offer is for one room type; otherwise the one chosen on the property page.
+  const room = pickRoom(p, o?.property?.roomTypeId ?? roomParam(params));
+  const q = room?.quote ?? null;
+  const nights = nightsBetween(s.checkIn, s.checkOut);
   const instant = !o && q?.kind === "Instant";
   const unlocked = !!o && unlockedOfferStatuses.includes(o.status) && o.property?.id === p.id && new Date(o.expiresAt).getTime() > now;
   // One price block for both kinds of booking.
@@ -57,6 +60,7 @@ export default function CheckoutPage() {
         ? api.post<Booking>(`/api/offers/${o.id}/book`, { note: note.trim() || null })
         : api.post<Booking>("/api/bookings", {
         propertyId: p.id,
+        roomTypeId: room?.id,
         checkIn: s.checkIn,
         checkOut: s.checkOut,
         rooms: s.rooms,
@@ -158,7 +162,7 @@ export default function CheckoutPage() {
           {!o && q && !q.available && <div className="alert alert-warning">Sorry, this stay was just taken for these dates.</div>}
 
           <div className="row">
-            <Link to={`/property/${p.id}${toQuery({ ...searchQuery(s), offer: offerId })}`} className="btn btn-lg">
+            <Link to={`/property/${p.id}${toQuery({ ...searchQuery(s), room: room ? String(room.id) : null, offer: offerId })}`} className="btn btn-lg">
               Back
             </Link>
             <button className={`btn btn-lg ${deal ? "btn-success" : "btn-primary"} btn-glow spacer`} disabled={!agree || action.busy || !price?.available} onClick={confirm}>
@@ -180,6 +184,12 @@ export default function CheckoutPage() {
                 {p.area}, {p.city}
               </div>
             </div>
+            {room && (
+              <div className="checkout-room">
+                <b>{s.rooms > 1 ? `${s.rooms} × ${room.name}` : room.name}</b>
+                <span className="small muted">{sleeps(room)}</span>
+              </div>
+            )}
             <div className="grid grid-2" style={{ gap: 10 }}>
               <div>
                 <div className="small muted">Check-in</div>

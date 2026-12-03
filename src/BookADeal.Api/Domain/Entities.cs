@@ -4,6 +4,7 @@ public enum UserRole { Guest, Owner, Admin }
 
 public enum PropertyType { Hotel, Apartment, Villa, GuestHouse, Hostel, Resort }
 
+/// <summary>New listings go live straight away (Active). PendingReview is only kept so old rows and requests still read.</summary>
 public enum PropertyStatus { PendingReview, Active, Paused, Suspended }
 
 public enum BookingStatus { Confirmed, Cancelled, Completed }
@@ -60,7 +61,7 @@ public class Property
 
     public required string Name { get; set; }
     public PropertyType Type { get; set; }
-    public PropertyStatus Status { get; set; } = PropertyStatus.PendingReview;
+    public PropertyStatus Status { get; set; } = PropertyStatus.Active;
     public string Description { get; set; } = "";
 
     public required string City { get; set; }
@@ -69,24 +70,23 @@ public class Property
     public string Area { get; set; } = "";
     public string Address { get; set; } = "";
     public double DistanceFromCenterKm { get; set; }
+    /// <summary>Where the host pinned the property on the map. Listings made before maps existed may not have it.</summary>
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
 
     public int Stars { get; set; }
     public double Rating { get; set; }
     public int ReviewCount { get; set; }
 
-    /// <summary>Identical bookable units (rooms) this listing has.</summary>
-    public int Units { get; set; } = 1;
-    public int MaxGuestsPerUnit { get; set; } = 2;
-    public int Bedrooms { get; set; } = 1;
-
-    /// <summary>List price per unit per night, in EUR. Calendar overrides replace it on given dates.</summary>
-    public decimal BasePricePerNight { get; set; }
+    /// <summary>The kinds of room (or unit) guests can book here, each with its own size, count and prices.</summary>
+    public List<RoomType> RoomTypes { get; set; } = [];
 
     /// <summary>Tier 1: offers at or above list price minus this percentage are confirmed instantly. 0 disables the tier.</summary>
     public decimal AutoAcceptDiscountPercent { get; set; }
 
     /// <summary>Tier 2: offers at or above list price minus this percentage go to the owner. Must be ≥ the tier 1 percentage.</summary>
     public decimal ManualApprovalDiscountPercent { get; set; }
+    // Both tiers apply to every room type, night by night.
 
     public List<string> Photos { get; set; } = [];
     public List<string> Facilities { get; set; } = [];
@@ -99,12 +99,42 @@ public class Property
     public List<Review> Reviews { get; set; } = [];
 }
 
-/// <summary>A per-date override set by the owner: a different nightly price, or closed.</summary>
+/// <summary>
+/// One kind of room or unit in a listing: "Double room", "Family suite", "Whole villa", "Bed in a 6-bed dorm".
+/// A listing has one or more. Guests book a number of identical units of one room type.
+/// </summary>
+public class RoomType
+{
+    public int Id { get; set; }
+    public int PropertyId { get; set; }
+    public Property Property { get; set; } = null!;
+
+    public required string Name { get; set; }
+    public string Description { get; set; } = "";
+    /// <summary>How many identical units of this kind the listing has.</summary>
+    public int Units { get; set; } = 1;
+    public int MaxGuests { get; set; } = 2;
+    public int Bedrooms { get; set; } = 1;
+
+    /// <summary>List price per unit per night, in EUR. Calendar overrides replace it on given dates.</summary>
+    public decimal BasePricePerNight { get; set; }
+    /// <summary>Optional price per unit for Friday and Saturday nights. Calendar overrides still win on their dates.</summary>
+    public decimal? WeekendPricePerNight { get; set; }
+
+    /// <summary>Order on the listing page and in the editor.</summary>
+    public int SortOrder { get; set; }
+    /// <summary>Removed by the host, but kept because bookings or offers refer to it. Hidden everywhere else.</summary>
+    public bool IsArchived { get; set; }
+}
+
+/// <summary>A per-date override set by the owner for one room type: a different nightly price, or closed.</summary>
 public class CalendarDay
 {
     public int Id { get; set; }
     public int PropertyId { get; set; }
     public Property Property { get; set; } = null!;
+    public int RoomTypeId { get; set; }
+    public RoomType RoomType { get; set; } = null!;
     public DateOnly Date { get; set; }
     public decimal? Price { get; set; }
     public bool Closed { get; set; }
@@ -116,11 +146,14 @@ public class Booking
     public string Reference { get; set; } = "";
     public int PropertyId { get; set; }
     public Property Property { get; set; } = null!;
+    public int RoomTypeId { get; set; }
+    public RoomType RoomType { get; set; } = null!;
     public int GuestId { get; set; }
     public User Guest { get; set; } = null!;
 
     public DateOnly CheckIn { get; set; }
     public DateOnly CheckOut { get; set; }
+    /// <summary>Units of the room type.</summary>
     public int Rooms { get; set; } = 1;
     public int Guests { get; set; } = 1;
 
@@ -147,6 +180,8 @@ public class Offer
     public Guid BatchId { get; set; }
     public int PropertyId { get; set; }
     public Property Property { get; set; } = null!;
+    public int RoomTypeId { get; set; }
+    public RoomType RoomType { get; set; } = null!;
     public int GuestId { get; set; }
     public User Guest { get; set; } = null!;
 
@@ -198,6 +233,31 @@ public class PlatformSettings
 
 public static class Catalog
 {
+    /// <summary>
+    /// A sensible name for a listing's first room type, from what it is and who it sleeps. Migration
+    /// MapsRoomTypesAndInstantListings names the room types of listings made before room types existed the same way.
+    /// </summary>
+    public static string DefaultRoomName(PropertyType type, int maxGuests, int bedrooms) => type switch
+    {
+        PropertyType.Villa => "Whole villa",
+        PropertyType.Apartment => bedrooms switch
+        {
+            <= 0 => "Studio",
+            1 => "One-bedroom apartment",
+            2 => "Two-bedroom apartment",
+            3 => "Three-bedroom apartment",
+            _ => $"{bedrooms}-bedroom apartment",
+        },
+        PropertyType.Hostel => maxGuests <= 1 ? "Bed in a shared dorm" : "Private room",
+        _ => maxGuests switch
+        {
+            <= 1 => "Single room",
+            2 => "Double room",
+            3 => "Triple room",
+            _ => "Family room",
+        },
+    };
+
     public static readonly string[] Facilities =
     [
         "Free WiFi", "Air conditioning", "Parking", "Swimming pool", "Private pool", "Sea view",

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.DataProtection;
 namespace BookADeal.Api.Services;
 
 /// <summary>What an anonymous special-deal card stands for. Only the server can read it.</summary>
-public sealed record DealTicket(int PropertyId, DateOnly CheckIn, DateOnly CheckOut, int Rooms, int Guests, decimal Amount);
+public sealed record DealTicket(int PropertyId, int RoomTypeId, DateOnly CheckIn, DateOnly CheckOut, int Rooms, int Guests, decimal Amount);
 
 /// <summary>
 /// Special deals are shown without the property's name or id. Each card carries an encrypted,
@@ -14,7 +14,7 @@ public class DealTokenService(IDataProtectionProvider provider)
 {
     private static readonly TimeSpan Lifetime = TimeSpan.FromHours(6);
     private readonly ITimeLimitedDataProtector _protector =
-        provider.CreateProtector("BookADeal.SpecialDeal.v1").ToTimeLimitedDataProtector();
+        provider.CreateProtector("BookADeal.SpecialDeal.v2").ToTimeLimitedDataProtector();
 
     public string Create(DealTicket ticket) =>
         _protector.Protect(JsonSerializer.Serialize(ticket), Lifetime);

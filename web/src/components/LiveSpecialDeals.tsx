@@ -239,6 +239,7 @@ function HiddenCard({
             <div className="result-loc">
               <MapPin /> {d.area}, {d.city} · {d.distanceKm} km from centre
             </div>
+            {d.roomTypeName && <div className="small muted" style={{ marginTop: 2 }}>{d.roomTypeName}</div>}
           </div>
           <Rating score={d.rating} reviews={d.reviewCount} />
         </div>

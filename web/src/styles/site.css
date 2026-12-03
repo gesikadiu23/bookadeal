@@ -2141,3 +2141,81 @@
     font-size: 32px;
   }
 }
+
+/* ---------- Room types on the listing, checkout and result cards ---------- */
+.room-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.room-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--surface);
+}
+.room-row + .room-row {
+  border-top: 1px solid var(--line-soft);
+}
+.room-row.is-selected {
+  background: var(--brand-wash);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+.room-row.is-unavailable .room-row-main b {
+  color: var(--ink-3);
+}
+.room-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.room-row-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  text-align: right;
+}
+.room-row-price b {
+  font-size: 17px;
+}
+.room-left {
+  color: var(--danger);
+  font-weight: 600;
+}
+.book-room,
+.checkout-room {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+}
+.book-room {
+  margin-bottom: 14px;
+  background: var(--brand-wash);
+}
+.checkout-room {
+  border: 1px solid var(--line-soft);
+  background: var(--surface-2);
+}
+.result-room {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .room-row {
+    grid-template-columns: 1fr auto;
+  }
+  .room-row .btn {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Ban, Building2, Check, ExternalLink, RotateCcw } from "lucide-react";
+import { Ban, Building2, ExternalLink, RotateCcw } from "lucide-react";
 import { PageHeader } from "../../components/PortalLayout";
 import { PropertyStatusBadge } from "../../components/StatusBadge";
 import { Empty, ErrorNote, Loading, Stars, useToast } from "../../components/ui";
@@ -8,14 +8,14 @@ import { money, propertyTypeLabel } from "../../lib/format";
 import { sized } from "../../lib/images";
 import type { AdminProperty, PropertyStatus } from "../../lib/types";
 import { useAsync } from "../../lib/useAsync";
-import { ConfirmDialog, FilterTabs, SearchBox, matches, notifyReviewChanged } from "./adminShared";
+import { ConfirmDialog, FilterTabs, SearchBox, matches } from "./adminShared";
 
 type Tab = PropertyStatus | "All";
 
 export default function AdminProperties() {
   const list = useAsync(() => api.get<AdminProperty[]>("/api/admin/properties"), []);
   const toast = useToast();
-  const [tab, setTab] = useState<Tab>("PendingReview");
+  const [tab, setTab] = useState<Tab>("Active");
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<AdminProperty | null>(null);
@@ -34,7 +34,6 @@ export default function AdminProperties() {
     await api.post(`/api/admin/properties/${p.id}/status`, { status });
     toast(message);
     list.setData((xs) => xs?.map((x) => (x.id === p.id ? { ...x, status } : x)));
-    notifyReviewChanged();
   };
 
   const run = async (p: AdminProperty, status: PropertyStatus, message: string) => {
@@ -50,13 +49,12 @@ export default function AdminProperties() {
 
   return (
     <>
-      <PageHeader title="Properties" subtitle="Approve new listings and keep the catalogue in good shape." />
+      <PageHeader title="Properties" subtitle="New listings go live as soon as hosts create them. Suspend any that break the rules." />
       <section className="card">
         <FilterTabs<Tab>
           value={tab}
           onChange={setTab}
           options={[
-            { value: "PendingReview", label: "In review", count: count("PendingReview") },
             { value: "Active", label: "Live", count: count("Active") },
             { value: "Paused", label: "Paused", count: count("Paused") },
             { value: "Suspended", label: "Suspended", count: count("Suspended") },
@@ -74,8 +72,8 @@ export default function AdminProperties() {
         ) : !list.data ? (
           <Loading />
         ) : rows.length === 0 ? (
-          <Empty icon={<Building2 />} title={tab === "PendingReview" && !q ? "Nothing waiting for review" : "No properties match"}>
-            {tab === "PendingReview" && !q ? "New listings from owners appear here before they go live." : "Try another tab or search term."}
+          <Empty icon={<Building2 />} title="No properties match">
+            Try another tab or search term.
           </Empty>
         ) : (
           <>
@@ -121,7 +119,7 @@ export default function AdminProperties() {
                       </td>
                       <td>{p.stars ? <Stars count={p.stars} /> : <span className="subtle">–</span>}</td>
                       <td className="num">{p.rating ? p.rating.toFixed(1) : "–"}</td>
-                      <td className="num">{money(p.basePricePerNight)}</td>
+                      <td className="num">{p.roomTypeCount > 1 && <span className="muted small">from </span>}{money(p.fromPrice)}</td>
                       <td>
                         <span className="tier-text">
                           −{p.autoAcceptDiscountPercent}% instant<span>·</span>−{p.manualApprovalDiscountPercent}% approval
@@ -136,13 +134,7 @@ export default function AdminProperties() {
                           <a className="btn btn-subtle btn-sm btn-icon" href={`/property/${p.id}`} target="_blank" rel="noreferrer" title="View listing" aria-label={`View ${p.name}`}>
                             <ExternalLink />
                           </a>
-                          {p.status === "PendingReview" && (
-                            <button className="btn btn-primary btn-sm" disabled={busy === p.id} onClick={() => run(p, "Active", `${p.name} is now live.`)}>
-                              <Check />
-                              Approve
-                            </button>
-                          )}
-                          {p.status === "Suspended" && (
+                          {(p.status === "Suspended" || p.status === "PendingReview") && (
                             <button className="btn btn-sm" disabled={busy === p.id} onClick={() => run(p, "Active", `${p.name} is live again.`)}>
                               <RotateCcw />
                               Reactivate
@@ -151,7 +143,7 @@ export default function AdminProperties() {
                           {p.status !== "Suspended" && (
                             <button className="btn btn-danger btn-sm" disabled={busy === p.id} onClick={() => setConfirm(p)}>
                               <Ban />
-                              {p.status === "PendingReview" ? "Reject" : "Suspend"}
+                              Suspend
                             </button>
                           )}
                         </div>
@@ -170,8 +162,8 @@ export default function AdminProperties() {
 
       {confirm && (
         <ConfirmDialog
-          title={confirm.status === "PendingReview" ? `Reject ${confirm.name}?` : `Suspend ${confirm.name}?`}
-          confirmLabel={confirm.status === "PendingReview" ? "Reject listing" : "Suspend listing"}
+          title={`Suspend ${confirm.name}?`}
+          confirmLabel="Suspend listing"
           danger
           onClose={() => setConfirm(null)}
           onConfirm={() => setStatus(confirm, "Suspended", `${confirm.name} is suspended.`)}

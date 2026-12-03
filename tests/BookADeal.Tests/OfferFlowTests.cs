@@ -52,15 +52,16 @@ public sealed class OfferFlowTests : IDisposable
     {
         var p = new Property
         {
-            Name = name, City = "Tirana", OwnerId = _owner.Id, Status = PropertyStatus.Active, Units = 1, MaxGuestsPerUnit = 2,
-            BasePricePerNight = price, AutoAcceptDiscountPercent = auto, ManualApprovalDiscountPercent = manual,
+            Name = name, City = "Tirana", OwnerId = _owner.Id, Status = PropertyStatus.Active,
+            AutoAcceptDiscountPercent = auto, ManualApprovalDiscountPercent = manual,
+            RoomTypes = [new RoomType { Name = "Double room", Units = 1, MaxGuests = 2, BasePricePerNight = price }],
         };
         _db.Properties.Add(p);
         return p;
     }
 
     private string Token(Property p, decimal amount, DateOnly? checkIn = null) =>
-        _tokens.Create(new DealTicket(p.Id, checkIn ?? In, (checkIn ?? In).AddDays(3), 1, 2, amount));
+        _tokens.Create(new DealTicket(p.Id, p.RoomTypes[0].Id, checkIn ?? In, (checkIn ?? In).AddDays(3), 1, 2, amount));
 
     private static StayRequest Stay => new(In, Out, 1, 2);
 
@@ -73,9 +74,34 @@ public sealed class OfferFlowTests : IDisposable
     private async Task<Offer> AsGuest(Offer o) => await _offers.LoadForGuestAsync(o.Id, _guest.Id, default);
 
     [Fact]
+    public async Task Each_room_type_has_its_own_availability_and_price()
+    {
+        var p = Add("Two Rooms Hotel", 100, 10, 20);
+        p.RoomTypes.Add(new RoomType { Name = "Suite", Units = 1, MaxGuests = 4, BasePricePerNight = 200 });
+        _db.SaveChanges();
+        var (doubleRoom, suite) = (p.RoomTypes[0], p.RoomTypes[1]);
+
+        var first = await _bookings.BookAsync(_guest.Id, p.Id, doubleRoom.Id, Stay, null, null, default);
+        Assert.Equal(300m, first.ListTotal);
+        Assert.Equal(doubleRoom.Id, first.RoomTypeId);
+
+        // The only double is gone, but the suite is still free, at its own price.
+        await Assert.ThrowsAsync<AppException>(() => _bookings.BookAsync(_guest.Id, p.Id, doubleRoom.Id, Stay, null, null, default));
+        var second = await _bookings.BookAsync(_guest.Id, p.Id, suite.Id, new StayRequest(In, Out, 1, 4), null, null, default);
+        Assert.Equal(600m, second.ListTotal);
+    }
+
+    [Fact]
+    public async Task A_room_type_from_another_listing_cannot_be_booked()
+    {
+        await Assert.ThrowsAsync<AppException>(() =>
+            _bookings.BookAsync(_guest.Id, _instantHotel.Id, _specialHotel.RoomTypes[0].Id, Stay, null, null, default));
+    }
+
+    [Fact]
     public async Task Instant_deal_books_at_the_guests_budget()
     {
-        var b = await _bookings.BookAsync(_guest.Id, _instantHotel.Id, Stay, 300, null, default);
+        var b = await _bookings.BookAsync(_guest.Id, _instantHotel.Id, _instantHotel.RoomTypes[0].Id, Stay, 300, null, default);
 
         Assert.Equal(BookingSource.InstantDeal, b.Source);
         Assert.Equal(360m, b.ListTotal);
@@ -86,7 +112,7 @@ public sealed class OfferFlowTests : IDisposable
     [Fact]
     public async Task A_budget_in_the_manual_range_cannot_book_directly_and_pays_list_price()
     {
-        var b = await _bookings.BookAsync(_guest.Id, _specialHotel.Id, Stay, 300, null, default);
+        var b = await _bookings.BookAsync(_guest.Id, _specialHotel.Id, _specialHotel.RoomTypes[0].Id, Stay, 300, null, default);
         Assert.Equal(BookingSource.ListPrice, b.Source);
         Assert.Equal(390m, b.PaidTotal);
     }
@@ -205,7 +231,7 @@ public sealed class OfferFlowTests : IDisposable
     public async Task Accepting_fails_once_the_dates_are_taken()
     {
         var sent = await Search(300, _specialHotel);
-        await _bookings.BookAsync(_guest.Id, _specialHotel.Id, Stay, null, null, default); // the only unit is gone
+        await _bookings.BookAsync(_guest.Id, _specialHotel.Id, _specialHotel.RoomTypes[0].Id, Stay, null, null, default); // the only unit is gone
 
         var ex = await Assert.ThrowsAsync<AppException>(async () => await _offers.AcceptAsync(await AsOwner(sent[0]), default));
         Assert.Equal(409, ex.StatusCode);

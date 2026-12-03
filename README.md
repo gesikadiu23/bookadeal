@@ -7,7 +7,13 @@ A booking site where guests search **with a budget** and owners decide how far b
 - **Special deal (tier 2)**: the budget is between the instant floor and the owner's *manual approval* floor. The guest sees an **anonymous card** (type, area, stars, rating, facilities; no name or photos). If they are signed in, the search itself **sends their budget to every one of those owners**, who have **5 minutes** to **accept, decline or counter**. A yes **unlocks** the stay (name, photos, price) for the guest for **1 hour**; a counter unlocks once the guest takes it. Nobody is booked just for searching: the guest books an unlocked price, and the rest of that search's offers close.
 - Below every floor: not shown.
 
-Tier percentages apply to **each night's price** (calendar overrides such as weekends carry through). Floors never leave the API in a guest-facing response.
+**Room types**: a listing has one or more kinds of room (a double, a family room, a whole villa…), each with its own count, size, price and optional weekend price. Guests book a number of identical units of one room type; search shows each listing once, with the cheapest room that fits the budget (or the best one the budget gets instantly). The two discount tiers are set once per listing and apply to every room type.
+
+**Listings go live straight away** when a host creates them; admins can still pause or suspend them.
+
+Tier percentages apply to **each night's price**: a room type's optional **weekend price** (Friday and Saturday nights) and the host's calendar prices carry through, calendar prices winning on their dates. Floors never leave the API in a guest-facing response.
+
+**Maps**: hosts pin their property on a map when they list it (required). Guests see results on a map with price labels, can **search the area** they're looking at, and see each stay's location on its page. Hidden special deals only show an area of about a kilometre, never the pin. Maps use Leaflet with OpenStreetMap tiles.
 
 ## Stack
 
@@ -19,12 +25,12 @@ Tier percentages apply to **each night's price** (calendar overrides such as wee
 
 ```
 src/BookADeal.Api/
-  Domain/Entities.cs         users, properties, calendar, bookings, offers, reviews, settings
+  Domain/Entities.cs         users, properties, room types, calendar, bookings, offers, reviews, settings
   Pricing/PricingEngine.cs   quotes, tier floors, classification (the core rules)
   Services/                  stays & availability, bookings, offers, deal tokens, auth, background jobs
   Endpoints/                 public, guest, owner (/api/owner), admin (/api/admin), uploads
   Data/SeedData.cs           demo data: ~45 listings across Albania, past stays, open offers
-tests/BookADeal.Tests/       28 tests
+tests/BookADeal.Tests/       pricing, map-area search and offer-flow tests
 web/src/
   pages/                     guest site: home → refine (optional) → results → property → confirm
   pages/owner/               host portal: dashboard, listings + editor (tiers, photos, calendar), offers, bookings
@@ -101,4 +107,5 @@ With a disk, Render can't do zero-downtime deploys: the site is unavailable for 
 - Payments are "pay at the property" for now; there is no card capture or hold yet.
 - Uploaded photos go to `App_Data/uploads` on disk; move them to blob storage.
 - Demo photos are hot-linked from Unsplash; replace them with your own.
+- Maps load tiles from OpenStreetMap's own servers, which are fine for light use only. Before real traffic, switch `TILES` in `web/src/lib/map.ts` to a paid tile service (MapTiler, Stadia, Mapbox…).
 - Consider rate-limiting search per guest, so nobody can probe owners' floors by repeatedly searching with lower budgets.

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import {
   ArrowLeft,
   BedDouble,
@@ -16,7 +16,6 @@ import {
   Star,
   Trash2,
   Upload,
-  Users,
   Wand2,
 } from "lucide-react";
 import { PageHeader } from "../../components/PortalLayout";
@@ -27,7 +26,10 @@ import { money, propertyTypeLabel } from "../../lib/format";
 import { sized } from "../../lib/images";
 import type { Meta, OwnerProperty, PropertyInput, PropertyType } from "../../lib/types";
 import { useAction, useAsync } from "../../lib/useAsync";
+import { LocationPicker } from "../../components/maps/LocationPicker";
+import type { LatLngTuple } from "../../lib/map";
 import { AvailabilityCalendar } from "./AvailabilityCalendar";
+import { defaultRoomName, newRoom, RoomTypesEditor, toDraft, validateRooms, type RoomDraft } from "./RoomTypesEditor";
 import { NumberField } from "./NumberField";
 import { PriceLadder } from "./PriceLadder";
 import { floorPrice } from "./pricing";
@@ -35,7 +37,10 @@ import { floorPrice } from "./pricing";
 /** Used until /api/meta answers with the admin's cap. The API enforces the real limit either way. */
 const DEFAULT_MAX_DISCOUNT = 50;
 
-const EMPTY: PropertyInput = {
+/** The form: the listing as the API takes it, with room types that can't have ids yet. */
+type FormState = Omit<PropertyInput, "roomTypes"> & { roomTypes: RoomDraft[] };
+
+const EMPTY: FormState = {
   name: "",
   type: "Hotel",
   description: "",
@@ -44,20 +49,19 @@ const EMPTY: PropertyInput = {
   address: "",
   distanceFromCenterKm: 1,
   stars: 0,
-  units: 1,
-  maxGuestsPerUnit: 2,
-  bedrooms: 1,
-  basePricePerNight: 100,
   autoAcceptDiscountPercent: 10,
   manualApprovalDiscountPercent: 20,
   photos: [],
   facilities: [],
   tags: [],
+  latitude: null,
+  longitude: null,
+  roomTypes: [newRoom("Hotel")],
 };
 
 const TYPES = Object.keys(propertyTypeLabel) as PropertyType[];
 
-function toInput(p: OwnerProperty): PropertyInput {
+function toInput(p: OwnerProperty): FormState {
   return {
     name: p.name,
     type: p.type,
@@ -67,24 +71,23 @@ function toInput(p: OwnerProperty): PropertyInput {
     address: p.address,
     distanceFromCenterKm: p.distanceFromCenterKm,
     stars: p.stars,
-    units: p.units,
-    maxGuestsPerUnit: p.maxGuestsPerUnit,
-    bedrooms: p.bedrooms,
-    basePricePerNight: p.basePricePerNight,
     autoAcceptDiscountPercent: p.autoAcceptDiscountPercent,
     manualApprovalDiscountPercent: p.manualApprovalDiscountPercent,
     photos: [...p.photos],
     facilities: [...p.facilities],
     tags: [...p.tags],
+    latitude: p.latitude,
+    longitude: p.longitude,
+    roomTypes: p.roomTypes.map(toDraft),
   };
 }
 
-function validate(f: PropertyInput): string | undefined {
+function validate(f: FormState): string | undefined {
   if (!f.name.trim()) return "Give your listing a name.";
   if (!f.city.trim()) return "Choose the city your property is in.";
-  if (!(f.basePricePerNight > 0)) return "Set a nightly price above zero.";
-  if (f.units < 1) return "A listing needs at least one room or unit.";
-  if (f.maxGuestsPerUnit < 1) return "Allow at least one guest per unit.";
+  if (f.latitude === null || f.longitude === null) return "Pin your property on the map, in the Location section.";
+  const rooms = validateRooms(f.roomTypes);
+  if (rooms) return rooms;
   if (f.autoAcceptDiscountPercent < 0 || f.manualApprovalDiscountPercent < 0) return "Discounts can't be negative.";
   if (f.manualApprovalDiscountPercent < f.autoAcceptDiscountPercent)
     return "The 'your approval' discount must be at least the instant discount.";
@@ -94,7 +97,7 @@ function validate(f: PropertyInput): string | undefined {
 const SECTIONS = [
   { id: "basics", label: "Basics", icon: <Info /> },
   { id: "location", label: "Location", icon: <MapPin /> },
-  { id: "rooms", label: "Rooms & guests", icon: <BedDouble /> },
+  { id: "rooms", label: "Room types", icon: <BedDouble /> },
   { id: "photos", label: "Photos", icon: <ImagePlus /> },
   { id: "amenities", label: "Amenities", icon: <ListChecks /> },
   { id: "pricing", label: "Pricing & deals", icon: <Percent /> },
@@ -114,8 +117,9 @@ export default function ListingEditor() {
     [id],
   );
 
-  const [form, setForm] = useState<PropertyInput>(EMPTY);
-  const [saved, setSaved] = useState<PropertyInput>(EMPTY);
+  const [form, setForm] = useState<FormState>(EMPTY);
+  const [saved, setSaved] = useState<FormState>(EMPTY);
+  const [calendarRoom, setCalendarRoom] = useState<number>();
   const [touched, setTouched] = useState(false);
   const { busy, error, setError, run } = useAction();
 
@@ -131,6 +135,12 @@ export default function ListingEditor() {
     setTouched(false);
   }, [isNew, existing.data]);
 
+  // Links such as "Add a map pin" open a section: /host/listings/12#location.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash && (isNew || existing.data)) requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }));
+  }, [hash, isNew, existing.data]);
+
   const dirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(saved), [form, saved]);
   const problem = validate(form);
 
@@ -142,7 +152,29 @@ export default function ListingEditor() {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty]);
 
-  const set = <K extends keyof PropertyInput>(key: K, value: PropertyInput[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
+
+  // A new listing's untouched first room type follows the property type: "Double room" becomes "Whole villa".
+  const setType = (type: PropertyType) =>
+    setForm((f) => {
+      const [only] = f.roomTypes;
+      const rename = isNew && f.roomTypes.length === 1 && only.name === defaultRoomName(f.type);
+      return { ...f, type, roomTypes: rename ? [{ ...only, name: defaultRoomName(type), maxGuests: type === "Hostel" ? 1 : only.maxGuests }] : f.roomTypes };
+    });
+
+  // Floors and the price ladder are shown for the cheapest room type; the same percentages apply to all of them.
+  const cheapest = useMemo(
+    () => form.roomTypes.reduce<RoomDraft | undefined>((min, r) => (!min || r.basePricePerNight < min.basePricePerNight ? r : min), undefined),
+    [form.roomTypes],
+  );
+  const cheapestPrice = cheapest?.basePricePerNight ?? 0;
+  const cheapestWeekend = cheapest?.weekendPricePerNight ?? null;
+
+  const cityCenter = useMemo<LatLngTuple | null>(() => {
+    const c = meta.data?.cityCenters.find((x) => x.city.toLowerCase() === form.city.trim().toLowerCase());
+    return c ? [c.latitude, c.longitude] : null;
+  }, [meta.data, form.city]);
+  const pin = form.latitude !== null && form.longitude !== null ? { latitude: form.latitude, longitude: form.longitude } : null;
 
   const setAuto = (v: number) =>
     setForm((f) => {
@@ -158,12 +190,17 @@ export default function ListingEditor() {
       setError(problem);
       return;
     }
-    const payload: PropertyInput = { ...form, name: form.name.trim(), city: form.city.trim() };
+    const payload: PropertyInput = {
+      ...form,
+      name: form.name.trim(),
+      city: form.city.trim(),
+      roomTypes: form.roomTypes.map(({ key: _key, ...r }) => ({ ...r, name: r.name.trim() })),
+    };
     if (isNew) {
       const created = await run(() => api.post<OwnerProperty>("/api/owner/properties", payload));
       if (created) {
-        setSaved(payload);
-        toast("Listing created. It goes live after a quick review.");
+        setSaved(form);
+        toast("Your listing is live. Guests can find and book it now.");
         navigate(`/host/listings/${created.id}`, { replace: true });
       }
     } else {
@@ -197,11 +234,10 @@ export default function ListingEditor() {
         title={isNew ? "New listing" : form.name || "Untitled listing"}
         subtitle={
           isNew ? (
-            "Fill in the basics, add photos and set your deal tiers. New listings go live after a quick review."
+            "Fill in the basics, add your room types and photos, and set your deal tiers. Your listing goes live as soon as you create it."
           ) : property ? (
             <span className="row" style={{ ["--gap" as string]: "8px" }}>
               <PropertyStatusBadge status={property.status} />
-              {property.status === "PendingReview" && <span>Our team is reviewing this listing. It goes live once approved.</span>}
               {property.status === "Paused" && <span>Hidden from search until you resume it.</span>}
               {property.status === "Suspended" && <span>Suspended by bookadeal. Contact support.</span>}
             </span>
@@ -235,7 +271,7 @@ export default function ListingEditor() {
             <div className="grid grid-2">
               <div className="field">
                 <label htmlFor="type">Property type</label>
-                <select id="type" className="select" value={form.type} onChange={(e) => set("type", e.target.value as PropertyType)}>
+                <select id="type" className="select" value={form.type} onChange={(e) => setType(e.target.value as PropertyType)}>
                   {TYPES.map((t) => (
                     <option key={t} value={t}>
                       {propertyTypeLabel[t]}
@@ -275,7 +311,7 @@ export default function ListingEditor() {
           </Section>
 
           {/* ---------- Location ---------- */}
-          <Section id="location" title="Location" icon={<MapPin />} subtitle="Guests search by city or area.">
+          <Section id="location" title="Location" icon={<MapPin />} subtitle="Guests search by city, by area, or on the map.">
             <div className="grid grid-2">
               <div className="field">
                 <label htmlFor="city">City</label>
@@ -308,7 +344,6 @@ export default function ListingEditor() {
               <div className="field">
                 <label htmlFor="address">Street address</label>
                 <input id="address" className="input" value={form.address} onChange={(e) => set("address", e.target.value)} />
-                <span className="hint">Shared with guests once they've booked.</span>
               </div>
               <div className="field">
                 <label htmlFor="distance">Distance from the centre</label>
@@ -322,25 +357,29 @@ export default function ListingEditor() {
                 />
               </div>
             </div>
+            <div className="field">
+              <span className="label">Pin on the map</span>
+              <LocationPicker
+                value={pin}
+                onChange={(p) => setForm((f) => ({ ...f, latitude: p.latitude, longitude: p.longitude }))}
+                cityCenter={cityCenter}
+                cityName={form.city}
+                invalid={touched && !pin}
+              />
+              <span className="hint">
+                Guests see this pin on the map and on your listing page. Anonymous special deals only show the area around it.
+              </span>
+            </div>
           </Section>
 
           {/* ---------- Rooms ---------- */}
-          <Section id="rooms" title="Rooms & guests" icon={<Users />} subtitle="How many identical units you rent out, and who fits in each.">
-            <div className="grid grid-3">
-              <div className="field">
-                <label htmlFor="units">Units available</label>
-                <NumberField id="units" value={form.units} onChange={(v) => set("units", Math.max(1, Math.round(v)))} min={1} />
-                <span className="hint">Identical rooms or apartments.</span>
-              </div>
-              <div className="field">
-                <label htmlFor="guests">Guests per unit</label>
-                <NumberField id="guests" value={form.maxGuestsPerUnit} onChange={(v) => set("maxGuestsPerUnit", Math.max(1, Math.round(v)))} min={1} />
-              </div>
-              <div className="field">
-                <label htmlFor="bedrooms">Bedrooms per unit</label>
-                <NumberField id="bedrooms" value={form.bedrooms} onChange={(v) => set("bedrooms", Math.max(0, Math.round(v)))} min={0} />
-              </div>
-            </div>
+          <Section
+            id="rooms"
+            title="Room types"
+            icon={<BedDouble />}
+            subtitle="Each kind of room or unit you rent out, with how many you have, who fits and what it costs. Guests pick one when they book."
+          >
+            <RoomTypesEditor rooms={form.roomTypes} type={form.type} onChange={(rooms) => set("roomTypes", rooms)} touched={touched} />
           </Section>
 
           {/* ---------- Photos ---------- */}
@@ -397,19 +436,10 @@ export default function ListingEditor() {
           >
             <div className="own-pricing">
               <div className="stack" style={{ ["--gap" as string]: "20px" }}>
-                <div className="field">
-                  <label htmlFor="price">List price per night</label>
-                  <div style={{ maxWidth: 200 }}>
-                    <NumberField
-                      id="price"
-                      value={form.basePricePerNight}
-                      onChange={(v) => set("basePricePerNight", Math.max(0, v))}
-                      min={1}
-                      prefix="€"
-                    />
-                  </div>
-                  <span className="hint">Per unit. Weekend and seasonal prices can be set in the calendar.</span>
-                </div>
+                <p className="small muted" style={{ margin: 0 }}>
+                  Prices are set per room type, above. These two discounts apply to every room type, night by night
+                  {form.roomTypes.length > 1 && cheapest ? <>. Floors below are for your cheapest, the {cheapest.name || "first room type"}</> : null}.
+                </p>
 
                 <TierControl
                   tone="instant"
@@ -417,7 +447,8 @@ export default function ListingEditor() {
                   description="Budgets down to this discount book immediately, with no action from you."
                   value={form.autoAcceptDiscountPercent}
                   onChange={setAuto}
-                  floor={floorPrice(form.basePricePerNight, form.autoAcceptDiscountPercent)}
+                  floor={floorPrice(cheapestPrice, form.autoAcceptDiscountPercent)}
+                  weekendFloor={cheapestWeekend !== null ? floorPrice(cheapestWeekend, form.autoAcceptDiscountPercent) : undefined}
                   max={maxDiscount}
                 />
                 <TierControl
@@ -427,7 +458,8 @@ export default function ListingEditor() {
                   value={form.manualApprovalDiscountPercent}
                   min={form.autoAcceptDiscountPercent}
                   onChange={setManual}
-                  floor={floorPrice(form.basePricePerNight, form.manualApprovalDiscountPercent)}
+                  floor={floorPrice(cheapestPrice, form.manualApprovalDiscountPercent)}
+                  weekendFloor={cheapestWeekend !== null ? floorPrice(cheapestWeekend, form.manualApprovalDiscountPercent) : undefined}
                   max={maxDiscount}
                 />
                 <div className="alert alert-brand">
@@ -438,7 +470,7 @@ export default function ListingEditor() {
                 </div>
               </div>
               <PriceLadder
-                price={form.basePricePerNight}
+                price={cheapestPrice}
                 autoPct={form.autoAcceptDiscountPercent}
                 manualPct={form.manualApprovalDiscountPercent}
               />
@@ -453,13 +485,37 @@ export default function ListingEditor() {
               icon={<CalendarRange />}
               subtitle="Set special prices for busy dates, or close nights you can't host."
             >
-              {dirty && saved.basePricePerNight !== form.basePricePerNight && (
-                <div className="alert alert-warning">
-                  <Info />
-                  <span>Save your new list price to see it in the calendar.</span>
+              {property.roomTypes.length > 1 && (
+                <div className="segmented own-calendar-rooms" role="group" aria-label="Room type">
+                  {property.roomTypes.map((r) => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      aria-pressed={(property.roomTypes.find((x) => x.id === calendarRoom) ?? property.roomTypes[0]).id === r.id}
+                      onClick={() => setCalendarRoom(r.id)}
+                    >
+                      {r.name}
+                    </button>
+                  ))}
                 </div>
               )}
-              <AvailabilityCalendar propertyId={property.id} basePrice={saved.basePricePerNight} />
+              {dirty && JSON.stringify(saved.roomTypes) !== JSON.stringify(form.roomTypes) && (
+                <div className="alert alert-warning">
+                  <Info />
+                  <span>Save your room type changes to see them in the calendar.</span>
+                </div>
+              )}
+              {(() => {
+                const room = property.roomTypes.find((r) => r.id === calendarRoom) ?? property.roomTypes[0];
+                return room ? (
+                  <AvailabilityCalendar
+                    key={`${room.id}-${room.basePricePerNight}-${room.weekendPricePerNight}-${room.units}`}
+                    propertyId={property.id}
+                    roomTypeId={room.id}
+                    basePrice={room.basePricePerNight}
+                  />
+                ) : null;
+              })()}
             </Section>
           )}
         </div>
@@ -479,7 +535,9 @@ export default function ListingEditor() {
                 {[form.area, form.city].filter(Boolean).join(", ") || "City"}
               </span>
               <span className="own-preview-price">
-                <b>{money(form.basePricePerNight)}</b> <span className="small muted">/ night</span>
+                {form.roomTypes.length > 1 && <span className="small muted">from </span>}
+                <b>{money(cheapestPrice)}</b> <span className="small muted">/ night</span>
+                {form.roomTypes.length > 1 && <span className="small muted"> · {form.roomTypes.length} room types</span>}
               </span>
             </div>
           </div>
@@ -503,7 +561,7 @@ export default function ListingEditor() {
             {error ? (
               <span style={{ color: "var(--danger)" }}>{error}</span>
             ) : isNew ? (
-              "New listings go live after a quick review."
+              "Your listing goes live as soon as you create it."
             ) : (
               "You have unsaved changes."
             )}
@@ -558,6 +616,7 @@ function TierControl({
   value,
   onChange,
   floor,
+  weekendFloor,
   min = 0,
   max,
 }: {
@@ -567,6 +626,8 @@ function TierControl({
   value: number;
   onChange: (v: number) => void;
   floor: number;
+  /** The floor on Friday and Saturday nights, when the listing has a weekend price. */
+  weekendFloor?: number;
   min?: number;
   max: number;
 }) {
@@ -600,6 +661,12 @@ function TierControl({
           {value > min ? (
             <>
               Floor <b>{money(floor)}</b> per night
+              {weekendFloor !== undefined && (
+                <>
+                  {" "}
+                  · <b>{money(weekendFloor)}</b> weekends
+                </>
+              )}
             </>
           ) : (
             <span className="muted">{tone === "instant" ? "No instant deals" : "Same as instant: no offers"}</span>

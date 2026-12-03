@@ -8,6 +8,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<Property> Properties => Set<Property>();
+    public DbSet<RoomType> RoomTypes => Set<RoomType>();
     public DbSet<CalendarDay> CalendarDays => Set<CalendarDay>();
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<Offer> Offers => Set<Offer>();
@@ -45,12 +46,25 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(p => new { p.City, p.Status });
         });
 
-        b.Entity<CalendarDay>().HasIndex(d => new { d.PropertyId, d.Date }).IsUnique();
+        b.Entity<RoomType>(e =>
+        {
+            e.HasOne(r => r.Property).WithMany(p => p.RoomTypes).HasForeignKey(r => r.PropertyId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(r => r.PropertyId);
+        });
+
+        b.Entity<CalendarDay>(e =>
+        {
+            e.HasIndex(d => new { d.RoomTypeId, d.Date }).IsUnique();
+            e.HasIndex(d => new { d.PropertyId, d.Date });
+            e.HasOne(d => d.RoomType).WithMany().HasForeignKey(d => d.RoomTypeId).OnDelete(DeleteBehavior.Cascade);
+        });
 
         b.Entity<Booking>(e =>
         {
             e.HasIndex(x => x.Reference).IsUnique();
             e.HasIndex(x => new { x.PropertyId, x.CheckIn, x.CheckOut });
+            e.HasIndex(x => new { x.RoomTypeId, x.CheckIn, x.CheckOut });
+            e.HasOne(x => x.RoomType).WithMany().HasForeignKey(x => x.RoomTypeId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Guest).WithMany().HasForeignKey(x => x.GuestId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Review).WithOne(r => r.Booking).HasForeignKey<Review>(r => r.BookingId);
         });
@@ -59,6 +73,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.HasIndex(x => x.BatchId);
             e.HasIndex(x => new { x.PropertyId, x.Status });
+            e.HasOne(x => x.RoomType).WithMany().HasForeignKey(x => x.RoomTypeId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Guest).WithMany().HasForeignKey(x => x.GuestId).OnDelete(DeleteBehavior.Restrict);
         });
 

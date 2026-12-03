@@ -40,6 +40,13 @@ export interface Meta {
   offerResponseMinutes: number;
   /** Minutes an accepted price stays bookable. */
   dealHoldMinutes: number;
+  /** The middle of each city's map pins, for centring maps. */
+  cityCenters: CityPoint[];
+}
+export interface CityPoint {
+  city: string;
+  latitude: number;
+  longitude: number;
 }
 export interface Destination {
   city: string;
@@ -73,6 +80,16 @@ export interface PropertyCard {
   payTotal: number;
   savings: number;
   dealLabel: string | null;
+  /** Null for listings that were never pinned on the map. */
+  latitude: number | null;
+  longitude: number | null;
+  /** The room type this card is for: the cheapest within budget, else the best one the budget gets instantly. */
+  roomTypeId: number;
+  roomTypeName: string;
+  /** How many kinds of room the listing has. */
+  roomTypeCount: number;
+  /** Fewest units of that room type left on any night of the stay. */
+  unitsLeft: number;
 }
 
 /** Anonymous: no name, photos or id. `token` is what an offer is sent with. */
@@ -90,6 +107,10 @@ export interface SpecialDeal {
   bedrooms: number;
   offerTotal: number;
   savePercentAtLeast: number;
+  /** Rounded to about a kilometre, so the map shows the area but not the building. */
+  approxLatitude: number | null;
+  approxLongitude: number | null;
+  roomTypeName: string;
 }
 
 export interface SearchResponse {
@@ -120,6 +141,22 @@ export interface Quote {
   kind: ResultKind;
   savings: number;
   dealLabel: string | null;
+  /** Fewest units left on any night of the stay. */
+  unitsLeft: number;
+}
+/** One kind of room in a listing. Guests book a number of identical units of one room type. */
+export interface RoomType {
+  id: number;
+  name: string;
+  description: string;
+  units: number;
+  maxGuests: number;
+  bedrooms: number;
+  basePricePerNight: number;
+  /** Friday and Saturday nights, when the host charges differently then. */
+  weekendPricePerNight: number | null;
+  /** For the dates asked about. */
+  quote: Quote | null;
 }
 export interface Review {
   id: number;
@@ -141,16 +178,16 @@ export interface PropertyDetail {
   stars: number;
   rating: number;
   reviewCount: number;
-  units: number;
-  maxGuestsPerUnit: number;
-  bedrooms: number;
-  basePricePerNight: number;
+  /** Lowest weekday price of its room types. */
+  fromPrice: number;
+  latitude: number | null;
+  longitude: number | null;
   photos: string[];
   facilities: string[];
   tags: string[];
   hostName: string;
   reviews: Review[];
-  quote: Quote | null;
+  roomTypes: RoomType[];
 }
 
 export interface PropertyRef {
@@ -166,6 +203,7 @@ export interface Booking {
   id: number;
   reference: string;
   property: PropertyRef;
+  roomTypeName: string;
   checkIn: string;
   checkOut: string;
   nights: number;
@@ -192,6 +230,7 @@ export interface AnonymousProperty {
   area: string;
   stars: number;
   rating: number;
+  roomTypeName: string;
 }
 export interface GuestOffer {
   id: number;
@@ -246,6 +285,7 @@ export interface OwnerOffer {
   id: number;
   status: OfferStatus;
   property: PropertyRef;
+  roomTypeName: string;
   guestName: string;
   checkIn: string;
   checkOut: string;
@@ -273,17 +313,32 @@ export interface PropertyInput {
   address: string;
   distanceFromCenterKm: number;
   stars: number;
-  units: number;
-  maxGuestsPerUnit: number;
-  bedrooms: number;
-  basePricePerNight: number;
   autoAcceptDiscountPercent: number;
   manualApprovalDiscountPercent: number;
   photos: string[];
   facilities: string[];
   tags: string[];
+  /** The map pin. Required when saving; older listings may not have one yet. */
+  latitude: number | null;
+  longitude: number | null;
+  /** At least one. Ones sent with an id are updated, new ones have id null, and ones left out are removed. */
+  roomTypes: RoomTypeInput[];
 }
-export interface OwnerProperty extends PropertyInput {
+export interface RoomTypeInput {
+  id: number | null;
+  name: string;
+  description: string;
+  units: number;
+  maxGuests: number;
+  bedrooms: number;
+  basePricePerNight: number;
+  /** Friday and Saturday nights, or null for the same price every night. */
+  weekendPricePerNight: number | null;
+}
+export interface OwnerProperty extends Omit<PropertyInput, "roomTypes"> {
+  roomTypes: RoomType[];
+  /** Lowest weekday price of its room types. */
+  fromPrice: number;
   id: number;
   status: PropertyStatus;
   rating: number;
@@ -301,6 +356,7 @@ export interface CalendarDay {
   units: number;
 }
 export interface CalendarUpdate {
+  roomTypeId: number;
   from: string;
   to: string;
   price: number | null;
@@ -363,7 +419,8 @@ export interface AdminProperty {
   ownerEmail: string;
   stars: number;
   rating: number;
-  basePricePerNight: number;
+  fromPrice: number;
+  roomTypeCount: number;
   autoAcceptDiscountPercent: number;
   manualApprovalDiscountPercent: number;
   photo: string | null;

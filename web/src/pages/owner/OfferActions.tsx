@@ -57,6 +57,7 @@ export function OfferCard({
             <span style={{ minWidth: 0 }}>
               <b>{offer.property.name}</b>
               <span className="small muted">
+                {offer.roomTypeName ? `${offer.rooms > 1 ? `${offer.rooms} × ` : ""}${offer.roomTypeName} · ` : ""}
                 {offer.property.area ? `${offer.property.area}, ` : ""}
                 {offer.property.city}
               </span>
@@ -156,6 +157,11 @@ function TripSummary({ offer }: { offer: OwnerOffer }) {
       <dd>{offer.guestName}</dd>
       <dt>Property</dt>
       <dd>{offer.property.name}</dd>
+      <dt>Room</dt>
+      <dd>
+        {offer.rooms > 1 ? `${offer.rooms} × ` : ""}
+        {offer.roomTypeName}
+      </dd>
       <dt>Dates</dt>
       <dd>
         {dateRange(offer.checkIn, offer.checkOut)} · {plural(offer.nights, "night")} · {plural(offer.guests, "guest")}

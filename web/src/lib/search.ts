@@ -15,6 +15,8 @@ export interface SearchState {
   facilities: string[];
   maxDistanceKm: number | null;
   sort: string;
+  /** A map area, "west,south,east,north". When set it replaces the city. */
+  bbox: string | null;
 }
 
 export function defaultSearch(): SearchState {
@@ -34,6 +36,7 @@ export function defaultSearch(): SearchState {
     facilities: [],
     maxDistanceKm: null,
     sort: "recommended",
+    bbox: null,
   };
 }
 
@@ -55,6 +58,7 @@ export function readSearch(params: URLSearchParams): SearchState {
     facilities: list(params.get("facilities")),
     maxDistanceKm: num(params.get("maxDistanceKm")),
     sort: params.get("sort") ?? d.sort,
+    bbox: params.get("bbox") || null,
   };
 }
 
@@ -72,6 +76,7 @@ export function searchQuery(s: Partial<SearchState>): Record<string, string | nu
     facilities: s.facilities ?? [],
     maxDistanceKm: s.maxDistanceKm ?? null,
     sort: s.sort && s.sort !== "recommended" ? s.sort : null,
+    bbox: s.bbox ?? null,
   };
 }
 

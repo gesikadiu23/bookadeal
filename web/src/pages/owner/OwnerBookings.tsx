@@ -132,8 +132,8 @@ export default function OwnerBookings() {
                         <td className="nowrap">
                           <div className="strong">{dateRange(b.checkIn, b.checkOut)}</div>
                           <div className="small muted">
-                            {plural(b.nights, "night")} · {plural(b.guests, "guest")}
-                            {b.rooms > 1 ? ` · ${plural(b.rooms, "room")}` : ""}
+                            {b.rooms > 1 ? `${b.rooms} × ` : ""}
+                            {b.roomTypeName} · {plural(b.nights, "night")} · {plural(b.guests, "guest")}
                           </div>
                         </td>
                         <td>

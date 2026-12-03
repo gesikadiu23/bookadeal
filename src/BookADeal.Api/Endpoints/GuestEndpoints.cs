@@ -43,23 +43,22 @@ public static class GuestEndpoints
 
         bookings.MapPost("/", async (CreateBookingRequest r, ClaimsPrincipal me, BookingService svc, AppDbContext db, CancellationToken ct) =>
         {
-            var booking = await svc.BookAsync(me.UserId(), r.PropertyId,
+            var booking = await svc.BookAsync(me.UserId(), r.PropertyId, r.RoomTypeId,
                 new StayRequest(r.CheckIn, r.CheckOut, r.Rooms, r.Guests), r.Budget, r.Note, ct);
-            await db.Entry(booking).Reference(b => b.Property).LoadAsync(ct);
             return booking.ToDto();
         });
 
         bookings.MapGet("/mine", async (ClaimsPrincipal me, AppDbContext db, CancellationToken ct) =>
         {
             var id = me.UserId();
-            var list = await db.Bookings.AsNoTracking().Include(b => b.Property).Include(b => b.Review)
+            var list = await db.Bookings.AsNoTracking().Include(b => b.Property).Include(b => b.RoomType).Include(b => b.Review)
                 .Where(b => b.GuestId == id).OrderByDescending(b => b.CheckIn).ToListAsync(ct);
             return list.Select(b => b.ToDto()).ToList();
         });
 
         bookings.MapGet("/{id:int}", async (int id, ClaimsPrincipal me, AppDbContext db, CancellationToken ct) =>
         {
-            var b = await db.Bookings.AsNoTracking().Include(x => x.Property).Include(x => x.Review).Include(x => x.Guest)
+            var b = await db.Bookings.AsNoTracking().Include(x => x.Property).Include(x => x.RoomType).Include(x => x.Review).Include(x => x.Guest)
                         .FirstOrDefaultAsync(x => x.Id == id, ct)
                     ?? throw AppException.NotFound("Booking not found.");
             var userId = me.UserId();
@@ -70,7 +69,7 @@ public static class GuestEndpoints
 
         bookings.MapPost("/{id:int}/cancel", async (int id, ClaimsPrincipal me, AppDbContext db, BookingService svc, CancellationToken ct) =>
         {
-            var b = await db.Bookings.Include(x => x.Property).Include(x => x.Review).FirstOrDefaultAsync(x => x.Id == id, ct)
+            var b = await db.Bookings.Include(x => x.Property).Include(x => x.RoomType).Include(x => x.Review).FirstOrDefaultAsync(x => x.Id == id, ct)
                     ?? throw AppException.NotFound("Booking not found.");
             if (b.GuestId != me.UserId() && !me.IsAdmin()) throw AppException.Forbidden();
             await svc.CancelAsync(b, ct);
@@ -79,7 +78,7 @@ public static class GuestEndpoints
 
         bookings.MapPost("/{id:int}/review", async (int id, CreateReviewRequest r, ClaimsPrincipal me, AppDbContext db, CancellationToken ct) =>
         {
-            var b = await db.Bookings.Include(x => x.Property).Include(x => x.Review).FirstOrDefaultAsync(x => x.Id == id, ct)
+            var b = await db.Bookings.Include(x => x.Property).Include(x => x.RoomType).Include(x => x.Review).FirstOrDefaultAsync(x => x.Id == id, ct)
                     ?? throw AppException.NotFound("Booking not found.");
             if (b.GuestId != me.UserId()) throw AppException.Forbidden();
             if (b.Review is not null) throw new AppException("You have already reviewed this stay.");
@@ -112,7 +111,7 @@ public static class GuestEndpoints
             if (wanted.Count == 0) return [];
             await OfferService.ExpireAsync(db, ct);
             var guestId = me.UserId();
-            var list = await db.Offers.AsNoTracking().Include(o => o.Property)
+            var list = await db.Offers.AsNoTracking().Include(o => o.Property).Include(o => o.RoomType)
                 .Where(o => o.GuestId == guestId && wanted.Contains(o.Id)).ToListAsync(ct);
             return list.Select(o => o.ToLiveDto()).ToList();
         });
@@ -127,7 +126,7 @@ public static class GuestEndpoints
         {
             await OfferService.ExpireAsync(db, ct);
             var id = me.UserId();
-            var list = await db.Offers.AsNoTracking().Include(o => o.Property)
+            var list = await db.Offers.AsNoTracking().Include(o => o.Property).Include(o => o.RoomType)
                 .Where(o => o.GuestId == id).OrderByDescending(o => o.CreatedAt).Take(300).ToListAsync(ct);
             return list.Select(o => o.ToGuestDto()).ToList();
         });
@@ -157,7 +156,6 @@ public static class GuestEndpoints
         {
             var offer = await svc.LoadForGuestAsync(id, me.UserId(), ct);
             var booking = await svc.BookAsync(offer, r.Note, ct);
-            await db.Entry(booking).Reference(b => b.Property).LoadAsync(ct);
             return booking.ToDto();
         });
     }

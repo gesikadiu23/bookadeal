@@ -10,14 +10,18 @@ public class PricingEngineTests
 
     private static Property Listing(decimal price, decimal auto, decimal manual) => new()
     {
-        Name = "Test", City = "Tirana", BasePricePerNight = price,
+        Name = "Test", City = "Tirana",
         AutoAcceptDiscountPercent = auto, ManualApprovalDiscountPercent = manual,
+        RoomTypes = [new RoomType { Name = "Double room", BasePricePerNight = price }],
     };
+
+    private static StayQuote Quote(Property p, DateOnly checkIn, DateOnly checkOut, int rooms, Dictionary<DateOnly, decimal>? overrides = null) =>
+        PricingEngine.Quote(p, p.RoomTypes[0], checkIn, checkOut, rooms, overrides);
 
     private static (StayQuote Quote, DealKind Kind) Classify(Property p, decimal? budget, int rooms = 1,
         Dictionary<DateOnly, decimal>? overrides = null)
     {
-        var q = PricingEngine.Quote(p, CheckIn, CheckOut, rooms, overrides);
+        var q = Quote(p, CheckIn, CheckOut, rooms, overrides);
         return (q, PricingEngine.Classify(q, budget));
     }
 
@@ -63,7 +67,7 @@ public class PricingEngineTests
     {
         var p = Listing(100, 10, 20);
         var overrides = new Dictionary<DateOnly, decimal> { [CheckIn.AddDays(2)] = 200 }; // pricier last night
-        var q = PricingEngine.Quote(p, CheckIn, CheckOut, 1, overrides);
+        var q = Quote(p, CheckIn, CheckOut, 1, overrides);
 
         Assert.Equal(400m, q.ListTotal);
         Assert.Equal(90m + 90m + 180m, q.AutoAcceptFloor);
@@ -77,7 +81,7 @@ public class PricingEngineTests
     [Fact]
     public void Rooms_multiply_every_total()
     {
-        var q = PricingEngine.Quote(Listing(100, 10, 20), CheckIn, CheckOut, 2);
+        var q = Quote(Listing(100, 10, 20), CheckIn, CheckOut, 2);
         Assert.Equal(600m, q.ListTotal);
         Assert.Equal(540m, q.AutoAcceptFloor);
         Assert.Equal(480m, q.ManualApprovalFloor);
@@ -121,4 +125,35 @@ public class PricingEngineTests
     [InlineData(300, 300, null)]
     public void Deal_labels(decimal list, decimal pay, string? expected) =>
         Assert.Equal(expected, PricingEngine.DealLabel(list, pay));
+
+    [Fact]
+    public void Weekend_price_applies_to_friday_and_saturday_nights_and_their_floors()
+    {
+        // Thursday 4 March 2027 to Monday 8 March: Thu, Fri, Sat, Sun nights.
+        var p = Listing(100, 10, 20);
+        p.RoomTypes[0].WeekendPricePerNight = 150;
+        var q = Quote(p, new DateOnly(2027, 3, 4), new DateOnly(2027, 3, 8), 1);
+
+        Assert.Equal([100m, 150m, 150m, 100m], q.Nights.Select(n => n.Price));
+        Assert.Equal(500m, q.ListTotal);
+        Assert.Equal(450m, q.AutoAcceptFloor);     // 90 + 135 + 135 + 90
+        Assert.Equal(400m, q.ManualApprovalFloor); // 80 + 120 + 120 + 80
+    }
+
+    [Fact]
+    public void Calendar_overrides_beat_the_weekend_price()
+    {
+        var p = Listing(100, 10, 20);
+        p.RoomTypes[0].WeekendPricePerNight = 150;
+        var friday = new DateOnly(2027, 3, 5);
+        var q = Quote(p, friday, friday.AddDays(1), 1, new Dictionary<DateOnly, decimal> { [friday] = 210 });
+        Assert.Equal(210m, q.ListTotal);
+    }
+
+    [Fact]
+    public void Without_a_weekend_price_every_night_is_the_base_price()
+    {
+        var q = Quote(Listing(100, 10, 20), new DateOnly(2027, 3, 4), new DateOnly(2027, 3, 8), 1);
+        Assert.All(q.Nights, n => Assert.Equal(100m, n.Price));
+    }
 }

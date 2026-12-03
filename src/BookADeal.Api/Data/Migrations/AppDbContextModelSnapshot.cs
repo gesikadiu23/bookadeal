@@ -63,6 +63,9 @@ namespace BookADeal.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("RoomTypeId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Rooms")
                         .HasColumnType("INTEGER");
 
@@ -82,6 +85,8 @@ namespace BookADeal.Api.Data.Migrations
                         .IsUnique();
 
                     b.HasIndex("PropertyId", "CheckIn", "CheckOut");
+
+                    b.HasIndex("RoomTypeId", "CheckIn", "CheckOut");
 
                     b.ToTable("Bookings");
                 });
@@ -104,9 +109,14 @@ namespace BookADeal.Api.Data.Migrations
                     b.Property<int>("PropertyId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("RoomTypeId")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("PropertyId", "Date")
+                    b.HasIndex("PropertyId", "Date");
+
+                    b.HasIndex("RoomTypeId", "Date")
                         .IsUnique();
 
                     b.ToTable("CalendarDays");
@@ -163,6 +173,9 @@ namespace BookADeal.Api.Data.Migrations
                     b.Property<DateTime?>("RespondedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("RoomTypeId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Rooms")
                         .HasColumnType("INTEGER");
 
@@ -175,6 +188,8 @@ namespace BookADeal.Api.Data.Migrations
                     b.HasIndex("BatchId");
 
                     b.HasIndex("GuestId");
+
+                    b.HasIndex("RoomTypeId");
 
                     b.HasIndex("PropertyId", "Status");
 
@@ -221,12 +236,6 @@ namespace BookADeal.Api.Data.Migrations
                     b.Property<double>("AutoAcceptDiscountPercent")
                         .HasColumnType("REAL");
 
-                    b.Property<double>("BasePricePerNight")
-                        .HasColumnType("REAL");
-
-                    b.Property<int>("Bedrooms")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("City")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -249,11 +258,14 @@ namespace BookADeal.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<double>("ManualApprovalDiscountPercent")
+                    b.Property<double?>("Latitude")
                         .HasColumnType("REAL");
 
-                    b.Property<int>("MaxGuestsPerUnit")
-                        .HasColumnType("INTEGER");
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("ManualApprovalDiscountPercent")
+                        .HasColumnType("REAL");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -286,9 +298,6 @@ namespace BookADeal.Api.Data.Migrations
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("TEXT");
-
-                    b.Property<int>("Units")
-                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
@@ -334,6 +343,51 @@ namespace BookADeal.Api.Data.Migrations
                     b.HasIndex("PropertyId");
 
                     b.ToTable("Reviews");
+                });
+
+            modelBuilder.Entity("BookADeal.Api.Domain.RoomType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("BasePricePerNight")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("Bedrooms")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaxGuests")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PropertyId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Units")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double?>("WeekendPricePerNight")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PropertyId");
+
+                    b.ToTable("RoomTypes");
                 });
 
             modelBuilder.Entity("BookADeal.Api.Domain.User", b =>
@@ -386,9 +440,17 @@ namespace BookADeal.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("BookADeal.Api.Domain.RoomType", "RoomType")
+                        .WithMany()
+                        .HasForeignKey("RoomTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Guest");
 
                     b.Navigation("Property");
+
+                    b.Navigation("RoomType");
                 });
 
             modelBuilder.Entity("BookADeal.Api.Domain.CalendarDay", b =>
@@ -399,7 +461,15 @@ namespace BookADeal.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("BookADeal.Api.Domain.RoomType", "RoomType")
+                        .WithMany()
+                        .HasForeignKey("RoomTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Property");
+
+                    b.Navigation("RoomType");
                 });
 
             modelBuilder.Entity("BookADeal.Api.Domain.Offer", b =>
@@ -416,9 +486,17 @@ namespace BookADeal.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("BookADeal.Api.Domain.RoomType", "RoomType")
+                        .WithMany()
+                        .HasForeignKey("RoomTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Guest");
 
                     b.Navigation("Property");
+
+                    b.Navigation("RoomType");
                 });
 
             modelBuilder.Entity("BookADeal.Api.Domain.Property", b =>
@@ -459,6 +537,17 @@ namespace BookADeal.Api.Data.Migrations
                     b.Navigation("Property");
                 });
 
+            modelBuilder.Entity("BookADeal.Api.Domain.RoomType", b =>
+                {
+                    b.HasOne("BookADeal.Api.Domain.Property", "Property")
+                        .WithMany("RoomTypes")
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Property");
+                });
+
             modelBuilder.Entity("BookADeal.Api.Domain.Booking", b =>
                 {
                     b.Navigation("Review");
@@ -471,6 +560,8 @@ namespace BookADeal.Api.Data.Migrations
                     b.Navigation("Calendar");
 
                     b.Navigation("Reviews");
+
+                    b.Navigation("RoomTypes");
                 });
 
             modelBuilder.Entity("BookADeal.Api.Domain.User", b =>

@@ -1,0 +1,2544 @@
+{
+  "_note": "The 100 hand-written fictional listings and their 20 hosts. generate-listings.mjs adds 400 more, 80 more hosts and photos for all of them, and writes listings.json.",
+  "hosts": [
+    {
+      "fullName": "Erion Gjoka",
+      "email": "erion.gjoka@bookadeal.com"
+    },
+    {
+      "fullName": "Klea Dervishi",
+      "email": "klea.dervishi@bookadeal.com"
+    },
+    {
+      "fullName": "Dritan Leka",
+      "email": "dritan.leka@bookadeal.com"
+    },
+    {
+      "fullName": "Anisa Hasani",
+      "email": "anisa.hasani@bookadeal.com"
+    },
+    {
+      "fullName": "Besnik Çela",
+      "email": "besnik.cela@bookadeal.com"
+    },
+    {
+      "fullName": "Rezarta Ndreu",
+      "email": "rezarta.ndreu@bookadeal.com"
+    },
+    {
+      "fullName": "Ilir Mema",
+      "email": "ilir.mema@bookadeal.com"
+    },
+    {
+      "fullName": "Jonida Pashaj",
+      "email": "jonida.pashaj@bookadeal.com"
+    },
+    {
+      "fullName": "Altin Sula",
+      "email": "altin.sula@bookadeal.com"
+    },
+    {
+      "fullName": "Mirela Kapo",
+      "email": "mirela.kapo@bookadeal.com"
+    },
+    {
+      "fullName": "Fatjon Bregu",
+      "email": "fatjon.bregu@bookadeal.com"
+    },
+    {
+      "fullName": "Eda Zeneli",
+      "email": "eda.zeneli@bookadeal.com"
+    },
+    {
+      "fullName": "Gëzim Xhafa",
+      "email": "gezim.xhafa@bookadeal.com"
+    },
+    {
+      "fullName": "Lorena Bushati",
+      "email": "lorena.bushati@bookadeal.com"
+    },
+    {
+      "fullName": "Sokol Dema",
+      "email": "sokol.dema@bookadeal.com"
+    },
+    {
+      "fullName": "Teuta Rrapi",
+      "email": "teuta.rrapi@bookadeal.com"
+    },
+    {
+      "fullName": "Arjan Toska",
+      "email": "arjan.toska@bookadeal.com"
+    },
+    {
+      "fullName": "Elona Murati",
+      "email": "elona.murati@bookadeal.com"
+    },
+    {
+      "fullName": "Kristi Lami",
+      "email": "kristi.lami@bookadeal.com"
+    },
+    {
+      "fullName": "Valbona Gjini",
+      "email": "valbona.gjini@bookadeal.com"
+    }
+  ],
+  "listings": [
+    {
+      "name": "Bazaar Lane Lofts",
+      "type": "Apartment",
+      "city": "Tirana",
+      "area": "Pazari i Ri",
+      "km": 0.6,
+      "stars": 0,
+      "units": 5,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 64,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Balcony",
+        "Double bed"
+      ],
+      "blurb": "Loft apartments above the fruit stalls and cafés of the New Bazaar, with a shared roof terrace for evening drinks."
+    },
+    {
+      "name": "Lana River Suites",
+      "type": "Hotel",
+      "city": "Tirana",
+      "area": "Lana river",
+      "km": 0.7,
+      "stars": 4,
+      "units": 14,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 105,
+      "instant": 12,
+      "approval": 22,
+      "tags": [
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included",
+        "Fitness center",
+        "Room service",
+        "Non-smoking rooms"
+      ],
+      "blurb": "Calm, contemporary suites by the Lana river, a short walk from the Pyramid and the Grand Park."
+    },
+    {
+      "name": "Sauku Hillside Villa",
+      "type": "Villa",
+      "city": "Tirana",
+      "area": "Sauk",
+      "km": 6.2,
+      "stars": 0,
+      "units": 1,
+      "guests": 8,
+      "bedrooms": 4,
+      "price": 195,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Nature",
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Private pool",
+        "Kitchen",
+        "Parking",
+        "Family rooms"
+      ],
+      "blurb": "A four-bedroom villa on the green hills of Sauk, with a pool and a view across the whole city to Mount Dajti."
+    },
+    {
+      "name": "Kodra e Diellit Retreat",
+      "type": "Resort",
+      "city": "Tirana",
+      "area": "Kodra e Diellit",
+      "km": 7.8,
+      "stars": 4,
+      "units": 10,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 135,
+      "instant": 10,
+      "approval": 22,
+      "tags": [
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Swimming pool",
+        "Breakfast included",
+        "Parking",
+        "Jacuzzi",
+        "Fitness center"
+      ],
+      "blurb": "A quiet hilltop retreat above Tirana's lake, with an infinity pool and long sunset dinners."
+    },
+    {
+      "name": "Mother Teresa Square Inn",
+      "type": "Hotel",
+      "city": "Tirana",
+      "area": "Sheshi Nënë Tereza",
+      "km": 0.9,
+      "stars": 3,
+      "units": 9,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 74,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "City",
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included",
+        "Private bathroom"
+      ],
+      "blurb": "A small family-run hotel facing the university, at the far end of the grand boulevard."
+    },
+    {
+      "name": "Toptani Courtyard Rooms",
+      "type": "GuestHouse",
+      "city": "Tirana",
+      "area": "Toptani",
+      "km": 0.3,
+      "stars": 0,
+      "units": 6,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 49,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "City",
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included"
+      ],
+      "blurb": "Bright rooms around a vine-covered courtyard near the old Toptani fortress walls."
+    },
+    {
+      "name": "Grand Lake Cabins",
+      "type": "GuestHouse",
+      "city": "Tirana",
+      "area": "Liqeni Artificial",
+      "km": 2.6,
+      "stars": 0,
+      "units": 4,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 69,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Nature",
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Parking",
+        "Pet friendly",
+        "Breakfast included"
+      ],
+      "blurb": "Timber cabins on the edge of the Grand Park, steps from the lake's jogging loop."
+    },
+    {
+      "name": "Elbasani Road Business Hotel",
+      "type": "Hotel",
+      "city": "Tirana",
+      "area": "Rruga e Elbasanit",
+      "km": 1.6,
+      "stars": 4,
+      "units": 18,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 92,
+      "instant": 15,
+      "approval": 24,
+      "tags": [
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Fitness center",
+        "Room service",
+        "Airport shuttle",
+        "Non-smoking rooms"
+      ],
+      "blurb": "A sleek four-star for business trips, with fast WiFi, meeting rooms and an airport shuttle."
+    },
+    {
+      "name": "Ish-Blloku Penthouse",
+      "type": "Apartment",
+      "city": "Tirana",
+      "area": "Ish-Blloku",
+      "km": 0.8,
+      "stars": 0,
+      "units": 1,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 140,
+      "instant": 10,
+      "approval": 22,
+      "tags": [
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Balcony",
+        "Jacuzzi"
+      ],
+      "blurb": "A two-bedroom penthouse with a hot tub on the terrace, in the heart of the old Blloku."
+    },
+    {
+      "name": "Selita Garden Hostel",
+      "type": "Hostel",
+      "city": "Tirana",
+      "area": "Selitë",
+      "km": 3.4,
+      "stars": 0,
+      "units": 14,
+      "guests": 1,
+      "bedrooms": 1,
+      "price": 22,
+      "instant": 5,
+      "approval": 15,
+      "tags": [
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen"
+      ],
+      "blurb": "A relaxed hostel with a big garden, bikes to borrow and family dinners twice a week."
+    },
+    {
+      "name": "Dajti Cable Car View Rooms",
+      "type": "GuestHouse",
+      "city": "Tirana",
+      "area": "Linzë",
+      "km": 5.1,
+      "stars": 0,
+      "units": 5,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 55,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Mountain",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Parking",
+        "Breakfast included",
+        "Balcony"
+      ],
+      "blurb": "Rooms beside the Dajti cable car station, with breakfast on a terrace facing the mountain."
+    },
+    {
+      "name": "Zogu i Zi Apartments",
+      "type": "Apartment",
+      "city": "Tirana",
+      "area": "Zogu i Zi",
+      "km": 1.9,
+      "stars": 0,
+      "units": 6,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 59,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Parking",
+        "Family rooms"
+      ],
+      "blurb": "Two-bedroom apartments with parking, handy for the bus stations and the road to the coast."
+    },
+    {
+      "name": "Kavaja Rock Sea Rooms",
+      "type": "GuestHouse",
+      "city": "Durrës",
+      "area": "Shkëmbi i Kavajës",
+      "km": 9,
+      "stars": 0,
+      "units": 6,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 48,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Sea view",
+        "Balcony"
+      ],
+      "blurb": "Simple rooms with sea-view balconies, two minutes from the sand at Shkëmbi i Kavajës."
+    },
+    {
+      "name": "Promenade Breeze Apartments",
+      "type": "Apartment",
+      "city": "Durrës",
+      "area": "Promenade",
+      "km": 1.4,
+      "stars": 0,
+      "units": 8,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 62,
+      "instant": 10,
+      "approval": 22,
+      "tags": [
+        "Beach",
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Sea view",
+        "Balcony"
+      ],
+      "blurb": "Two-bedroom apartments on the promenade, with the Venetian tower at one end and the beach at the other."
+    },
+    {
+      "name": "Amphitheatre Garden Hotel",
+      "type": "Hotel",
+      "city": "Durrës",
+      "area": "Old Town",
+      "km": 0.3,
+      "stars": 3,
+      "units": 10,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 68,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Historic",
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included",
+        "Non-smoking rooms"
+      ],
+      "blurb": "A garden hotel beside the Roman amphitheatre, with the old town walls at the back gate."
+    },
+    {
+      "name": "Golem Pine Residence",
+      "type": "Resort",
+      "city": "Durrës",
+      "area": "Golem",
+      "km": 11.5,
+      "stars": 4,
+      "units": 18,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 118,
+      "instant": 12,
+      "approval": 24,
+      "tags": [
+        "Beach",
+        "Water activities"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Swimming pool",
+        "Sea view",
+        "Breakfast included",
+        "Family rooms",
+        "Parking"
+      ],
+      "blurb": "A family resort in the pines of Golem, with a kids' pool, beach loungers and evening entertainment."
+    },
+    {
+      "name": "Mali i Robit Beach Studios",
+      "type": "Apartment",
+      "city": "Durrës",
+      "area": "Mali i Robit",
+      "km": 13,
+      "stars": 0,
+      "units": 10,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 55,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Balcony"
+      ],
+      "blurb": "Studios across the road from the shallow, sandy beach at Mali i Robit."
+    },
+    {
+      "name": "Currila Hill Guesthouse",
+      "type": "GuestHouse",
+      "city": "Durrës",
+      "area": "Currila",
+      "km": 2,
+      "stars": 0,
+      "units": 5,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 52,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Beach",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Sea view",
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "A hillside guesthouse above Currila beach, where breakfast comes with the whole bay in view."
+    },
+    {
+      "name": "Port Lights Hotel",
+      "type": "Hotel",
+      "city": "Durrës",
+      "area": "Port",
+      "km": 0.6,
+      "stars": 3,
+      "units": 12,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 72,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "City",
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Room service",
+        "Breakfast included"
+      ],
+      "blurb": "A modern hotel by the ferry port, ideal before an early crossing to Italy."
+    },
+    {
+      "name": "Borsh Olive Grove Rooms",
+      "type": "GuestHouse",
+      "city": "Borsh",
+      "area": "Olive groves",
+      "km": 1,
+      "stars": 0,
+      "units": 5,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 58,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Beach",
+        "Nature",
+        "Village"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Parking",
+        "Sea view"
+      ],
+      "blurb": "Rooms among the olive terraces behind Borsh, the longest beach on the Riviera."
+    },
+    {
+      "name": "Borsh Beach Bungalows",
+      "type": "Resort",
+      "city": "Borsh",
+      "area": "Beachfront",
+      "km": 0.2,
+      "stars": 0,
+      "units": 8,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 92,
+      "instant": 10,
+      "approval": 22,
+      "tags": [
+        "Beach",
+        "Water activities"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Sea view",
+        "Breakfast included"
+      ],
+      "blurb": "Wooden bungalows right on the pebbles at Borsh, with kayaks and a beach bar."
+    },
+    {
+      "name": "Narta Lagoon Eco Lodge",
+      "type": "GuestHouse",
+      "city": "Vlorë",
+      "area": "Narta",
+      "km": 12,
+      "stars": 0,
+      "units": 5,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 55,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Nature",
+        "Water activities"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Parking",
+        "Pet friendly"
+      ],
+      "blurb": "An eco-lodge on the Narta lagoon, with flamingos at dawn and the village wine cellar next door."
+    },
+    {
+      "name": "Karaburun View Villas",
+      "type": "Villa",
+      "city": "Vlorë",
+      "area": "Radhimë",
+      "km": 8.5,
+      "stars": 0,
+      "units": 3,
+      "guests": 6,
+      "bedrooms": 3,
+      "price": 175,
+      "instant": 8,
+      "approval": 20,
+      "tags": [
+        "Beach",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Private pool",
+        "Sea view",
+        "Kitchen",
+        "Parking"
+      ],
+      "blurb": "Three villas facing the Karaburun peninsula, each with its own pool."
+    },
+    {
+      "name": "Independence Square Hotel",
+      "type": "Hotel",
+      "city": "Vlorë",
+      "area": "Sheshi i Flamurit",
+      "km": 0.3,
+      "stars": 4,
+      "units": 14,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 88,
+      "instant": 12,
+      "approval": 22,
+      "tags": [
+        "City",
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included",
+        "Fitness center",
+        "Non-smoking rooms"
+      ],
+      "blurb": "A four-star beside the Flag Monument, a short walk from the Muradie mosque and the seafront."
+    },
+    {
+      "name": "Lungomare Blue Apartments",
+      "type": "Apartment",
+      "city": "Vlorë",
+      "area": "Lungomare",
+      "km": 1.6,
+      "stars": 0,
+      "units": 8,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 78,
+      "instant": 10,
+      "approval": 22,
+      "tags": [
+        "Beach",
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Sea view",
+        "Balcony"
+      ],
+      "blurb": "Sea-view apartments on the new Lungomare, with the sun setting behind Sazan island."
+    },
+    {
+      "name": "Kuzum Baba Rooms",
+      "type": "GuestHouse",
+      "city": "Vlorë",
+      "area": "Kuzum Baba",
+      "km": 0.9,
+      "stars": 0,
+      "units": 4,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 46,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Historic",
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included"
+      ],
+      "blurb": "Cosy rooms below the Kuzum Baba hill, with the best view of the bay a short climb away."
+    },
+    {
+      "name": "Orikum Sailing Hotel",
+      "type": "Hotel",
+      "city": "Vlorë",
+      "area": "Orikum",
+      "km": 16.5,
+      "stars": 3,
+      "units": 12,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 84,
+      "instant": 12,
+      "approval": 22,
+      "tags": [
+        "Beach",
+        "Water activities"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Swimming pool",
+        "Sea view",
+        "Breakfast included"
+      ],
+      "blurb": "A marina hotel at Orikum that books sailing trips to the sea caves of Karaburun."
+    },
+    {
+      "name": "Lëkurësi Hilltop Rooms",
+      "type": "GuestHouse",
+      "city": "Sarandë",
+      "area": "Lëkurësi",
+      "km": 2.6,
+      "stars": 0,
+      "units": 5,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 60,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Historic",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Sea view",
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "Rooms below Lëkurësi castle, where sunsets over Corfu come free with breakfast."
+    },
+    {
+      "name": "Port View Studios",
+      "type": "Apartment",
+      "city": "Sarandë",
+      "area": "Port",
+      "km": 0.4,
+      "stars": 0,
+      "units": 6,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 52,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Beach",
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Sea view"
+      ],
+      "blurb": "Compact studios overlooking the port, with the Corfu ferry a five-minute walk away."
+    },
+    {
+      "name": "Ionian Terraces Hotel",
+      "type": "Hotel",
+      "city": "Sarandë",
+      "area": "Promenade",
+      "km": 0.8,
+      "stars": 4,
+      "units": 16,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 118,
+      "instant": 12,
+      "approval": 24,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Swimming pool",
+        "Sea view",
+        "Balcony",
+        "Breakfast included"
+      ],
+      "blurb": "A terraced four-star climbing the hill above the promenade, every balcony facing the sea."
+    },
+    {
+      "name": "Onchesmus Apartments",
+      "type": "Apartment",
+      "city": "Sarandë",
+      "area": "Centre",
+      "km": 0.3,
+      "stars": 0,
+      "units": 6,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 66,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "City",
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Balcony"
+      ],
+      "blurb": "Apartments named after the town's ancient harbour, next to the ruins in the centre."
+    },
+    {
+      "name": "Sea Steps Rooms",
+      "type": "GuestHouse",
+      "city": "Sarandë",
+      "area": "Hill road",
+      "km": 1.5,
+      "stars": 0,
+      "units": 6,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 50,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Sea view"
+      ],
+      "blurb": "Family-run rooms on the hill road, with steps straight down to a small pebble beach."
+    },
+    {
+      "name": "Blue Eye Day-Trip Hostel",
+      "type": "Hostel",
+      "city": "Sarandë",
+      "area": "Centre",
+      "km": 0.5,
+      "stars": 0,
+      "units": 12,
+      "guests": 1,
+      "bedrooms": 1,
+      "price": 20,
+      "instant": 5,
+      "approval": 15,
+      "tags": [
+        "City",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen"
+      ],
+      "blurb": "A sociable hostel that runs daily trips to the Blue Eye spring and Butrint."
+    },
+    {
+      "name": "Pasqyra Cliff Villa",
+      "type": "Villa",
+      "city": "Sarandë",
+      "area": "Pasqyra",
+      "km": 6.5,
+      "stars": 0,
+      "units": 1,
+      "guests": 8,
+      "bedrooms": 4,
+      "price": 280,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Beach",
+        "Water activities"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Private pool",
+        "Sea view",
+        "Kitchen",
+        "Parking",
+        "Family rooms"
+      ],
+      "blurb": "A four-bedroom villa above Mirror Beach, with its own path down to the water."
+    },
+    {
+      "name": "Mesopotam Countryside Inn",
+      "type": "GuestHouse",
+      "city": "Sarandë",
+      "area": "Mesopotam",
+      "km": 14,
+      "stars": 0,
+      "units": 4,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 45,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Village",
+        "Nature",
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Parking",
+        "Pet friendly"
+      ],
+      "blurb": "A farmhouse inn near the Byzantine monastery of Mesopotam, with home-grown breakfasts."
+    },
+    {
+      "name": "Butrint Lagoon Bungalows",
+      "type": "Resort",
+      "city": "Ksamil",
+      "area": "Butrint lagoon",
+      "km": 2.2,
+      "stars": 3,
+      "units": 10,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 112,
+      "instant": 10,
+      "approval": 22,
+      "tags": [
+        "Beach",
+        "Nature",
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Swimming pool",
+        "Breakfast included",
+        "Family rooms"
+      ],
+      "blurb": "Bungalows on the Butrint lagoon, ten minutes from the ancient city and the Ksamil coves."
+    },
+    {
+      "name": "Twin Islands Guesthouse",
+      "type": "GuestHouse",
+      "city": "Ksamil",
+      "area": "Ksamil Islands",
+      "km": 0.6,
+      "stars": 0,
+      "units": 6,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 72,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Beach",
+        "Water activities"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Sea view",
+        "Balcony"
+      ],
+      "blurb": "A friendly guesthouse looking straight at the islands you can swim out to."
+    },
+    {
+      "name": "Olive Cove Apartments",
+      "type": "Apartment",
+      "city": "Ksamil",
+      "area": "Centre",
+      "km": 0.5,
+      "stars": 0,
+      "units": 6,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 86,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Balcony",
+        "Parking"
+      ],
+      "blurb": "Two-bedroom apartments in an olive garden, a five-minute walk from three beaches."
+    },
+    {
+      "name": "Ksamil Turquoise Hotel",
+      "type": "Hotel",
+      "city": "Ksamil",
+      "area": "Coast road",
+      "km": 0.8,
+      "stars": 4,
+      "units": 14,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 128,
+      "instant": 12,
+      "approval": 25,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Swimming pool",
+        "Sea view",
+        "Breakfast included",
+        "Room service"
+      ],
+      "blurb": "A bright four-star with a rooftop pool over the Ksamil coves."
+    },
+    {
+      "name": "Seagull Bay Rooms",
+      "type": "GuestHouse",
+      "city": "Ksamil",
+      "area": "South coves",
+      "km": 1.6,
+      "stars": 0,
+      "units": 5,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 64,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Sea view"
+      ],
+      "blurb": "Rooms above the quieter southern coves, with snorkelling gear to borrow."
+    },
+    {
+      "name": "Lemon Garden Family Villa",
+      "type": "Villa",
+      "city": "Ksamil",
+      "area": "Centre",
+      "km": 0.7,
+      "stars": 0,
+      "units": 1,
+      "guests": 7,
+      "bedrooms": 3,
+      "price": 210,
+      "instant": 8,
+      "approval": 20,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Private pool",
+        "Kitchen",
+        "Parking",
+        "Family rooms"
+      ],
+      "blurb": "A family villa with a private pool and a garden full of lemon trees."
+    },
+    {
+      "name": "Porto Palermo Stone Rooms",
+      "type": "GuestHouse",
+      "city": "Himarë",
+      "area": "Porto Palermo",
+      "km": 7,
+      "stars": 0,
+      "units": 4,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 65,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Historic",
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Sea view",
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "Stone rooms facing Ali Pasha's castle in the bay of Porto Palermo."
+    },
+    {
+      "name": "Spile Seafront Hotel",
+      "type": "Hotel",
+      "city": "Himarë",
+      "area": "Spile",
+      "km": 0.4,
+      "stars": 3,
+      "units": 12,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 96,
+      "instant": 12,
+      "approval": 24,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Sea view",
+        "Balcony",
+        "Breakfast included"
+      ],
+      "blurb": "A seafront hotel on Spile beach, with the old town and its castle up the hill."
+    },
+    {
+      "name": "Qeparo Old Village Houses",
+      "type": "Villa",
+      "city": "Himarë",
+      "area": "Qeparo",
+      "km": 9,
+      "stars": 0,
+      "units": 2,
+      "guests": 5,
+      "bedrooms": 2,
+      "price": 120,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Village",
+        "Historic",
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Kitchen",
+        "Sea view",
+        "Parking"
+      ],
+      "blurb": "Two restored stone houses in the old village of Qeparo, high above the sea."
+    },
+    {
+      "name": "Llamani Beach Apartments",
+      "type": "Apartment",
+      "city": "Himarë",
+      "area": "Llamani",
+      "km": 1.6,
+      "stars": 0,
+      "units": 6,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 82,
+      "instant": 10,
+      "approval": 22,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Sea view"
+      ],
+      "blurb": "Apartments by Llamani beach, a quiet cove just south of the town."
+    },
+    {
+      "name": "Castle Walls Hostel Himarë",
+      "type": "Hostel",
+      "city": "Himarë",
+      "area": "Old Town",
+      "km": 2.2,
+      "stars": 0,
+      "units": 10,
+      "guests": 1,
+      "bedrooms": 1,
+      "price": 24,
+      "instant": 5,
+      "approval": 15,
+      "tags": [
+        "Historic",
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Kitchen"
+      ],
+      "blurb": "A small hostel inside the castle walls, with a terrace over the whole Riviera."
+    },
+    {
+      "name": "Drymades Pine Bungalows",
+      "type": "Resort",
+      "city": "Dhërmi",
+      "area": "Drymades",
+      "km": 1.6,
+      "stars": 3,
+      "units": 12,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 132,
+      "instant": 10,
+      "approval": 22,
+      "tags": [
+        "Beach",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Sea view",
+        "Breakfast included"
+      ],
+      "blurb": "Bungalows under the pines of Drymades, a few steps from one of the Riviera's widest beaches."
+    },
+    {
+      "name": "Dhërmi Village Stone House",
+      "type": "GuestHouse",
+      "city": "Dhërmi",
+      "area": "Old village",
+      "km": 1.2,
+      "stars": 0,
+      "units": 4,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 76,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Village",
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Sea view"
+      ],
+      "blurb": "A stone house in the hillside village of Dhërmi, among little churches and narrow lanes."
+    },
+    {
+      "name": "Gjipe Trail Lodge",
+      "type": "GuestHouse",
+      "city": "Dhërmi",
+      "area": "Gjipe",
+      "km": 5.5,
+      "stars": 0,
+      "units": 4,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 58,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Nature",
+        "Beach",
+        "Water activities"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "A trail lodge above the Gjipe canyon, with guides for the walk down to the hidden beach."
+    },
+    {
+      "name": "Aquamarine Cliff Suites",
+      "type": "Hotel",
+      "city": "Dhërmi",
+      "area": "Dhërmi beach",
+      "km": 0.5,
+      "stars": 4,
+      "units": 14,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 168,
+      "instant": 10,
+      "approval": 22,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Swimming pool",
+        "Sea view",
+        "Balcony",
+        "Breakfast included",
+        "Room service"
+      ],
+      "blurb": "Clifftop suites with glass balconies over some of the clearest water on the coast."
+    },
+    {
+      "name": "Palasë Sunset Villa",
+      "type": "Villa",
+      "city": "Dhërmi",
+      "area": "Palasë",
+      "km": 4,
+      "stars": 0,
+      "units": 1,
+      "guests": 8,
+      "bedrooms": 4,
+      "price": 265,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Beach",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Private pool",
+        "Sea view",
+        "Kitchen",
+        "Parking"
+      ],
+      "blurb": "A four-bedroom villa above Palasë, where the Llogara pass comes down to the sea."
+    },
+    {
+      "name": "Dhërmi Beach Studios",
+      "type": "Apartment",
+      "city": "Dhërmi",
+      "area": "Dhërmi beach",
+      "km": 0.3,
+      "stars": 0,
+      "units": 8,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 92,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Sea view"
+      ],
+      "blurb": "Studios on the beach road, with sunbeds included in summer."
+    },
+    {
+      "name": "Llogara Pass Chalet",
+      "type": "Villa",
+      "city": "Dhërmi",
+      "area": "Llogara",
+      "km": 9.5,
+      "stars": 0,
+      "units": 2,
+      "guests": 6,
+      "bedrooms": 3,
+      "price": 115,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Mountain",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Kitchen",
+        "Parking",
+        "Family rooms",
+        "Pet friendly"
+      ],
+      "blurb": "A pine-forest chalet at the Llogara pass, with the paragliding take-off a short walk away."
+    },
+    {
+      "name": "Osumi Bridge Suites",
+      "type": "Hotel",
+      "city": "Berat",
+      "area": "Gorica",
+      "km": 0.6,
+      "stars": 4,
+      "units": 10,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 92,
+      "instant": 12,
+      "approval": 22,
+      "tags": [
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included",
+        "Non-smoking rooms"
+      ],
+      "blurb": "Suites beside the old Gorica bridge, looking across the Osum at Mangalem."
+    },
+    {
+      "name": "Berat Citadel Rooftop Rooms",
+      "type": "GuestHouse",
+      "city": "Berat",
+      "area": "Kala",
+      "km": 1.1,
+      "stars": 0,
+      "units": 4,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 56,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included"
+      ],
+      "blurb": "Rooms inside the citadel, with a rooftop where dinner is served under the castle walls."
+    },
+    {
+      "name": "Tomorr Foothills Cottage",
+      "type": "Villa",
+      "city": "Berat",
+      "area": "Tomorr foothills",
+      "km": 18,
+      "stars": 0,
+      "units": 1,
+      "guests": 5,
+      "bedrooms": 2,
+      "price": 88,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Mountain",
+        "Nature",
+        "Village"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Kitchen",
+        "Parking",
+        "Pet friendly"
+      ],
+      "blurb": "A cottage in the foothills of Mount Tomorr, with walking trails from the front door."
+    },
+    {
+      "name": "Berat Winery Guesthouse",
+      "type": "GuestHouse",
+      "city": "Berat",
+      "area": "Roshnik road",
+      "km": 7,
+      "stars": 0,
+      "units": 5,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 54,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Village",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "A guesthouse at a family winery, with tastings of the local Shesh i Zi red."
+    },
+    {
+      "name": "Mangalem Window Apartments",
+      "type": "Apartment",
+      "city": "Berat",
+      "area": "Mangalem",
+      "km": 0.4,
+      "stars": 0,
+      "units": 4,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 62,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Historic",
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen"
+      ],
+      "blurb": "Apartments behind the famous windows of Mangalem, with river views."
+    },
+    {
+      "name": "Stone City Tower Suites",
+      "type": "Hotel",
+      "city": "Gjirokastër",
+      "area": "Palorto",
+      "km": 0.5,
+      "stars": 4,
+      "units": 9,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 79,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included",
+        "Non-smoking rooms"
+      ],
+      "blurb": "Suites in a fortified tower house in the old Palorto quarter."
+    },
+    {
+      "name": "Bazaar Slate Rooms",
+      "type": "GuestHouse",
+      "city": "Gjirokastër",
+      "area": "Old Bazaar",
+      "km": 0.3,
+      "stars": 0,
+      "units": 5,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 48,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included"
+      ],
+      "blurb": "Rooms under slate roofs in the old bazaar, a short climb from the castle."
+    },
+    {
+      "name": "Viroi Spring Guesthouse",
+      "type": "GuestHouse",
+      "city": "Gjirokastër",
+      "area": "Viroi",
+      "km": 3,
+      "stars": 0,
+      "units": 4,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 46,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Nature",
+        "Water activities"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "A guesthouse beside the Viroi spring lake, perfect for slow mornings."
+    },
+    {
+      "name": "Lazarat Hill Villa",
+      "type": "Villa",
+      "city": "Gjirokastër",
+      "area": "Lazarat",
+      "km": 4.5,
+      "stars": 0,
+      "units": 1,
+      "guests": 6,
+      "bedrooms": 3,
+      "price": 125,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Nature",
+        "Village"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Private pool",
+        "Kitchen",
+        "Parking"
+      ],
+      "blurb": "A villa with a pool and wide views over the Drino valley."
+    },
+    {
+      "name": "Varosh Quarter Rooms",
+      "type": "GuestHouse",
+      "city": "Gjirokastër",
+      "area": "Varosh",
+      "km": 0.8,
+      "stars": 0,
+      "units": 4,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 44,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included"
+      ],
+      "blurb": "Rooms in the quiet Varosh quarter, with the old town's lanes on the doorstep."
+    },
+    {
+      "name": "Rozafa Gate Hotel",
+      "type": "Hotel",
+      "city": "Shkodër",
+      "area": "Rozafa",
+      "km": 2.2,
+      "stars": 3,
+      "units": 10,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 64,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "A hotel at the foot of Rozafa castle, where the Buna and Drin rivers meet."
+    },
+    {
+      "name": "Lake Shkodra Cabins",
+      "type": "GuestHouse",
+      "city": "Shkodër",
+      "area": "Shirokë",
+      "km": 4.5,
+      "stars": 0,
+      "units": 6,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 58,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Nature",
+        "Water activities"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Parking",
+        "Pet friendly"
+      ],
+      "blurb": "Lakeside cabins at Shirokë, with kayaks to borrow and fresh carp for dinner."
+    },
+    {
+      "name": "Pedonalja Cycle Inn",
+      "type": "Hostel",
+      "city": "Shkodër",
+      "area": "Pedonalja",
+      "km": 0.3,
+      "stars": 0,
+      "units": 12,
+      "guests": 1,
+      "bedrooms": 1,
+      "price": 19,
+      "instant": 5,
+      "approval": 15,
+      "tags": [
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Kitchen"
+      ],
+      "blurb": "A cyclists' hostel on the pedestrian street, with bikes and route maps for the lake."
+    },
+    {
+      "name": "Gjuhadol Street Apartments",
+      "type": "Apartment",
+      "city": "Shkodër",
+      "area": "Gjuhadol",
+      "km": 0.5,
+      "stars": 0,
+      "units": 5,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 54,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "City",
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen"
+      ],
+      "blurb": "Apartments in a restored merchant house on Gjuhadol street."
+    },
+    {
+      "name": "Grunas Waterfall Guesthouse",
+      "type": "GuestHouse",
+      "city": "Theth",
+      "area": "Grunas",
+      "km": 1.5,
+      "stars": 0,
+      "units": 5,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 48,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Mountain",
+        "Nature",
+        "Water activities"
+      ],
+      "facilities": [
+        "Breakfast included",
+        "Family rooms"
+      ],
+      "blurb": "A stone guesthouse on the path to the Grunas waterfall, with three home-cooked meals a day."
+    },
+    {
+      "name": "Theth Church Meadow Rooms",
+      "type": "GuestHouse",
+      "city": "Theth",
+      "area": "Village centre",
+      "km": 0.2,
+      "stars": 0,
+      "units": 4,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 45,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Mountain",
+        "Village"
+      ],
+      "facilities": [
+        "Breakfast included"
+      ],
+      "blurb": "Rooms by the meadow and the little church that every photo of Theth seems to show."
+    },
+    {
+      "name": "Okol Trailhead Cabins",
+      "type": "Hostel",
+      "city": "Theth",
+      "area": "Okol",
+      "km": 2.5,
+      "stars": 0,
+      "units": 8,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 32,
+      "instant": 5,
+      "approval": 15,
+      "tags": [
+        "Mountain",
+        "Nature"
+      ],
+      "facilities": [
+        "Breakfast included"
+      ],
+      "blurb": "Simple cabins at Okol, the start of the trail over the pass to Valbonë."
+    },
+    {
+      "name": "Valbona Riverside Lodge",
+      "type": "GuestHouse",
+      "city": "Valbonë",
+      "area": "Rragam",
+      "km": 2,
+      "stars": 0,
+      "units": 5,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 50,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Mountain",
+        "Nature",
+        "Village"
+      ],
+      "facilities": [
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "A lodge by the white riverbed of the Valbona, at the end of the trail from Theth."
+    },
+    {
+      "name": "Accursed Peaks Chalet",
+      "type": "Villa",
+      "city": "Valbonë",
+      "area": "Valbonë village",
+      "km": 1,
+      "stars": 0,
+      "units": 1,
+      "guests": 6,
+      "bedrooms": 3,
+      "price": 128,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Mountain",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Kitchen",
+        "Parking",
+        "Family rooms"
+      ],
+      "blurb": "A timber chalet facing the Accursed Mountains, with a wood stove for cold nights."
+    },
+    {
+      "name": "Valbona Pass Trail Hut",
+      "type": "Hostel",
+      "city": "Valbonë",
+      "area": "Trailhead",
+      "km": 4,
+      "stars": 0,
+      "units": 10,
+      "guests": 1,
+      "bedrooms": 1,
+      "price": 27,
+      "instant": 5,
+      "approval": 15,
+      "tags": [
+        "Mountain",
+        "Nature"
+      ],
+      "facilities": [
+        "Breakfast included"
+      ],
+      "blurb": "A hikers' hut at the trailhead, with packed lunches for the crossing."
+    },
+    {
+      "name": "Koman Ferry Guesthouse",
+      "type": "GuestHouse",
+      "city": "Koman",
+      "area": "Dam",
+      "km": 0.5,
+      "stars": 0,
+      "units": 5,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 45,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Nature",
+        "Water activities"
+      ],
+      "facilities": [
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "A guesthouse at the ferry pier, so you're first on the boat up Lake Koman."
+    },
+    {
+      "name": "Lake Koman Floating Cabins",
+      "type": "Resort",
+      "city": "Koman",
+      "area": "Lake shore",
+      "km": 3,
+      "stars": 0,
+      "units": 6,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 96,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Nature",
+        "Water activities"
+      ],
+      "facilities": [
+        "Breakfast included",
+        "Family rooms"
+      ],
+      "blurb": "Cabins floating on the emerald lake, reached only by boat."
+    },
+    {
+      "name": "Old Bazaar Courtyard Hotel",
+      "type": "Hotel",
+      "city": "Korçë",
+      "area": "Old Bazaar",
+      "km": 0.3,
+      "stars": 3,
+      "units": 10,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 62,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Historic",
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included",
+        "Non-smoking rooms"
+      ],
+      "blurb": "A courtyard hotel in Korçë's restored bazaar, surrounded by taverns and craft shops."
+    },
+    {
+      "name": "Voskopojë Monastery Inn",
+      "type": "GuestHouse",
+      "city": "Korçë",
+      "area": "Voskopojë",
+      "km": 21,
+      "stars": 0,
+      "units": 6,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 48,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Village",
+        "Mountain",
+        "Historic"
+      ],
+      "facilities": [
+        "Breakfast included",
+        "Parking",
+        "Family rooms"
+      ],
+      "blurb": "A mountain inn in Voskopojë, among painted churches and beech forests."
+    },
+    {
+      "name": "Dardhë Mountain Chalet",
+      "type": "Villa",
+      "city": "Korçë",
+      "area": "Dardhë",
+      "km": 20,
+      "stars": 0,
+      "units": 1,
+      "guests": 6,
+      "bedrooms": 3,
+      "price": 112,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Mountain",
+        "Village"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Kitchen",
+        "Parking",
+        "Pet friendly"
+      ],
+      "blurb": "A stone chalet in the ski village of Dardhë: cosy in winter, cool in summer."
+    },
+    {
+      "name": "Shën Gjergji Boulevard Suites",
+      "type": "Hotel",
+      "city": "Korçë",
+      "area": "Bulevardi Shën Gjergji",
+      "km": 0.5,
+      "stars": 4,
+      "units": 12,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 82,
+      "instant": 12,
+      "approval": 22,
+      "tags": [
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included",
+        "Fitness center"
+      ],
+      "blurb": "Modern suites on Korçë's tree-lined main boulevard, by the cathedral."
+    },
+    {
+      "name": "Cathedral Square Apartments",
+      "type": "Apartment",
+      "city": "Korçë",
+      "area": "Centre",
+      "km": 0.4,
+      "stars": 0,
+      "units": 5,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 46,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen"
+      ],
+      "blurb": "Apartments overlooking the square, with the town's serenade bars around the corner."
+    },
+    {
+      "name": "Lake Ohrid Promenade Hotel",
+      "type": "Hotel",
+      "city": "Pogradec",
+      "area": "Lakefront",
+      "km": 0.4,
+      "stars": 4,
+      "units": 14,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 86,
+      "instant": 12,
+      "approval": 22,
+      "tags": [
+        "Nature",
+        "Water activities"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included",
+        "Balcony"
+      ],
+      "blurb": "A lakefront four-star on the Pogradec promenade, every balcony facing Lake Ohrid."
+    },
+    {
+      "name": "Lin Peninsula Guesthouse",
+      "type": "GuestHouse",
+      "city": "Pogradec",
+      "area": "Lin",
+      "km": 17,
+      "stars": 0,
+      "units": 4,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 50,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Village",
+        "Nature",
+        "Historic"
+      ],
+      "facilities": [
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "A village guesthouse on the Lin peninsula, close to early Christian mosaics."
+    },
+    {
+      "name": "Tushemisht Lakeside Rooms",
+      "type": "GuestHouse",
+      "city": "Pogradec",
+      "area": "Tushemisht",
+      "km": 4,
+      "stars": 0,
+      "units": 6,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 55,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Nature",
+        "Water activities"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "Rooms right on the water at Tushemisht, where little canals run between the houses."
+    },
+    {
+      "name": "Drilon Springs Villa",
+      "type": "Villa",
+      "city": "Pogradec",
+      "area": "Drilon",
+      "km": 5,
+      "stars": 0,
+      "units": 1,
+      "guests": 6,
+      "bedrooms": 3,
+      "price": 138,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Private pool",
+        "Kitchen",
+        "Parking"
+      ],
+      "blurb": "A villa near the Drilon springs park, with swans on the water and a pool in the garden."
+    },
+    {
+      "name": "Bënja Thermal Lodge",
+      "type": "GuestHouse",
+      "city": "Përmet",
+      "area": "Bënja",
+      "km": 13,
+      "stars": 0,
+      "units": 5,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 46,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Nature",
+        "Water activities"
+      ],
+      "facilities": [
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "A lodge by the Bënja thermal pools and the old Ottoman bridge over the Lengarica."
+    },
+    {
+      "name": "Vjosa River Hotel",
+      "type": "Hotel",
+      "city": "Përmet",
+      "area": "Centre",
+      "km": 0.4,
+      "stars": 3,
+      "units": 10,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 56,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Nature",
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included"
+      ],
+      "blurb": "A riverside hotel in the 'city of roses', with rafting on the Vjosa nearby."
+    },
+    {
+      "name": "Leusë Vineyard Cottage",
+      "type": "Villa",
+      "city": "Përmet",
+      "area": "Leusë",
+      "km": 2,
+      "stars": 0,
+      "units": 1,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 92,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Village",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Kitchen",
+        "Parking"
+      ],
+      "blurb": "A cottage in the vineyards of Leusë, with homemade raki and gliko waiting on arrival."
+    },
+    {
+      "name": "Krujë Castle Guesthouse",
+      "type": "GuestHouse",
+      "city": "Krujë",
+      "area": "Castle",
+      "km": 0.4,
+      "stars": 0,
+      "units": 5,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 56,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Historic",
+        "Mountain"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "A guesthouse inside the castle walls, with the old bazaar right outside the gate."
+    },
+    {
+      "name": "Krujë Bazaar Lofts",
+      "type": "Apartment",
+      "city": "Krujë",
+      "area": "Old Bazaar",
+      "km": 0.2,
+      "stars": 0,
+      "units": 4,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 50,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Historic"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Kitchen"
+      ],
+      "blurb": "Lofts above the cobbled bazaar, among carpet weavers and antique shops."
+    },
+    {
+      "name": "Sari Salltik Mountain Lodge",
+      "type": "Resort",
+      "city": "Krujë",
+      "area": "Sari Salltik",
+      "km": 2.6,
+      "stars": 3,
+      "units": 8,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 86,
+      "instant": 10,
+      "approval": 22,
+      "tags": [
+        "Mountain",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Parking",
+        "Family rooms"
+      ],
+      "blurb": "A mountain lodge high above Krujë, with views to the coast on clear days."
+    },
+    {
+      "name": "Rana e Hedhun Dune Hotel",
+      "type": "Hotel",
+      "city": "Shëngjin",
+      "area": "Rana e Hedhun",
+      "km": 2.5,
+      "stars": 3,
+      "units": 12,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 76,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Beach",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Sea view",
+        "Breakfast included"
+      ],
+      "blurb": "A hotel beside the sand dune of Rana e Hedhun, with a quiet beach on the other side."
+    },
+    {
+      "name": "Shëngjin Harbour Apartments",
+      "type": "Apartment",
+      "city": "Shëngjin",
+      "area": "Harbour",
+      "km": 0.6,
+      "stars": 0,
+      "units": 8,
+      "guests": 4,
+      "bedrooms": 2,
+      "price": 58,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Kitchen",
+        "Balcony"
+      ],
+      "blurb": "Apartments by the fishing harbour, with seafood restaurants along the quay."
+    },
+    {
+      "name": "Kune-Vain Lagoon Cabins",
+      "type": "GuestHouse",
+      "city": "Shëngjin",
+      "area": "Kune-Vain",
+      "km": 6,
+      "stars": 0,
+      "units": 4,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 60,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Nature",
+        "Water activities"
+      ],
+      "facilities": [
+        "Breakfast included",
+        "Parking",
+        "Pet friendly"
+      ],
+      "blurb": "Cabins in the Kune-Vain nature reserve, a paradise for birdwatchers."
+    },
+    {
+      "name": "Buna Delta Beach House",
+      "type": "Villa",
+      "city": "Velipojë",
+      "area": "Buna delta",
+      "km": 4,
+      "stars": 0,
+      "units": 1,
+      "guests": 6,
+      "bedrooms": 3,
+      "price": 118,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Beach",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Kitchen",
+        "Parking",
+        "Family rooms"
+      ],
+      "blurb": "A beach house where the Buna river meets the sea, with the Montenegrin hills across the water."
+    },
+    {
+      "name": "Velipoja Sands Hotel",
+      "type": "Hotel",
+      "city": "Velipojë",
+      "area": "Beachfront",
+      "km": 0.3,
+      "stars": 3,
+      "units": 14,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 66,
+      "instant": 10,
+      "approval": 22,
+      "tags": [
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Sea view",
+        "Breakfast included",
+        "Family rooms"
+      ],
+      "blurb": "A family hotel on the long, sandy beach at Velipojë."
+    },
+    {
+      "name": "Via Egnatia Castle Hotel",
+      "type": "Hotel",
+      "city": "Elbasan",
+      "area": "Castle",
+      "km": 0.2,
+      "stars": 3,
+      "units": 10,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 58,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Historic",
+        "City"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included"
+      ],
+      "blurb": "A hotel inside Elbasan's castle walls, on the old Via Egnatia route."
+    },
+    {
+      "name": "Shebenik Forest Lodge",
+      "type": "Resort",
+      "city": "Elbasan",
+      "area": "Shebenik",
+      "km": 42,
+      "stars": 0,
+      "units": 6,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 82,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Mountain",
+        "Nature"
+      ],
+      "facilities": [
+        "Breakfast included",
+        "Parking",
+        "Family rooms"
+      ],
+      "blurb": "A forest lodge at the edge of Shebenik national park, deep in the beech woods."
+    },
+    {
+      "name": "Apollonia Olive Grove Inn",
+      "type": "GuestHouse",
+      "city": "Fier",
+      "area": "Apollonia",
+      "km": 11,
+      "stars": 0,
+      "units": 5,
+      "guests": 2,
+      "bedrooms": 1,
+      "price": 52,
+      "instant": 8,
+      "approval": 18,
+      "tags": [
+        "Historic",
+        "Village",
+        "Nature"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Breakfast included",
+        "Parking"
+      ],
+      "blurb": "An inn in the olive groves below the ancient city of Apollonia."
+    },
+    {
+      "name": "Karavasta Lagoon Lodge",
+      "type": "GuestHouse",
+      "city": "Divjakë",
+      "area": "Karavasta",
+      "km": 7,
+      "stars": 0,
+      "units": 5,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 55,
+      "instant": 6,
+      "approval": 16,
+      "tags": [
+        "Nature",
+        "Water activities"
+      ],
+      "facilities": [
+        "Breakfast included",
+        "Parking",
+        "Pet friendly"
+      ],
+      "blurb": "A lodge on the Karavasta lagoon, home to Dalmatian pelicans."
+    },
+    {
+      "name": "Divjaka Pine Forest Bungalows",
+      "type": "Resort",
+      "city": "Divjakë",
+      "area": "Pine forest",
+      "km": 9,
+      "stars": 0,
+      "units": 10,
+      "guests": 3,
+      "bedrooms": 1,
+      "price": 78,
+      "instant": 10,
+      "approval": 20,
+      "tags": [
+        "Nature",
+        "Beach"
+      ],
+      "facilities": [
+        "Free WiFi",
+        "Air conditioning",
+        "Breakfast included",
+        "Family rooms"
+      ],
+      "blurb": "Bungalows in the national park's pine forest, a short walk through the trees to the beach."
+    }
+  ]
+}

@@ -59,7 +59,7 @@ public class OfferService(
 
         var ids = tickets.Select(x => x.Ticket.PropertyId).Distinct().ToList();
         var since = now - ResendCooldown;
-        var recent = await db.Offers.Include(o => o.Property)
+        var recent = await db.Offers.Include(o => o.Property).Include(o => o.RoomType)
             .Where(o => o.GuestId == guestId && ids.Contains(o.PropertyId) && o.CreatedAt >= since &&
                         o.CheckIn == stay.CheckIn && o.CheckOut == stay.CheckOut && o.Rooms == stay.Rooms &&
                         o.Guests == stay.Guests && o.Amount == amount)
@@ -70,7 +70,9 @@ public class OfferService(
         var properties = await db.Properties
             .Where(p => ids.Contains(p.Id) && p.Status == PropertyStatus.Active && p.OwnerId != guestId)
             .ToDictionaryAsync(p => p.Id, ct);
-        var contexts = await stays.LoadAsync(ids, stay.CheckIn, stay.CheckOut, ct);
+        var roomIds = tickets.Select(x => x.Ticket.RoomTypeId).Distinct().ToList();
+        var rooms = await db.RoomTypes.Where(r => roomIds.Contains(r.Id) && !r.IsArchived).ToDictionaryAsync(r => r.Id, ct);
+        var contexts = await stays.LoadAsync(roomIds, stay.CheckIn, stay.CheckOut, ct);
 
         var s = await settings.GetAsync(ct);
         var batch = recent.FirstOrDefault(o => Open.Contains(o.Status))?.BatchId ?? Guid.NewGuid();
@@ -83,9 +85,11 @@ public class OfferService(
                 items.Add(new AutoOfferItem(token, existing));
                 continue;
             }
-            if (!properties.TryGetValue(t.PropertyId, out var p) || !StayService.IsAvailable(p, contexts[p.Id], stay)) continue;
+            if (!properties.TryGetValue(t.PropertyId, out var p)) continue;
+            if (!rooms.TryGetValue(t.RoomTypeId, out var room) || room.PropertyId != p.Id) continue;
+            if (!StayService.IsAvailable(room, contexts[room.Id], stay)) continue;
 
-            var quote = PricingEngine.Quote(p, stay.CheckIn, stay.CheckOut, stay.Rooms, contexts[p.Id].PriceOverrides);
+            var quote = PricingEngine.Quote(p, room, stay.CheckIn, stay.CheckOut, stay.Rooms, contexts[room.Id].PriceOverrides);
             if (PricingEngine.Classify(quote, amount) != DealKind.Special) continue;
 
             var offer = new Offer
@@ -93,6 +97,8 @@ public class OfferService(
                 BatchId = batch,
                 PropertyId = p.Id,
                 Property = p,
+                RoomTypeId = room.Id,
+                RoomType = room,
                 GuestId = guestId,
                 CheckIn = stay.CheckIn,
                 CheckOut = stay.CheckOut,
@@ -114,7 +120,7 @@ public class OfferService(
 
     public async Task<Offer> LoadForOwnerAsync(int offerId, int ownerId, bool isAdmin, CancellationToken ct)
     {
-        var offer = await db.Offers.Include(o => o.Property).Include(o => o.Guest).FirstOrDefaultAsync(o => o.Id == offerId, ct)
+        var offer = await db.Offers.Include(o => o.Property).Include(o => o.RoomType).Include(o => o.Guest).FirstOrDefaultAsync(o => o.Id == offerId, ct)
                     ?? throw AppException.NotFound("Offer not found.");
         if (offer.Property.OwnerId != ownerId && !isAdmin) throw AppException.Forbidden();
         return offer;
@@ -122,7 +128,7 @@ public class OfferService(
 
     public async Task<Offer> LoadForGuestAsync(int offerId, int guestId, CancellationToken ct)
     {
-        var offer = await db.Offers.Include(o => o.Property).FirstOrDefaultAsync(o => o.Id == offerId, ct)
+        var offer = await db.Offers.Include(o => o.Property).Include(o => o.RoomType).FirstOrDefaultAsync(o => o.Id == offerId, ct)
                     ?? throw AppException.NotFound("Offer not found.");
         if (offer.GuestId != guestId) throw AppException.Forbidden();
         return offer;
@@ -238,7 +244,8 @@ public class OfferService(
     {
         var property = offer.Property ?? await db.Properties.FirstAsync(p => p.Id == offer.PropertyId, ct);
         if (property.Status != PropertyStatus.Active) throw AppException.Conflict("This listing is not live.");
-        await stays.QuoteAvailableAsync(property, new StayRequest(offer.CheckIn, offer.CheckOut, offer.Rooms, offer.Guests), ct);
+        var room = offer.RoomType ?? await db.RoomTypes.FirstAsync(r => r.Id == offer.RoomTypeId, ct);
+        await stays.QuoteAvailableAsync(property, room, new StayRequest(offer.CheckIn, offer.CheckOut, offer.Rooms, offer.Guests), ct);
     }
 
     private static void EnsureOpen(Offer offer, string message, params OfferStatus[] allowed)

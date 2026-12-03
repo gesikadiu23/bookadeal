@@ -60,7 +60,6 @@ export default function OwnerListings() {
   const filters: { key: Filter; label: string }[] = [
     { key: "all", label: "All" },
     { key: "Active", label: "Live" },
-    { key: "PendingReview", label: "In review" },
     { key: "Paused", label: "Paused" },
     ...(counts.Suspended ? [{ key: "Suspended" as Filter, label: "Suspended" }] : []),
   ];
@@ -116,7 +115,7 @@ export default function OwnerListings() {
           ) : (
             <div className="own-listing-grid">
               {visible.map((p) => {
-                const tiers = tierSummary(p);
+                const tiers = tierSummary(p.fromPrice, p);
                 return (
                   <article key={p.id} className="card own-listing">
                     <Link to={`/host/listings/${p.id}`} className="own-listing-cover">
@@ -149,11 +148,18 @@ export default function OwnerListings() {
                         {p.area ? `${p.area}, ` : ""}
                         {p.city}
                       </div>
+                      {p.latitude === null && (
+                        <Link to={`/host/listings/${p.id}#location`} className="small own-nopin">
+                          No map pin yet: guests can't find it on the map. Add one
+                        </Link>
+                      )}
 
                       <div className="own-listing-price">
                         <span>
-                          <b>{money(p.basePricePerNight)}</b>
+                          {p.roomTypes.length > 1 && <span className="small muted">from </span>}
+                          <b>{money(p.fromPrice)}</b>
                           <span className="small muted"> / night</span>
+                          {p.roomTypes.length > 1 && <span className="small muted"> · {p.roomTypes.length} room types</span>}
                         </span>
                       </div>
                       <div className="own-tier-line">

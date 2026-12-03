@@ -46,6 +46,12 @@ export function shortDate(iso: string): string {
 export function longDate(iso: string): string {
   return dayMonthYear.format(parseDate(iso));
 }
+/** Friday and Saturday nights, when a listing's weekend price applies (same rule as the API). */
+export function isWeekendNight(iso: string): boolean {
+  const day = parseDate(iso).getDay();
+  return day === 5 || day === 6;
+}
+
 export function weekdayDate(iso: string): string {
   return weekdayDayMonth.format(parseDate(iso));
 }

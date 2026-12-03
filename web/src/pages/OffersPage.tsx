@@ -148,6 +148,7 @@ function OfferRow({ o, now, onChanged, onWithdraw }: { o: GuestOffer; now: numbe
           <OfferStatusBadge status={o.status} />
         </div>
         <div className="small muted">
+          {o.anonymous.roomTypeName && `${o.anonymous.roomTypeName} · `}
           {o.anonymous.city}
           {o.anonymous.rating > 0 && ` · rated ${o.anonymous.rating.toFixed(1)}`}
           {open && o.status === "Pending" && ` · owner has ${timeLeft(o.expiresAt, now)} to answer`}

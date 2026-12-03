@@ -1,6 +1,6 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
-import { BadgeCheck, EyeOff, SearchX, SlidersHorizontal, Wallet, Zap } from "lucide-react";
+import { BadgeCheck, EyeOff, Map as MapIcon, SearchX, SlidersHorizontal, Wallet, X, Zap } from "lucide-react";
 import { BudgetSlider } from "../components/BudgetSlider";
 import { activeFilterCount, FiltersPanel, type FilterPatch } from "../components/FiltersPanel";
 import { LiveSpecialDeals } from "../components/LiveSpecialDeals";
@@ -13,6 +13,11 @@ import { dateRange, money, nightsBetween, plural } from "../lib/format";
 import { readSearch, searchQuery, type SearchState } from "../lib/search";
 import type { Meta, PropertyCard, SearchResponse } from "../lib/types";
 import { useAsync } from "../lib/useAsync";
+import type { LatLngTuple } from "../lib/map";
+
+// Leaflet is only downloaded when a results page shows a map.
+const MapPreview = lazy(() => import("../components/maps/ResultsMap").then((m) => ({ default: m.MapPreview })));
+const ResultsMap = lazy(() => import("../components/maps/ResultsMap").then((m) => ({ default: m.ResultsMap })));
 
 type View = "all" | "within" | "instant";
 
@@ -36,6 +41,8 @@ export default function ResultsPage() {
   const result = useAsync(() => api.get<SearchResponse>("/api/search", searchQuery(s)), [params.toString()]);
   const [view, setView] = useState<View>("all");
   const [showFilters, setShowFilters] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const closeMap = useCallback(() => setShowMap(false), []);
 
   const update = (patch: Partial<SearchState>) => setParams(new URLSearchParams(toQuery(searchQuery({ ...s, ...patch })).slice(1)), { replace: true });
 
@@ -47,6 +54,19 @@ export default function ResultsPage() {
   }, [r, view, s.sort]);
 
   const filters = activeFilterCount(s);
+  // Memoised: a new empty array on every render would make the map re-fit and forget "Search this area".
+  const deals = useMemo(() => (r && r.budget !== null ? r.specialDeals : []), [r]);
+  const place = s.bbox ? "The map area" : s.city || "Albania";
+
+  const cityCenter = useMemo<LatLngTuple | null>(() => {
+    const c = meta.data?.cityCenters.find((x) => x.city.toLowerCase() === s.city.trim().toLowerCase());
+    return c ? [c.latitude, c.longitude] : null;
+  }, [meta.data, s.city]);
+
+  const showHiddenDeals = () => {
+    setShowMap(false);
+    requestAnimationFrame(() => document.getElementById("special-deals")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
 
   return (
     <>
@@ -62,7 +82,12 @@ export default function ResultsPage() {
       <div className="container">
         <div className="results-layout">
           <aside className={`results-aside${showFilters ? "" : " hide-sm"}`}>
-            <div className="card">
+            <div className="card map-preview-card hide-sm">
+              <Suspense fallback={<div className="map-preview skeleton" />}>
+                <MapPreview cards={bookable} deals={deals} cityCenter={cityCenter} bbox={s.bbox} onOpen={() => setShowMap(true)} />
+              </Suspense>
+            </div>
+            <div className="card" style={{ marginTop: 14 }}>
               <div className="card-header">
                 <Wallet size={18} color="var(--brand)" />
                 <h3 className="spacer">Your budget</h3>
@@ -89,14 +114,22 @@ export default function ResultsPage() {
             <div className="results-head">
               <div className="spacer">
                 <h1>
-                  {s.city || "Albania"}
+                  {place}
                   {r && <span className="muted" style={{ fontWeight: 500 }}> · {plural(r.totalCount, "stay")} found</span>}
                 </h1>
                 <p className="muted" style={{ marginTop: 4 }}>
                   {dateRange(s.checkIn, s.checkOut)} · {plural(nights, "night")} · {plural(s.guests, "guest")}, {plural(s.rooms, "room")}
                   {s.budget !== null && <> · budget {money(s.budget)}</>}
                 </p>
+                {s.bbox && (
+                  <button className="btn btn-sm btn-subtle" style={{ marginTop: 6, paddingLeft: 0 }} onClick={() => update({ bbox: null })}>
+                    <X /> Clear the map area
+                  </button>
+                )}
               </div>
+              <button className="btn btn-sm show-sm" onClick={() => setShowMap(true)}>
+                <MapIcon /> Map
+              </button>
               <button className="btn btn-sm show-sm" onClick={() => setShowFilters((f) => !f)}>
                 <SlidersHorizontal /> Filters{filters > 0 && ` (${filters})`}
               </button>
@@ -158,6 +191,23 @@ export default function ResultsPage() {
         </div>
       </div>
 
+      {showMap && r && (
+        <Suspense fallback={null}>
+          <ResultsMap
+            title={place}
+            cards={bookable}
+            deals={deals}
+            search={s}
+            nights={nights}
+            budget={r.budget}
+            cityCenter={cityCenter}
+            loading={result.loading}
+            onSearchArea={(bbox) => update({ bbox, city: "" })}
+            onShowHiddenDeals={showHiddenDeals}
+            onClose={closeMap}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

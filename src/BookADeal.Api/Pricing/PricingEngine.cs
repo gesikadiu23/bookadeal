@@ -34,8 +34,10 @@ public sealed record StayQuote(
 
 public static class PricingEngine
 {
+    /// <summary>A stay in <paramref name="rooms"/> units of one room type. Prices come from the room type, tiers from the listing.</summary>
     public static StayQuote Quote(
         Property property,
+        RoomType room,
         DateOnly checkIn,
         DateOnly checkOut,
         int rooms,
@@ -49,7 +51,7 @@ public static class PricingEngine
 
         for (var d = checkIn; d < checkOut; d = d.AddDays(1))
         {
-            var price = priceOverrides is not null && priceOverrides.TryGetValue(d, out var p) ? p : property.BasePricePerNight;
+            var price = priceOverrides is not null && priceOverrides.TryGetValue(d, out var p) ? p : NightlyPrice(room, d);
             nights.Add(new NightPrice(d, price));
             list += price;
             auto += Floor(price, property.AutoAcceptDiscountPercent);
@@ -58,6 +60,13 @@ public static class PricingEngine
 
         return new StayQuote(nights, rooms, list * rooms, auto * rooms, manual * rooms);
     }
+
+    /// <summary>Friday and Saturday nights: the nights hotels usually charge more for.</summary>
+    public static bool IsWeekendNight(DateOnly night) => night.DayOfWeek is DayOfWeek.Friday or DayOfWeek.Saturday;
+
+    /// <summary>A room type's own price for a night, before calendar overrides: the weekend price on Friday and Saturday nights when it has one.</summary>
+    public static decimal NightlyPrice(RoomType room, DateOnly night) =>
+        room.WeekendPricePerNight is { } weekend && IsWeekendNight(night) ? weekend : room.BasePricePerNight;
 
     public static DealKind Classify(StayQuote quote, decimal? budget)
     {

@@ -6,11 +6,11 @@ using Microsoft.EntityFrameworkCore;
 namespace BookADeal.Api.Data;
 
 /// <summary>
-/// Demo data: users for each role, about 50 listings across Albania, past stays with reviews,
+/// Demo data: users for each role, about 50 listings across Albania (some with several room types), past stays with reviews,
 /// and open offers so the owner inbox and guest offer pages have something in them.
 /// Demo sign-ins are listed in README.md.
 /// </summary>
-public static class SeedData
+public static partial class SeedData
 {
     /// <summary>Development default. Deployments set Seed:DemoPassword (or get a random one).</summary>
     public const string DemoPassword = "Bookadeal!2026";
@@ -166,8 +166,9 @@ public static class SeedData
                 Name = d.Name, Type = d.Type, City = d.City, Area = d.Area, Stars = d.Stars,
                 Address = $"{d.Area}, {d.City}",
                 Description = d.Blurb + "\n\n" + Filler(d),
-                DistanceFromCenterKm = d.Km, Units = d.Units, MaxGuestsPerUnit = d.Guests, Bedrooms = d.Beds,
-                BasePricePerNight = d.Price, AutoAcceptDiscountPercent = d.Auto, ManualApprovalDiscountPercent = d.Manual,
+                DistanceFromCenterKm = d.Km, RoomTypes = RoomsFor(d),
+                AutoAcceptDiscountPercent = d.Auto, ManualApprovalDiscountPercent = d.Manual,
+                Latitude = Pins[d.Name].Lat, Longitude = Pins[d.Name].Lng,
                 Tags = [.. d.Tags], Facilities = [.. d.Facilities], Photos = photos,
                 OwnerId = owners[d.Owner].Id,
                 Status = PropertyStatus.Active,
@@ -178,35 +179,36 @@ public static class SeedData
             properties.Add(p);
         }
 
-        // Two listings waiting for admin review.
+        // Two brand-new listings, still without reviews.
         properties.Add(new Property
         {
             Name = "Dhërmi Sunset Studios", Type = PropertyType.Apartment, City = "Himarë", Area = "Dhërmi", Address = "Dhërmi, Himarë",
             Description = "Brand-new studios above Dhërmi beach, each with a sea-view terrace.", DistanceFromCenterKm = 12,
-            Units = 6, MaxGuestsPerUnit = 2, Bedrooms = 1, BasePricePerNight = 90, AutoAcceptDiscountPercent = 10, ManualApprovalDiscountPercent = 20,
+            RoomTypes =
+            [
+                new RoomType { Name = "Studio with sea view", Units = 6, MaxGuests = 2, Bedrooms = 0, BasePricePerNight = 90, WeekendPricePerNight = 110 },
+                new RoomType { Name = "One-bedroom apartment", Units = 2, MaxGuests = 4, Bedrooms = 1, BasePricePerNight = 130, WeekendPricePerNight = 155, SortOrder = 1 },
+            ],
+            AutoAcceptDiscountPercent = 10, ManualApprovalDiscountPercent = 20,
             Tags = ["Beach"], Facilities = ["Free WiFi", "Air conditioning", "Sea view", "Kitchen"],
-            Photos = [Photo(Exteriors[3]), Photo(Rooms[7])], OwnerId = owners[0].Id, Status = PropertyStatus.PendingReview,
+            Photos = [Photo(Exteriors[3]), Photo(Rooms[7])], OwnerId = owners[0].Id, Status = PropertyStatus.Active,
+            Latitude = Pins["Dhërmi Sunset Studios"].Lat, Longitude = Pins["Dhërmi Sunset Studios"].Lng,
             CreatedAt = DateTime.UtcNow.AddDays(-2),
         });
         properties.Add(new Property
         {
             Name = "Valbona River Cabins", Type = PropertyType.Villa, City = "Theth", Area = "Valbona", Address = "Valbona valley",
             Description = "Three wooden cabins on the Valbona river, at the end of the Peaks of the Balkans trail.", DistanceFromCenterKm = 30,
-            Units = 3, MaxGuestsPerUnit = 4, Bedrooms = 2, BasePricePerNight = 75, AutoAcceptDiscountPercent = 8, ManualApprovalDiscountPercent = 18,
+            RoomTypes = [new RoomType { Name = "Two-bedroom cabin", Units = 3, MaxGuests = 4, Bedrooms = 2, BasePricePerNight = 75 }],
+            AutoAcceptDiscountPercent = 8, ManualApprovalDiscountPercent = 18,
             Tags = ["Mountain", "Nature"], Facilities = ["Parking", "Kitchen", "Family rooms"],
-            Photos = [Photo(Exteriors[8])], OwnerId = owners[2].Id, Status = PropertyStatus.PendingReview,
+            Photos = [Photo(Exteriors[8])], OwnerId = owners[2].Id, Status = PropertyStatus.Active,
+            Latitude = Pins["Valbona River Cabins"].Lat, Longitude = Pins["Valbona River Cabins"].Lng,
             CreatedAt = DateTime.UtcNow.AddDays(-1),
         });
 
         db.Properties.AddRange(properties);
         await db.SaveChangesAsync();
-
-        // ---------- Weekend pricing on the coast ----------
-        var coastal = properties.Where(p => p.Status == PropertyStatus.Active && p.Tags.Contains("Beach")).ToList();
-        foreach (var p in coastal)
-            for (var d = today; d < today.AddDays(90); d = d.AddDays(1))
-                if (d.DayOfWeek is DayOfWeek.Friday or DayOfWeek.Saturday)
-                    db.CalendarDays.Add(new CalendarDay { PropertyId = p.Id, Date = d, Price = Math.Round(p.BasePricePerNight * 1.2m) });
 
         // ---------- Past stays with reviews ----------
         var commission = 15m;
@@ -218,14 +220,15 @@ public static class SeedData
                 var guest = guests[rnd.Next(1, guests.Count)];
                 var nights = rnd.Next(2, 6);
                 var checkIn = today.AddDays(-rnd.Next(20, 160));
-                var list = p.BasePricePerNight * nights;
+                var room = p.RoomTypes[0];
+                var list = room.BasePricePerNight * nights;
                 var source = (BookingSource)rnd.Next(0, 3);
                 var paid = source == BookingSource.ListPrice ? list : Math.Round(list * (1 - p.AutoAcceptDiscountPercent / 100m));
                 var (score, comment) = ReviewPool[rnd.Next(ReviewPool.Length)];
                 var b = new Booking
                 {
-                    Reference = References.NewBookingReference(), PropertyId = p.Id, GuestId = guest.Id,
-                    CheckIn = checkIn, CheckOut = checkIn.AddDays(nights), Rooms = 1, Guests = Math.Min(2, p.MaxGuestsPerUnit),
+                    Reference = References.NewBookingReference(), PropertyId = p.Id, RoomType = room, GuestId = guest.Id,
+                    CheckIn = checkIn, CheckOut = checkIn.AddDays(nights), Rooms = 1, Guests = Math.Min(2, room.MaxGuests),
                     ListTotal = list, PaidTotal = paid, CommissionAmount = Math.Round(paid * commission / 100, 2),
                     Source = source, Status = BookingStatus.Completed,
                     CreatedAt = checkIn.AddDays(-rnd.Next(5, 40)).ToDateTime(new TimeOnly(10, 0), DateTimeKind.Utc),
@@ -247,7 +250,8 @@ public static class SeedData
             var guest = guests[rnd.Next(1, guests.Count)];
             var nights = rnd.Next(2, 5);
             var checkIn = today.AddDays(rnd.Next(10, 80));
-            var list = p.BasePricePerNight * nights;
+            var room = p.RoomTypes[0];
+            var list = room.BasePricePerNight * nights;
             var source = (BookingSource)rnd.Next(0, 4);
             var discount = source switch
             {
@@ -258,8 +262,8 @@ public static class SeedData
             var paid = Math.Round(list * (1 - discount / 100m));
             db.Bookings.Add(new Booking
             {
-                Reference = References.NewBookingReference(), PropertyId = p.Id, GuestId = guest.Id,
-                CheckIn = checkIn, CheckOut = checkIn.AddDays(nights), Rooms = 1, Guests = Math.Min(2, p.MaxGuestsPerUnit),
+                Reference = References.NewBookingReference(), PropertyId = p.Id, RoomType = room, GuestId = guest.Id,
+                CheckIn = checkIn, CheckOut = checkIn.AddDays(nights), Rooms = 1, Guests = Math.Min(2, room.MaxGuests),
                 ListTotal = list, PaidTotal = paid, CommissionAmount = Math.Round(paid * commission / 100, 2),
                 Source = source, Status = k % 13 == 0 ? BookingStatus.Cancelled : BookingStatus.Confirmed,
                 CreatedAt = DateTime.UtcNow.AddDays(-rnd.Next(0, 30)).AddHours(-rnd.Next(0, 24)),
@@ -278,7 +282,7 @@ public static class SeedData
         var upcomingIn = today.AddDays(21);
         db.Bookings.Add(new Booking
         {
-            Reference = References.NewBookingReference(), PropertyId = skanderbeg.Id, GuestId = demoGuest.Id,
+            Reference = References.NewBookingReference(), PropertyId = skanderbeg.Id, RoomType = skanderbeg.RoomTypes[0], GuestId = demoGuest.Id,
             CheckIn = upcomingIn, CheckOut = upcomingIn.AddDays(3), Rooms = 1, Guests = 2,
             ListTotal = 360, PaidTotal = 300, CommissionAmount = 45, Source = BookingSource.InstantDeal,
             CreatedAt = DateTime.UtcNow.AddDays(-3),
@@ -286,7 +290,7 @@ public static class SeedData
         var pastIn = today.AddDays(-30);
         db.Bookings.Add(new Booking
         {
-            Reference = References.NewBookingReference(), PropertyId = gjirokaster.Id, GuestId = demoGuest.Id,
+            Reference = References.NewBookingReference(), PropertyId = gjirokaster.Id, RoomType = gjirokaster.RoomTypes[0], GuestId = demoGuest.Id,
             CheckIn = pastIn, CheckOut = pastIn.AddDays(2), Rooms = 1, Guests = 2,
             ListTotal = 170, PaidTotal = 150, CommissionAmount = 22.5m, Source = BookingSource.AcceptedOffer,
             Status = BookingStatus.Completed, CreatedAt = DateTime.UtcNow.AddDays(-45),
@@ -296,7 +300,7 @@ public static class SeedData
         var offerIn = today.AddDays(35);
         db.Offers.Add(new Offer
         {
-            BatchId = batch, PropertyId = grandPark.Id, GuestId = demoGuest.Id, CheckIn = offerIn, CheckOut = offerIn.AddDays(3),
+            BatchId = batch, PropertyId = grandPark.Id, RoomType = grandPark.RoomTypes[0], GuestId = demoGuest.Id, CheckIn = offerIn, CheckOut = offerIn.AddDays(3),
             Rooms = 1, Guests = 2, ListTotal = 390, Amount = 300, Status = OfferStatus.Countered, CounterAmount = 330,
             GuestMessage = "Celebrating our anniversary, a quiet room would be lovely.",
             OwnerMessage = "Happy anniversary! I can do €330 and add a late check-out.",
@@ -306,7 +310,7 @@ public static class SeedData
         db.Offers.Add(new Offer
         {
             // An earlier search (Berat, €215) that the owner accepted, so the price is unlocked for the guest.
-            BatchId = Guid.NewGuid(), PropertyId = mangalem.Id, GuestId = demoGuest.Id, CheckIn = offerIn, CheckOut = offerIn.AddDays(3),
+            BatchId = Guid.NewGuid(), PropertyId = mangalem.Id, RoomType = mangalem.RoomTypes[0], GuestId = demoGuest.Id, CheckIn = offerIn, CheckOut = offerIn.AddDays(3),
             Rooms = 1, Guests = 2, ListTotal = 270, Amount = 215, Status = OfferStatus.Accepted,
             CreatedAt = DateTime.UtcNow.AddMinutes(-20), RespondedAt = DateTime.UtcNow.AddMinutes(-17), ExpiresAt = DateTime.UtcNow.AddMinutes(43),
         });
@@ -320,11 +324,11 @@ public static class SeedData
             var guest = guests[1 + k % (guests.Count - 1)];
             var nights = 2 + k % 3;
             var checkIn = today.AddDays(12 + k * 4);
-            var list = p.BasePricePerNight * nights;
+            var list = p.RoomTypes[0].BasePricePerNight * nights;
             var pct = (p.AutoAcceptDiscountPercent + p.ManualApprovalDiscountPercent) / 2;
             db.Offers.Add(new Offer
             {
-                BatchId = Guid.NewGuid(), PropertyId = p.Id, GuestId = guest.Id, CheckIn = checkIn, CheckOut = checkIn.AddDays(nights),
+                BatchId = Guid.NewGuid(), PropertyId = p.Id, RoomType = p.RoomTypes[0], GuestId = guest.Id, CheckIn = checkIn, CheckOut = checkIn.AddDays(nights),
                 Rooms = 1, Guests = 2, ListTotal = list, Amount = Math.Round(list * (1 - pct / 100m)),
                 Status = k < 4 ? OfferStatus.Pending : (k == 4 ? OfferStatus.Declined : OfferStatus.Expired),
                 GuestMessage = messages[k % messages.Length],
@@ -338,7 +342,7 @@ public static class SeedData
         // A guest whose offer for Golem is still open.
         db.Offers.Add(new Offer
         {
-            BatchId = Guid.NewGuid(), PropertyId = golem.Id, GuestId = guests[2].Id, CheckIn = today.AddDays(40), CheckOut = today.AddDays(44),
+            BatchId = Guid.NewGuid(), PropertyId = golem.Id, RoomType = golem.RoomTypes.First(r => r.MaxGuests >= 3), GuestId = guests[2].Id, CheckIn = today.AddDays(40), CheckOut = today.AddDays(44),
             Rooms = 1, Guests = 3, ListTotal = 380 * 1.1m, Amount = 320, Status = OfferStatus.Pending,
             CreatedAt = DateTime.UtcNow.AddMinutes(-1), ExpiresAt = DateTime.UtcNow.AddMinutes(4),
         });
@@ -347,6 +351,39 @@ public static class SeedData
     }
 
     private static string Photo(string id) => U + id + Q;
+
+    /// <summary>
+    /// The listing's main room type from its definition, plus a couple more for bigger hotels, resorts and hostels,
+    /// so the demo shows listings with several kinds of room. Coastal places charge a fifth more at weekends.
+    /// </summary>
+    private static List<RoomType> RoomsFor(Def d)
+    {
+        decimal? Weekend(decimal price) => d.Tags.Contains("Beach") ? Math.Round(price * 1.2m) : null;
+        decimal Round5(decimal price) => Math.Round(price / 5) * 5;
+        var rooms = new List<RoomType>
+        {
+            new() { Name = Catalog.DefaultRoomName(d.Type, d.Guests, d.Beds), Units = d.Units, MaxGuests = d.Guests, Bedrooms = d.Beds,
+                    BasePricePerNight = d.Price, WeekendPricePerNight = Weekend(d.Price) },
+        };
+        if (d.Type is PropertyType.Hotel or PropertyType.Resort && d.Units >= 8)
+        {
+            var superior = Round5(d.Price * 1.35m);
+            rooms.Add(new() { Name = d.Stars >= 4 ? "Deluxe double with balcony" : "Superior double", Units = Math.Max(2, d.Units / 3),
+                              MaxGuests = 2, Bedrooms = 1, BasePricePerNight = superior, WeekendPricePerNight = Weekend(superior) });
+            if (d.Facilities.Contains("Family rooms") && d.Guests < 4)
+            {
+                var family = Round5(d.Price * 1.7m);
+                rooms.Add(new() { Name = "Family room", Units = 2, MaxGuests = 4, Bedrooms = 2, BasePricePerNight = family, WeekendPricePerNight = Weekend(family) });
+            }
+        }
+        else if (d.Type == PropertyType.Hostel && d.Guests == 1)
+        {
+            var privateRoom = Round5(d.Price * 2.4m);
+            rooms.Add(new() { Name = "Private double", Units = 2, MaxGuests = 2, Bedrooms = 1, BasePricePerNight = privateRoom, WeekendPricePerNight = Weekend(privateRoom) });
+        }
+        for (var k = 0; k < rooms.Count; k++) rooms[k].SortOrder = k;
+        return rooms;
+    }
 
     private static string Filler(Def d) => d.Type switch
     {

@@ -1174,3 +1174,69 @@
     width: 100%;
   }
 }
+
+
+.own-nopin {
+  color: var(--warning);
+  font-weight: 600;
+}
+.own-nopin:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Room types ---------- */
+.own-room {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.own-room-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.own-room-index {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-wash);
+  color: var(--brand);
+}
+.own-room-index svg {
+  width: 18px;
+  height: 18px;
+}
+.own-room-name {
+  flex: 1;
+  font-weight: 600;
+}
+.own-room-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.own-room-weekend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.own-room-add {
+  align-self: flex-start;
+}
+.own-calendar-rooms {
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+@media (max-width: 720px) {
+  .own-room-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ArrowRight, Check, MapPin, TrendingDown, Zap } from "lucide-react";
+import { ArrowRight, BedDouble, Check, MapPin, TrendingDown, Zap } from "lucide-react";
 import { toQuery } from "../lib/api";
 import { money, plural, propertyTypeLabel } from "../lib/format";
 import { sized } from "../lib/images";
@@ -8,14 +8,16 @@ import type { PropertyCard } from "../lib/types";
 import { FacilityIcon } from "./icons";
 import { Rating, Stars } from "./ui";
 
-export function propertyLink(id: number, s: Pick<SearchState, "checkIn" | "checkOut" | "rooms" | "guests" | "budget">) {
-  return `/property/${id}${toQuery(searchQuery({ checkIn: s.checkIn, checkOut: s.checkOut, rooms: s.rooms, guests: s.guests, budget: s.budget }))}`;
+/** A listing page for these dates and party, with a room type picked when there is one. */
+export function propertyLink(id: number, s: Pick<SearchState, "checkIn" | "checkOut" | "rooms" | "guests" | "budget">, roomTypeId?: number) {
+  const q = searchQuery({ checkIn: s.checkIn, checkOut: s.checkOut, rooms: s.rooms, guests: s.guests, budget: s.budget });
+  return `/property/${id}${toQuery({ ...q, room: roomTypeId ? String(roomTypeId) : null })}`;
 }
 
 /** A bookable result: within budget (list price) or an instant deal (the guest's budget, pre-approved). */
 export function ResultCard({ p, search, nights }: { p: PropertyCard; search: SearchState; nights: number }) {
   const instant = p.kind === "Instant";
-  const href = propertyLink(p.id, search);
+  const href = propertyLink(p.id, search, p.roomTypeId);
   return (
     <article className={`result${instant ? " is-instant" : ""}`}>
       <Link to={href} className="result-media" aria-label={p.name}>
@@ -45,8 +47,13 @@ export function ResultCard({ p, search, nights }: { p: PropertyCard; search: Sea
         </div>
         <div className="row small" style={{ gap: 8 }}>
           <span className="badge badge-neutral">{propertyTypeLabel[p.type]}</span>
-          {p.bedrooms > 1 && <span className="muted">{plural(p.bedrooms, "bedroom")}</span>}
+          <span className="result-room">
+            <BedDouble size={13} /> {search.rooms > 1 ? `${search.rooms} × ` : ""}
+            {p.roomTypeName}
+          </span>
           <span className="muted">Sleeps {p.maxGuestsPerUnit}</span>
+          {p.bedrooms > 1 && <span className="muted">{plural(p.bedrooms, "bedroom")}</span>}
+          {p.roomTypeCount > 1 && <span className="muted">+{p.roomTypeCount - 1} more room type{p.roomTypeCount > 2 ? "s" : ""}</span>}
         </div>
         <p className="result-summary">{p.summary}</p>
         <div className="result-chips">

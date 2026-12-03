@@ -19,13 +19,13 @@ function monthStart(offset: number): string {
  * Two months of nightly prices, closures and occupancy. Click a first and a last night to select a range,
  * then set a price, go back to the base price, or close / open those nights.
  */
-export function AvailabilityCalendar({ propertyId, basePrice }: { propertyId: number; basePrice: number }) {
+export function AvailabilityCalendar({ propertyId, roomTypeId, basePrice }: { propertyId: number; roomTypeId: number; basePrice: number }) {
   const [offset, setOffset] = useState(0);
   const from = monthStart(offset);
   const to = monthStart(offset + 2);
   const days = useAsync(
-    () => api.get<CalendarDay[]>(`/api/owner/properties/${propertyId}/calendar`, { from, to }),
-    [propertyId, from, to],
+    () => api.get<CalendarDay[]>(`/api/owner/properties/${propertyId}/calendar`, { roomTypeId, from, to }),
+    [propertyId, roomTypeId, from, to],
   );
   const byDate = useMemo(() => new Map((days.data ?? []).map((d) => [d.date, d])), [days.data]);
 
@@ -59,10 +59,10 @@ export function AvailabilityCalendar({ propertyId, basePrice }: { propertyId: nu
     setEnd(undefined);
   };
 
-  const apply = async (change: Omit<CalendarUpdate, "from" | "to">, message: string) => {
+  const apply = async (change: Omit<CalendarUpdate, "from" | "to" | "roomTypeId">, message: string) => {
     if (!selected) return;
     const ok = await run(async () => {
-      await api.put(`/api/owner/properties/${propertyId}/calendar`, { ...selected, ...change });
+      await api.put(`/api/owner/properties/${propertyId}/calendar`, { ...selected, ...change, roomTypeId });
       return true;
     });
     if (ok) {

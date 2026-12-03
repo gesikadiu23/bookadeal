@@ -4,7 +4,6 @@ import {
   BadgePercent,
   Building2,
   CalendarCheck,
-  Check,
   ExternalLink,
   HandCoins,
   Landmark,
@@ -16,13 +15,13 @@ import {
   Wallet,
 } from "lucide-react";
 import { PageHeader } from "../../components/PortalLayout";
-import { Empty, ErrorNote, Loading, Stars, useToast } from "../../components/ui";
+import { Empty, ErrorNote, Loading, Stars } from "../../components/ui";
 import { api } from "../../lib/api";
 import { money, propertyTypeLabel, shortDate } from "../../lib/format";
 import { sized } from "../../lib/images";
 import type { AdminProperty, AdminStats, BookingSource } from "../../lib/types";
 import { useAsync, type AsyncState } from "../../lib/useAsync";
-import { compactCount, compactMoney, dayOf, notifyReviewChanged } from "./adminShared";
+import { compactCount, compactMoney, dayOf } from "./adminShared";
 import { ColumnChart } from "./ColumnChart";
 
 const sources: { key: BookingSource; name: string; detail: string }[] = [
@@ -34,7 +33,7 @@ const sources: { key: BookingSource; name: string; detail: string }[] = [
 
 export default function AdminDashboard() {
   const stats = useAsync(() => api.get<AdminStats>("/api/admin/stats"), []);
-  const queue = useAsync(() => api.get<AdminProperty[]>("/api/admin/properties", { status: "PendingReview" }), []);
+  const newest = useAsync(() => api.get<AdminProperty[]>("/api/admin/properties"), []);
 
   return (
     <>
@@ -53,14 +52,7 @@ export default function AdminDashboard() {
         </>
       )}
       <div style={{ marginTop: 16 }}>
-        <ReviewQueue
-          state={queue}
-          onChanged={() => {
-            queue.reload();
-            stats.reload();
-            notifyReviewChanged();
-          }}
-        />
+        <NewestListings state={newest} />
       </div>
     </>
   );
@@ -122,7 +114,7 @@ function Kpis({ s }: { s: AdminStats }) {
         value={compactCount(s.activeProperties)}
         foot={
           <>
-            <b>{s.pendingReview}</b> in review · {compactCount(s.properties)} in total
+            {compactCount(s.properties)} in total · new ones go live straight away
           </>
         }
       />
@@ -258,34 +250,13 @@ function SourcesCard({ s }: { s: AdminStats }) {
   );
 }
 
-function ReviewQueue({ state, onChanged }: { state: AsyncState<AdminProperty[]>; onChanged: () => void }) {
-  const toast = useToast();
-  const [busy, setBusy] = useState<number | null>(null);
-
-  const approve = async (p: AdminProperty) => {
-    setBusy(p.id);
-    try {
-      await api.post(`/api/admin/properties/${p.id}/status`, { status: "Active" });
-      toast(`${p.name} is now live.`);
-      onChanged();
-    } catch (e) {
-      toast(e instanceof Error ? e.message : "Couldn't approve the listing.", "error");
-    } finally {
-      setBusy(null);
-    }
-  };
-
+/** The latest listings hosts created. They go live straight away; suspend one from Properties if it breaks the rules. */
+function NewestListings({ state }: { state: AsyncState<AdminProperty[]> }) {
+  const latest = [...(state.data ?? [])].sort((x, y) => y.createdAt.localeCompare(x.createdAt)).slice(0, 6);
   return (
     <section className="card">
       <div className="card-header">
-        <h3 className="spacer">
-          Waiting for review
-          {!!state.data?.length && (
-            <span className="badge badge-warning" style={{ marginLeft: 10 }}>
-              {state.data.length}
-            </span>
-          )}
-        </h3>
+        <h3 className="spacer">Newest listings</h3>
         <Link className="btn btn-subtle btn-sm" to="/admin/properties">
           All properties
         </Link>
@@ -296,23 +267,26 @@ function ReviewQueue({ state, onChanged }: { state: AsyncState<AdminProperty[]>;
         </div>
       ) : !state.data ? (
         <Loading />
-      ) : state.data.length === 0 ? (
-        <Empty icon={<Check />} title="Nothing to review">
-          New listings from owners appear here before they go live.
+      ) : latest.length === 0 ? (
+        <Empty icon={<Building2 />} title="No listings yet">
+          Listings hosts create show up here, already live.
         </Empty>
       ) : (
-        state.data.map((p) => (
+        latest.map((p) => (
           <div key={p.id} className="review-item">
             {p.photo ? <img className="thumb" src={sized(p.photo, 160)} alt="" /> : <div className="thumb" />}
             <div className="review-item-text">
               <b>{p.name}</b>
               <span>
                 {propertyTypeLabel[p.type]} in {p.area ? `${p.area}, ` : ""}
-                {p.city} · by {p.ownerName} · submitted {dayOf(p.createdAt)}
+                {p.city} · by {p.ownerName} · listed {dayOf(p.createdAt)}
               </span>
             </div>
             <div className="cell-text" style={{ textAlign: "right" }}>
-              <b>{money(p.basePricePerNight)} / night</b>
+              <b>
+                {p.roomTypeCount > 1 && "from "}
+                {money(p.fromPrice)} / night
+              </b>
               <span>
                 −{p.autoAcceptDiscountPercent}% instant · −{p.manualApprovalDiscountPercent}% approval
               </span>
@@ -323,10 +297,6 @@ function ReviewQueue({ state, onChanged }: { state: AsyncState<AdminProperty[]>;
                 <ExternalLink />
                 View
               </a>
-              <button className="btn btn-primary btn-sm" disabled={busy === p.id} onClick={() => approve(p)}>
-                <Check />
-                {busy === p.id ? "Approving…" : "Approve"}
-              </button>
             </div>
           </div>
         ))
