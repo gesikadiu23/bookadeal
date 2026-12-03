@@ -6,6 +6,7 @@ using BookADeal.Api.Domain;
 using BookADeal.Api.Endpoints;
 using BookADeal.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +27,10 @@ builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 
 // ---------- Services ----------
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
-builder.Services.AddDataProtection();
+// Keys that sign the anonymous special-deal tokens. Kept next to the database (on the Render disk in production)
+// so they survive deploys; otherwise every deploy would invalidate deals guests are looking at.
+var keysFolder = Directory.CreateDirectory(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys"));
+builder.Services.AddDataProtection().SetApplicationName("bookadeal").PersistKeysToFileSystem(keysFolder);
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton<DealTokenService>();
 builder.Services.AddScoped<SettingsService>();
@@ -77,7 +81,16 @@ var app = builder.Build();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    // Migrations update an existing database in place, so deploys keep the data.
+    try
+    {
+        await db.Database.MigrateAsync();
+    }
+    catch (Microsoft.Data.Sqlite.SqliteException e) when (e.Message.Contains("already exists"))
+    {
+        throw new InvalidOperationException(
+            "This database was created before bookadeal used migrations. Delete it (bookadeal.db) and start again; it will be re-seeded.", e);
+    }
     if (app.Configuration.GetValue("Seed:DemoData", true))
     {
         // Outside development the demo accounts never use the password from the source code.

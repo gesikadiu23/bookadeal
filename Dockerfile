@@ -23,10 +23,13 @@ RUN dotnet publish src/BookADeal.Api/BookADeal.Api.csproj -c Release -o /app --n
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=api /app ./
-# SQLite file and uploaded photos live here. On Render's free plan this disk resets on every deploy.
-RUN mkdir -p /app/App_Data && chown -R $APP_UID /app
-USER $APP_UID
+COPY docker-entrypoint.sh /app/docker-entrypoint.sh
+# The database, uploaded photos and signing keys live in /app/App_Data: the persistent disk on Render
+# (see render.yaml), so they survive deploys. The entrypoint starts as root only to give that folder to the
+# app's own user (APP_UID), then runs the app as that user.
+RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh \
+    && mkdir -p /app/App_Data && chown -R $APP_UID /app
 ENV ASPNETCORE_ENVIRONMENT=Production \
     ConnectionStrings__Default="Data Source=/app/App_Data/bookadeal.db"
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "BookADeal.Api.dll"]
+ENTRYPOINT ["/app/docker-entrypoint.sh"]

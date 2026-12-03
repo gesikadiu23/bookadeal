@@ -43,7 +43,14 @@ dotnet run --project src/BookADeal.Api
 cd web; npm install; npm run dev
 ```
 
-Open http://localhost:5173. The API listens on http://localhost:5080 and Vite proxies `/api` and `/uploads` to it. The SQLite database (`src/BookADeal.Api/bookadeal.db`) is created and seeded on first start; delete it to start over.
+Open http://localhost:5173. The API listens on http://localhost:5080 and Vite proxies `/api` and `/uploads` to it. The SQLite database (`src/BookADeal.Api/bookadeal.db`) is created from the EF migrations and seeded on first start; delete it to start over.
+
+**Changing the data model:** add a migration. Deploys then update the live database in place instead of resetting it.
+
+```powershell
+dotnet tool restore
+dotnet ef migrations add <Name> --project src/BookADeal.Api --output-dir Data/Migrations
+```
 
 ### Demo accounts
 
@@ -83,12 +90,14 @@ Render generates two secrets on the service's **Environment** tab:
 - `Jwt__SigningKey` signs sign-in tokens.
 - `Seed__DemoPassword` is the password of all the demo accounts on the deployed site. The development password in this README does **not** work there, and the sign-in page has no demo buttons in production builds.
 
-On the free plan the service sleeps after 15 minutes without visitors (the next visit takes about 30 seconds), and the SQLite database and uploaded photos are wiped on every deploy or restart: the demo data is re-seeded, but anything created on the site is lost. For a lasting demo, use a paid plan with a persistent disk mounted at `/app/App_Data`, or switch to Postgres.
+The Blueprint runs on the **Starter** instance with a 1 GB **persistent disk** at `/app/App_Data`, which holds the SQLite database, uploaded photos and signing keys. Data survives deploys and restarts: the demo data is seeded only into an empty database, and schema changes arrive as EF migrations. Free instances can't have a disk, so there every deploy or restart starts from an empty database.
+
+With a disk, Render can't do zero-downtime deploys: the site is unavailable for a few seconds while a deploy switches over. To back up, download `/app/App_Data/bookadeal.db` from the service's Shell tab, or move to Postgres when you need more.
 
 ## Before going to production
 
 - Set `Jwt:SigningKey` (32+ characters) through user secrets or an environment variable; the development key lives in `appsettings.Development.json` only.
-- Swap SQLite for SQL Server or Postgres, and `EnsureCreated` for EF migrations (remove the decimal→double conversion in `AppDbContext`).
+- For more traffic or several instances, swap SQLite for Postgres or SQL Server (new migrations, and remove the decimal→double conversion in `AppDbContext`).
 - Payments are "pay at the property" for now; there is no card capture or hold yet.
 - Uploaded photos go to `App_Data/uploads` on disk; move them to blob storage.
 - Demo photos are hot-linked from Unsplash; replace them with your own.
