@@ -1,17 +1,17 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
-import { BadgeCheck, EyeOff, HandCoins, SearchX, SlidersHorizontal, Wallet, Zap } from "lucide-react";
+import { BadgeCheck, EyeOff, SearchX, SlidersHorizontal, Wallet, Zap } from "lucide-react";
 import { BudgetSlider } from "../components/BudgetSlider";
 import { activeFilterCount, FiltersPanel, type FilterPatch } from "../components/FiltersPanel";
-import { ResultCard, SpecialDealCard } from "../components/ResultCards";
+import { LiveSpecialDeals } from "../components/LiveSpecialDeals";
+import { ResultCard } from "../components/ResultCards";
 import { SearchPanel } from "../components/SearchPanel";
-import { SendOfferDialog } from "../components/SendOfferDialog";
 import { Steps } from "../components/Steps";
 import { Empty, ErrorNote } from "../components/ui";
 import { api, toQuery } from "../lib/api";
 import { dateRange, money, nightsBetween, plural } from "../lib/format";
 import { readSearch, searchQuery, type SearchState } from "../lib/search";
-import type { Meta, PropertyCard, SearchResponse, SpecialDeal } from "../lib/types";
+import type { Meta, PropertyCard, SearchResponse } from "../lib/types";
 import { useAsync } from "../lib/useAsync";
 
 type View = "all" | "within" | "instant";
@@ -35,25 +35,17 @@ export default function ResultsPage() {
   const meta = useAsync(() => api.get<Meta>("/api/meta"), []);
   const result = useAsync(() => api.get<SearchResponse>("/api/search", searchQuery(s)), [params.toString()]);
   const [view, setView] = useState<View>("all");
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [offerFor, setOfferFor] = useState<SpecialDeal[] | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
   const update = (patch: Partial<SearchState>) => setParams(new URLSearchParams(toQuery(searchQuery({ ...s, ...patch })).slice(1)), { replace: true });
 
   const r = result.data;
-  // New results: select every special deal by default.
-  useEffect(() => {
-    setSelected(new Set(r?.specialDeals.map((d) => d.token) ?? []));
-  }, [r]);
-
   const bookable = useMemo(() => {
     if (!r) return [];
     const list = view === "within" ? r.withinBudget : view === "instant" ? r.instantDeals : [...r.withinBudget, ...r.instantDeals];
     return [...list].sort(sorters[s.sort] ?? sorters.recommended);
   }, [r, view, s.sort]);
 
-  const chosen = r?.specialDeals.filter((d) => selected.has(d.token)) ?? [];
   const filters = activeFilterCount(s);
 
   return (
@@ -157,51 +149,8 @@ export default function ResultsPage() {
                   </div>
                 )}
 
-                {r.specialDeals.length > 0 && (
-                  <section className="special-section" id="special-deals">
-                    <div className="special-head">
-                      <div className="spacer">
-                        <span className="eyebrow">Special deals</span>
-                        <h2 style={{ marginTop: 6 }}>
-                          {plural(r.specialDeals.length, "owner")} may accept {money(r.budget ?? 0)}
-                        </h2>
-                        <p>
-                          These stays are listed above your budget and stay anonymous for now. Send your offer to one or all of them. The
-                          first owner to accept gets the booking, and only then do you see which property it is.
-                        </p>
-                      </div>
-                    </div>
-                    {r.specialDeals.map((d) => (
-                      <SpecialDealCard
-                        key={d.token}
-                        d={d}
-                        nights={nights}
-                        guests={s.guests}
-                        selected={selected.has(d.token)}
-                        onToggle={() =>
-                          setSelected((prev) => {
-                            const next = new Set(prev);
-                            if (next.has(d.token)) next.delete(d.token);
-                            else next.add(d.token);
-                            return next;
-                          })
-                        }
-                        onSend={() => setOfferFor([d])}
-                      />
-                    ))}
-                    <div className="offer-bar">
-                      <HandCoins size={22} color="var(--brand-120)" />
-                      <div className="spacer">
-                        <b>
-                          Send {money(r.budget ?? 0)} to {plural(chosen.length, "owner")}
-                        </b>
-                        <p>One offer, many chances. Nothing to pay now.</p>
-                      </div>
-                      <button className="btn btn-primary btn-lg" disabled={chosen.length === 0} onClick={() => setOfferFor(chosen)}>
-                        Send offer{chosen.length > 1 ? "s" : ""}
-                      </button>
-                    </div>
-                  </section>
+                {r.specialDeals.length > 0 && r.budget !== null && (
+                  <LiveSpecialDeals deals={r.specialDeals} search={s} budget={r.budget} nights={nights} meta={meta.data} />
                 )}
               </div>
             ) : null}
@@ -209,7 +158,6 @@ export default function ResultsPage() {
         </div>
       </div>
 
-      {offerFor && <SendOfferDialog deals={offerFor} checkIn={s.checkIn} checkOut={s.checkOut} guests={s.guests} rooms={s.rooms} onClose={() => setOfferFor(null)} />}
     </>
   );
 }

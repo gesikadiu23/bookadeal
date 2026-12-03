@@ -2,21 +2,24 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { CalendarDays, Check, Clock, MessageSquareQuote, Reply, Users, X } from "lucide-react";
 import { api } from "../../lib/api";
-import { dateRange, money, plural, relativeTime } from "../../lib/format";
+import { dateRange, money, openOfferStatuses, plural, relativeTime, timeLeft } from "../../lib/format";
 import { sized } from "../../lib/images";
 import type { OwnerOffer } from "../../lib/types";
 import { useAction } from "../../lib/useAsync";
+import { useNow } from "../../lib/useNow";
 import { Avatar, ErrorNote, Modal, useToast } from "../../components/ui";
 import { OfferStatusBadge } from "../../components/StatusBadge";
 
 export type OfferAction = "accept" | "counter" | "decline";
 
-const isOpen = (o: OwnerOffer) => o.status === "Pending" || o.status === "Countered";
+const isOpen = (o: OwnerOffer) => openOfferStatuses.includes(o.status);
 
-function expiryText(o: OwnerOffer): string {
-  if (new Date(o.expiresAt).getTime() <= Date.now()) return "Expiring now";
-  const left = relativeTime(o.expiresAt).replace(/^in /, "");
-  return o.status === "Countered" ? `Guest has ${left} to reply` : `Answer within ${left}`;
+function expiryText(o: OwnerOffer, now: number): string {
+  if (new Date(o.expiresAt).getTime() <= now) return "Time's up";
+  const left = timeLeft(o.expiresAt, now);
+  if (o.status === "Countered") return `Guest has ${left} to take your counter`;
+  if (o.status === "Accepted" || o.status === "CounterAccepted") return `Unlocked for the guest · ${left} left to book`;
+  return `Answer within ${left}`;
 }
 
 /** One guest offer, as the host sees it: who, what, how far below list price, and what to do. */
@@ -30,6 +33,8 @@ export function OfferCard({
   compact?: boolean;
 }) {
   const savings = offer.listTotal - offer.amount;
+  const now = useNow(1000, isOpen(offer));
+  const urgent = offer.status === "Pending" && new Date(offer.expiresAt).getTime() - now < 60_000;
   return (
     <article className={`card own-offer${compact ? " own-offer-compact" : ""}`}>
       <div className="own-offer-top">
@@ -38,7 +43,7 @@ export function OfferCard({
           <div className="strong">{offer.guestName}</div>
           <div className="small muted">Sent {relativeTime(offer.createdAt)}</div>
         </div>
-        <OfferStatusBadge status={offer.status} />
+        {offer.status === "Pending" ? <span className="badge badge-warning">Needs your answer</span> : <OfferStatusBadge status={offer.status} />}
       </div>
 
       <div className="own-offer-body">
@@ -100,9 +105,9 @@ export function OfferCard({
 
       {isOpen(offer) && (
         <div className="own-offer-foot">
-          <span className="small own-expiry">
+          <span className={`small own-expiry${urgent ? " urgent" : ""}`}>
             <Clock />
-            {expiryText(offer)}
+            {expiryText(offer, now)}
           </span>
           <span className="spacer" />
           {offer.status === "Pending" && onAction && (
@@ -171,14 +176,14 @@ function AcceptModal({ offer, onClose, onDone }: { offer: OwnerOffer; onClose: (
   const accept = async () => {
     const ok = await run(() => api.post<OwnerOffer>(`/api/owner/offers/${offer.id}/accept`));
     if (ok) {
-      toast(`Booked: ${offer.guestName} is staying ${dateRange(offer.checkIn, offer.checkOut)} for ${money(offer.amount)}.`);
+      toast(`Accepted. ${offer.guestName} can now book ${dateRange(offer.checkIn, offer.checkOut)} at ${money(offer.amount)}.`);
       onDone();
     }
   };
   return (
     <Modal
       title="Accept this offer?"
-      subtitle="The booking is confirmed straight away. The guest's other open offers for this trip are withdrawn."
+      subtitle="Your place unlocks for this guest at their price, with its name and photos. It's booked when they confirm."
       onClose={onClose}
       footer={
         <>
@@ -186,7 +191,7 @@ function AcceptModal({ offer, onClose, onDone }: { offer: OwnerOffer; onClose: (
             Cancel
           </button>
           <button className="btn btn-primary" onClick={accept} disabled={busy}>
-            <Check /> Accept and book for {money(offer.amount)}
+            <Check /> Accept {money(offer.amount)}
           </button>
         </>
       }
@@ -196,7 +201,7 @@ function AcceptModal({ offer, onClose, onDone }: { offer: OwnerOffer; onClose: (
         <div className="alert alert-brand">
           <Check />
           <span>
-            Booking total: <b>{money(offer.amount)}</b>. Platform commission is taken from this amount.
+            If they book, the total is <b>{money(offer.amount)}</b>. Platform commission is taken from this amount.
           </span>
         </div>
         <ErrorNote message={error} />

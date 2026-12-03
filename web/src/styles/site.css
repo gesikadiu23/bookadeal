@@ -1335,6 +1335,79 @@
 .offer-bar b {
   color: #fff;
 }
+/* Live offers: status bar, owner's countdown, unlocked cards */
+.offer-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 14px 16px 14px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--brand-10);
+  color: #fff;
+  box-shadow: var(--shadow-2);
+}
+.offer-status-bar p {
+  color: #c8c8dc;
+  font-size: 13px;
+}
+.pulse {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--brand-100);
+  flex: none;
+}
+.pulse::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--brand-100);
+  animation: ping 1.6s var(--ease) infinite;
+}
+.pulse.idle {
+  background: #9fd89f;
+}
+.pulse.idle::after {
+  display: none;
+}
+@keyframes ping {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+.deadline {
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--warning-line);
+  overflow: hidden;
+}
+.deadline span {
+  display: block;
+  height: 100%;
+  margin-left: auto;
+  border-radius: 999px;
+  background: var(--warning);
+  transition: width 1s linear;
+}
+.result.is-unlocked {
+  border-color: var(--success-line);
+  box-shadow: 0 0 0 3px var(--success-bg), var(--shadow-2);
+  animation: rise 0.4s var(--ease);
+}
+.result.unselected,
+.special.unselected {
+  opacity: 0.6;
+}
+
 .unlock {
   display: flex;
   align-items: center;

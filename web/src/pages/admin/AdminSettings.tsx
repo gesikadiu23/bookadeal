@@ -7,11 +7,12 @@ import { money } from "../../lib/format";
 import type { PlatformSettings } from "../../lib/types";
 import { useAction, useAsync } from "../../lib/useAsync";
 
-type Form = { commissionPercent: string; offerExpiryHours: string; maxDiscountPercent: string };
+type Form = { commissionPercent: string; offerResponseMinutes: string; dealHoldMinutes: string; maxDiscountPercent: string };
 
 const toForm = (s: PlatformSettings): Form => ({
   commissionPercent: String(s.commissionPercent),
-  offerExpiryHours: String(s.offerExpiryHours),
+  offerResponseMinutes: String(s.offerResponseMinutes),
+  dealHoldMinutes: String(s.dealHoldMinutes),
   maxDiscountPercent: String(s.maxDiscountPercent),
 });
 
@@ -30,17 +31,19 @@ export default function AdminSettings() {
 
   const n = (v: string) => (v.trim() === "" ? NaN : Number(v));
   const commission = n(form.commissionPercent);
-  const hours = n(form.offerExpiryHours);
+  const responseMinutes = n(form.offerResponseMinutes);
+  const holdMinutes = n(form.dealHoldMinutes);
   const maxDiscount = n(form.maxDiscountPercent);
   const dirty = JSON.stringify(form) !== JSON.stringify(toForm(current.data));
-  const valid = [commission, hours, maxDiscount].every((x) => Number.isFinite(x));
+  const valid = [commission, responseMinutes, holdMinutes, maxDiscount].every((x) => Number.isFinite(x));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const saved = await save.run(() =>
       api.put<PlatformSettings>("/api/admin/settings", {
         commissionPercent: commission,
-        offerExpiryHours: Math.round(hours),
+        offerResponseMinutes: Math.round(responseMinutes),
+        dealHoldMinutes: Math.round(holdMinutes),
         maxDiscountPercent: maxDiscount,
       }),
     );
@@ -83,19 +86,37 @@ export default function AdminSettings() {
 
           <div className="setting-row">
             <div>
-              <h4>Offer response window</h4>
+              <h4>Owner response window</h4>
               <p>
-                How long an owner has to accept, decline or counter a guest's offer, and how long a guest has to answer a counter-offer. Offers
-                still close at check-in if that comes first.
+                A guest's search sends their budget to the owners of hidden special deals. This is how long each owner has to accept, counter
+                or decline. No answer in time counts as a no.
               </p>
             </div>
             <div className="field">
-              <label htmlFor="expiry">Hours</label>
+              <label htmlFor="response">Minutes</label>
               <div className="input-affix suffix">
-                <input id="expiry" className="input" type="number" min={1} max={168} step={1} value={form.offerExpiryHours} onChange={set("offerExpiryHours")} />
-                <span>h</span>
+                <input id="response" className="input" type="number" min={1} max={60} step={1} value={form.offerResponseMinutes} onChange={set("offerResponseMinutes")} />
+                <span>min</span>
               </div>
-              <span className="hint">1 to 168 (7 days)</span>
+              <span className="hint">1 to 60</span>
+            </div>
+          </div>
+
+          <div className="setting-row">
+            <div>
+              <h4>Price hold</h4>
+              <p>
+                Once an owner accepts (or the guest takes a counter-offer), the stay unlocks for that guest at that price. This is how long they
+                have to book it. The dates aren't blocked meanwhile, so someone else can still book them first.
+              </p>
+            </div>
+            <div className="field">
+              <label htmlFor="hold">Minutes</label>
+              <div className="input-affix suffix">
+                <input id="hold" className="input" type="number" min={10} max={1440} step={5} value={form.dealHoldMinutes} onChange={set("dealHoldMinutes")} />
+                <span>min</span>
+              </div>
+              <span className="hint">10 to 1440 (24 hours)</span>
             </div>
           </div>
 
@@ -162,7 +183,7 @@ export default function AdminSettings() {
             </div>
           </div>
           <p className="muted small" style={{ marginTop: 14 }}>
-            Guests never see the floors. Manual-approval stays appear as anonymous special deals until the owner accepts.
+            Guests never see the floors. Manual-approval stays appear as anonymous special deals; a guest's search sends the owner their budget, and the stay is revealed only if the owner accepts.
           </p>
         </aside>
       </div>

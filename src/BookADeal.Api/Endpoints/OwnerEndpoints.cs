@@ -122,8 +122,10 @@ public static class OwnerEndpoints
         });
 
         // ---------- Offers ----------
+        // The host portal polls this: owners have only a few minutes to answer.
         owner.MapGet("/offers", async (string? status, ClaimsPrincipal me, AppDbContext db, CancellationToken ct) =>
         {
+            await OfferService.ExpireAsync(db, ct);
             var id = me.UserId();
             var q = db.Offers.AsNoTracking().Include(o => o.Property).Include(o => o.Guest).Where(o => o.Property.OwnerId == id);
             if (Enum.TryParse<OfferStatus>(status, true, out var s)) q = q.Where(o => o.Status == s);
@@ -178,6 +180,7 @@ public static class OwnerEndpoints
         var today = Clock.Today;
         var monthStart = new DateOnly(today.Year, today.Month, 1);
 
+        await OfferService.ExpireAsync(db, ct);
         var props = await db.Properties.AsNoTracking().Where(p => p.OwnerId == id).Select(p => new { p.Id, p.Status }).ToListAsync(ct);
         var bookings = await db.Bookings.AsNoTracking().Include(b => b.Property).Include(b => b.Guest).Include(b => b.Review)
             .Where(b => b.Property.OwnerId == id && b.Status != BookingStatus.Cancelled).ToListAsync(ct);
@@ -186,9 +189,6 @@ public static class OwnerEndpoints
 
         decimal Net(Booking b) => b.PaidTotal - b.CommissionAmount;
         var discounted = bookings.Where(b => b.ListTotal > b.PaidTotal).ToList();
-        var decided = offers.Count(o => o.Status is OfferStatus.Accepted or OfferStatus.Declined or OfferStatus.Countered
-            or OfferStatus.CounterAccepted or OfferStatus.CounterDeclined);
-        var accepted = offers.Count(o => o.Status is OfferStatus.Accepted or OfferStatus.CounterAccepted);
 
         return new OwnerSummaryDto(
             props.Count,
@@ -198,7 +198,7 @@ public static class OwnerEndpoints
             bookings.Where(b => b.CheckIn >= monthStart).Sum(Net),
             bookings.Sum(Net),
             discounted.Count == 0 ? 0 : Math.Round(discounted.Average(b => (b.ListTotal - b.PaidTotal) / b.ListTotal * 100), 1),
-            decided == 0 ? 0 : (int)Math.Round(accepted * 100.0 / decided),
+            OfferService.AcceptancePercent(offers.Select(o => (o.RespondedAt, o.Status, o.CounterAmount))),
             bookings.Where(b => b.Status == BookingStatus.Confirmed && b.CheckIn >= today).OrderBy(b => b.CheckIn).Take(5)
                 .Select(b => b.ToDto(includeGuest: true)).ToList(),
             offers.Where(o => o.Status == OfferStatus.Pending).Take(5).Select(o => o.ToOwnerDto()).ToList());

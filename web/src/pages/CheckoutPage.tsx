@@ -1,17 +1,21 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { CalendarCheck2, CreditCard, Mail, ShieldCheck, UserRound, Zap } from "lucide-react";
+import { CalendarCheck2, Clock, CreditCard, Mail, ShieldCheck, Unlock, UserRound, Zap } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { Steps } from "../components/Steps";
 import { ErrorNote, Loading, Stars } from "../components/ui";
 import { api, toQuery } from "../lib/api";
-import { dateRange, money, nightsBetween, plural, propertyTypeLabel, weekdayDate } from "../lib/format";
+import { dateRange, money, nightsBetween, plural, propertyTypeLabel, timeLeft, unlockedOfferStatuses, weekdayDate } from "../lib/format";
 import { sized } from "../lib/images";
 import { readSearch, searchQuery } from "../lib/search";
-import type { Booking, PropertyDetail } from "../lib/types";
+import type { Booking, LiveOffer, PropertyDetail } from "../lib/types";
 import { useAction, useAsync } from "../lib/useAsync";
+import { useNow } from "../lib/useNow";
 
-/** Step 4: review and confirm. The price is quoted again by the server when the booking is created. */
+/**
+ * Step 4: review and confirm. Either a normal booking (list price or instant deal, quoted again by the server),
+ * or, with ?offer=ID, a price an owner unlocked for this guest, booked before the hold runs out.
+ */
 export default function CheckoutPage() {
   const { id } = useParams();
   const [params] = useSearchParams();
@@ -21,23 +25,37 @@ export default function CheckoutPage() {
   const [note, setNote] = useState("");
   const [agree, setAgree] = useState(true);
   const action = useAction();
+  const offerId = params.get("offer");
+  const offer = useAsync(() => (offerId ? api.get<LiveOffer>(`/api/offers/${offerId}`) : Promise.resolve(null)), [offerId]);
+  const now = useNow(1000, !!offerId);
 
   const detail = useAsync(
     () => api.get<PropertyDetail>(`/api/properties/${id}`, { checkIn: s.checkIn, checkOut: s.checkOut, rooms: s.rooms, guests: s.guests, budget: s.budget }),
     [id, params.toString()],
   );
 
-  if (detail.loading) return <Loading />;
+  if (detail.loading || offer.loading) return <Loading />;
   if (!detail.data) return <div className="container" style={{ paddingTop: 40 }}><ErrorNote message={detail.error} onRetry={detail.reload} /></div>;
 
   const p = detail.data;
   const q = p.quote;
   const nights = nightsBetween(s.checkIn, s.checkOut);
-  const instant = q?.kind === "Instant";
+  const o = offer.data;
+  const instant = !o && q?.kind === "Instant";
+  const unlocked = !!o && unlockedOfferStatuses.includes(o.status) && o.property?.id === p.id && new Date(o.expiresAt).getTime() > now;
+  // One price block for both kinds of booking.
+  const price = o
+    ? { list: o.listTotal, pay: o.payTotal, saving: o.listTotal - o.payTotal, label: o.counterAmount ? "Owner's counter-offer" : "Owner accepted your offer", available: unlocked }
+    : q
+      ? { list: q.listTotal, pay: q.payTotal, saving: q.savings, label: instant ? "Instant deal at your budget" : null, available: q.available }
+      : null;
+  const deal = instant || !!o;
 
   const confirm = async () => {
     const booking = await action.run(() =>
-      api.post<Booking>("/api/bookings", {
+      o
+        ? api.post<Booking>(`/api/offers/${o.id}/book`, { note: note.trim() || null })
+        : api.post<Booking>("/api/bookings", {
         propertyId: p.id,
         checkIn: s.checkIn,
         checkOut: s.checkOut,
@@ -57,6 +75,24 @@ export default function CheckoutPage() {
       <p className="muted" style={{ marginTop: 6 }}>
         Check the details, add a note for your host, and you're done. No card needed.
       </p>
+      {o && unlocked && (
+        <div className="alert alert-success" style={{ marginTop: 16 }}>
+          <Unlock />
+          <div className="spacer">
+            <b>{o.counterAmount ? "You took the owner's counter-offer." : "The owner accepted your offer."}</b> This price is held for you for{" "}
+            <b>{timeLeft(o.expiresAt, now)}</b>.
+          </div>
+          <Clock />
+        </div>
+      )}
+      {o && !unlocked && (
+        <div className="alert alert-warning" style={{ marginTop: 16 }}>
+          <Clock />
+          <div>
+            This unlocked price is no longer available (it expired or was already used). <Link to="/offers">See your offers</Link>
+          </div>
+        </div>
+      )}
 
       <div className="checkout">
         <div className="stack" style={{ gap: 16 }}>
@@ -119,14 +155,14 @@ export default function CheckoutPage() {
           </section>
 
           <ErrorNote message={action.error} />
-          {q && !q.available && <div className="alert alert-warning">Sorry, this stay was just taken for these dates.</div>}
+          {!o && q && !q.available && <div className="alert alert-warning">Sorry, this stay was just taken for these dates.</div>}
 
           <div className="row">
-            <Link to={`/property/${p.id}${toQuery(searchQuery(s))}`} className="btn btn-lg">
+            <Link to={`/property/${p.id}${toQuery({ ...searchQuery(s), offer: offerId })}`} className="btn btn-lg">
               Back
             </Link>
-            <button className={`btn btn-lg ${instant ? "btn-success" : "btn-primary"} btn-glow spacer`} disabled={!agree || action.busy || !q?.available} onClick={confirm}>
-              {instant && <Zap />} {action.busy ? "Confirming…" : `Confirm booking · ${money(q?.payTotal)}`}
+            <button className={`btn btn-lg ${deal ? "btn-success" : "btn-primary"} btn-glow spacer`} disabled={!agree || action.busy || !price?.available} onClick={confirm}>
+              {instant && <Zap />} {o && <Unlock />} {action.busy ? "Confirming…" : `Confirm booking · ${money(price?.pay)}`}
             </button>
           </div>
         </div>
@@ -157,21 +193,21 @@ export default function CheckoutPage() {
             <div className="small muted">
               {dateRange(s.checkIn, s.checkOut)} · {plural(nights, "night")} · {plural(s.guests, "guest")} · {plural(s.rooms, "room")}
             </div>
-            {q && (
+            {price && (
               <div className="breakdown">
                 <div className="breakdown-row">
                   <span>List price</span>
-                  <span>{money(q.listTotal)}</span>
+                  <span>{money(price.list)}</span>
                 </div>
-                {instant && (
+                {price.label && price.saving > 0 && (
                   <div className="breakdown-row saving">
-                    <span>Instant deal at your budget</span>
-                    <span>−{money(q.savings)}</span>
+                    <span>{price.label}</span>
+                    <span>−{money(price.saving)}</span>
                   </div>
                 )}
                 <div className="breakdown-row total">
                   <span>You pay</span>
-                  <span>{money(q.payTotal)}</span>
+                  <span>{money(price.pay)}</span>
                 </div>
               </div>
             )}

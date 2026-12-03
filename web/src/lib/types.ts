@@ -14,7 +14,8 @@ export type OfferStatus =
   | "CounterDeclined"
   | "Expired"
   | "Withdrawn"
-  | "Superseded";
+  | "Superseded"
+  | "Booked";
 export type ResultKind = "Standard" | "Instant";
 
 export interface User {
@@ -35,6 +36,10 @@ export interface Meta {
   cities: string[];
   /** The most an owner may discount, set by the admin. */
   maxDiscountPercent: number;
+  /** Minutes an owner has to answer an offer a search sent. */
+  offerResponseMinutes: number;
+  /** Minutes an accepted price stays bookable. */
+  dealHoldMinutes: number;
 }
 export interface Destination {
   city: string;
@@ -206,14 +211,35 @@ export interface GuestOffer {
   respondedAt: string | null;
   bookingId: number | null;
   anonymous: AnonymousProperty;
-  /** Revealed once the offer has become a booking. */
+  /** Revealed once the price is unlocked for the guest, or booked. */
   property: PropertyRef | null;
 }
-export interface SendOffersResponse {
-  batchId: string;
-  sent: number;
-  skipped: number;
+/**
+ * An offer while it plays out on the results page. `property` is filled once the price is unlocked
+ * (owner accepted, or guest took a counter) or booked. `payTotal` is the offer or the counter.
+ */
+export interface LiveOffer {
+  id: number;
+  status: OfferStatus;
+  checkIn: string;
+  checkOut: string;
+  rooms: number;
+  guests: number;
+  listTotal: number;
+  amount: number;
+  counterAmount: number | null;
+  payTotal: number;
   expiresAt: string;
+  /** Set when the owner answered (accept, decline, counter). */
+  respondedAt: string | null;
+  ownerMessage: string | null;
+  bookingId: number | null;
+  anonymous: AnonymousProperty;
+  property: PropertyCard | null;
+}
+export interface AutoOffersResponse {
+  batchId: string;
+  items: { token: string; offer: LiveOffer }[];
 }
 
 export interface OwnerOffer {
@@ -346,6 +372,7 @@ export interface AdminProperty {
 }
 export interface PlatformSettings {
   commissionPercent: number;
-  offerExpiryHours: number;
+  offerResponseMinutes: number;
+  dealHoldMinutes: number;
   maxDiscountPercent: number;
 }

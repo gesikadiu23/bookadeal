@@ -71,7 +71,7 @@ export default function ListYourPropertyPage() {
 
         <section className="section how-grid">
           <Feature icon={<ShieldCheck />} title="Your floors stay private" text="Guests only learn whether you'll meet their budget, never how low you'd go. Hidden deals don't even show your name until you accept." />
-          <Feature icon={<HandCoins />} title="Offers you can shape" text="Accept in one click, decline with a note, or counter with a price you're happy with. You have a day to reply." />
+          <Feature icon={<HandCoins />} title="Offers you can shape" text="Accept in one click, decline with a note, or counter with a price you're happy with. Offers arrive live from guests' searches, so you have a few minutes to reply." />
           <Feature icon={<CalendarRange />} title="Per-night pricing" text="Weekends, holidays, high season: set prices per date and the deal tiers follow automatically." />
         </section>
       </div>

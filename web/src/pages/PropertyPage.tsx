@@ -11,6 +11,7 @@ import {
   MapPin,
   MessageSquareQuote,
   TrendingDown,
+  Unlock,
   UserRound,
   Users,
   X,
@@ -19,11 +20,12 @@ import {
 import { FacilityIcon, TagIcon } from "../components/icons";
 import { Avatar, Empty, ErrorNote, Loading, Rating, Stars } from "../components/ui";
 import { api, toQuery } from "../lib/api";
-import { addDays, longDate, money, nightsBetween, plural, propertyTypeLabel, ratingWord, today, weekdayDate } from "../lib/format";
+import { addDays, longDate, money, nightsBetween, plural, propertyTypeLabel, ratingWord, timeLeft, today, unlockedOfferStatuses, weekdayDate } from "../lib/format";
 import { sized } from "../lib/images";
 import { readSearch, searchQuery } from "../lib/search";
-import type { PropertyDetail } from "../lib/types";
+import type { LiveOffer, PropertyDetail } from "../lib/types";
 import { useAsync } from "../lib/useAsync";
+import { useNow } from "../lib/useNow";
 
 export default function PropertyPage() {
   const { id } = useParams();
@@ -43,6 +45,9 @@ export default function PropertyPage() {
       }),
     [id, params.toString()],
   );
+  const offerId = params.get("offer");
+  const offer = useAsync(() => (offerId ? api.get<LiveOffer>(`/api/offers/${offerId}`).catch(() => null) : Promise.resolve(null)), [offerId]);
+  const now = useNow(1000, !!offerId);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [showNights, setShowNights] = useState(false);
 
@@ -58,9 +63,20 @@ export default function PropertyPage() {
   const p = detail.data!;
   const q = p.quote;
   const nights = nightsBetween(s.checkIn, s.checkOut);
-  const instant = q?.kind === "Instant";
-  const overBudget = !!q && s.budget !== null && !instant && q.payTotal > s.budget;
-  const reserve = () => navigate(`/book/${p.id}${toQuery(searchQuery({ ...s }))}`);
+  // Opened from an unlocked special deal: the owner's yes (or the counter the guest took) sets the price.
+  const o =
+    offer.data && unlockedOfferStatuses.includes(offer.data.status) && offer.data.property?.id === p.id && new Date(offer.data.expiresAt).getTime() > now
+      ? offer.data
+      : null;
+  const instant = !o && q?.kind === "Instant";
+  const view = o
+    ? { list: o.listTotal, pay: o.payTotal, saving: o.listTotal - o.payTotal, label: o.counterAmount ? "Counter-offer you took" : "Your accepted offer" }
+    : q
+      ? { list: q.listTotal, pay: q.payTotal, saving: q.savings, label: instant ? "Instant deal" : null }
+      : null;
+  const discounted = !!o || instant;
+  const overBudget = !!q && !o && s.budget !== null && !instant && q.payTotal > s.budget;
+  const reserve = () => navigate(`/book/${p.id}${toQuery({ ...searchQuery({ ...s }), offer: o ? String(o.id) : null })}`);
 
   return (
     <div className="container" style={{ paddingTop: 20 }}>
@@ -159,6 +175,15 @@ export default function PropertyPage() {
         </div>
 
         <aside className="card book-card">
+          {o && (
+            <div className="alert alert-success" style={{ marginBottom: 16 }}>
+              <Unlock />
+              <div>
+                <b>{o.counterAmount ? "Counter-offer taken." : "The owner accepted your offer."}</b> This price is held for you for{" "}
+                {timeLeft(o.expiresAt, now)}.
+              </div>
+            </div>
+          )}
           {instant && (
             <div className="alert alert-success" style={{ marginBottom: 16 }}>
               <Zap />
@@ -169,10 +194,10 @@ export default function PropertyPage() {
           )}
           <div className="row" style={{ alignItems: "flex-end", marginBottom: 16 }}>
             <div className="spacer">
-              {q ? (
+              {view ? (
                 <>
-                  {instant && <div className="price-was">{money(q.listTotal)}</div>}
-                  <div className="price-now">{money(q.payTotal)}</div>
+                  {discounted && <div className="price-was">{money(view.list)}</div>}
+                  <div className="price-now">{money(view.pay)}</div>
                   <div className="price-for">
                     total for {plural(nights, "night")}
                     {s.rooms > 1 && `, ${plural(s.rooms, "room")}`}
@@ -185,9 +210,9 @@ export default function PropertyPage() {
                 </>
               )}
             </div>
-            {instant && q && (
+            {discounted && view && (
               <span className="save-pill">
-                <TrendingDown /> Save {money(q.savings)}
+                <TrendingDown /> Save {money(view.saving)}
               </span>
             )}
           </div>
@@ -247,15 +272,15 @@ export default function PropertyPage() {
                     <span>{money(n.price * q.rooms)}</span>
                   </div>
                 ))}
-              {instant && (
+              {discounted && view?.label && (
                 <div className="breakdown-row saving">
-                  <span>Instant deal</span>
-                  <span>−{money(q.savings)}</span>
+                  <span>{view.label}</span>
+                  <span>−{money(view.saving)}</span>
                 </div>
               )}
               <div className="breakdown-row total">
                 <span>Total</span>
-                <span>{money(q.payTotal)}</span>
+                <span>{money(view?.pay ?? q.payTotal)}</span>
               </div>
             </div>
           )}
@@ -272,8 +297,8 @@ export default function PropertyPage() {
               Not available for these dates or guests. Try other dates.
             </div>
           ) : (
-            <button className={`btn btn-lg btn-block ${instant ? "btn-success" : "btn-primary"}`} style={{ marginTop: 18 }} disabled={!hasDates && !q} onClick={reserve}>
-              {instant ? <Zap /> : <Building2 />} {instant ? `Book at ${money(q!.payTotal)}` : "Reserve"}
+            <button className={`btn btn-lg btn-block ${discounted ? "btn-success" : "btn-primary"}`} style={{ marginTop: 18 }} disabled={!hasDates && !q} onClick={reserve}>
+              {o ? <Unlock /> : instant ? <Zap /> : <Building2 />} {discounted && view ? `Book at ${money(view.pay)}` : "Reserve"}
             </button>
           )}
           <p className="small muted" style={{ textAlign: "center", marginTop: 10 }}>

@@ -23,8 +23,8 @@ export default function HowItWorksPage() {
           </div>
           <div className="how-grid">
             <Card n={1} title="Search with a budget" text="Where, when, who, and what you want to spend on the whole stay. That's it. Filters are optional." />
-            <Card n={2} title="Book or make an offer" text="Book anything within budget or any instant deal straight away. For hidden special deals, send your budget to as many owners as you like." />
-            <Card n={3} title="First yes wins" text="The first owner to accept gets your booking and your other offers are withdrawn. If someone counters, you choose." />
+            <Card n={2} title="Your budget goes out on its own" text="Book anything within budget or any instant deal straight away. Signed in, your search also sends your budget to the owners of hidden special deals. They have 5 minutes to answer." />
+            <Card n={3} title="A yes unlocks the stay" text="When an owner accepts, the stay appears with its name, photos and your price, held for an hour for you to book. If an owner suggests a higher price, you choose." />
           </div>
         </section>
 
@@ -72,16 +72,16 @@ export default function HowItWorksPage() {
             <p>Your budget. Owners' floors are private. If a stay's list price is below your budget, you pay the list price.</p>
           </details>
           <details>
-            <summary>Can I send offers to several places at once?</summary>
-            <p>Yes. One offer goes to every special deal you select. The first owner to accept gets the booking, and the rest are withdrawn automatically.</p>
+            <summary>Do I need to send offers myself?</summary>
+            <p>No. When you're signed in and search with a budget, it goes to every hidden stay that might accept it. You'll see each card change live: offer sent, counter-offer, or unlocked. Nothing is booked until you choose a stay and confirm.</p>
           </details>
           <details>
             <summary>What if an owner counters?</summary>
             <p>You'll see their price and message in My offers. Accept to book straight away, or decline. Counters expire if you don't answer in time.</p>
           </details>
           <details>
-            <summary>How long do owners have to reply?</summary>
-            <p>Usually 24 hours, and never past your check-in date. Offers nobody answers expire on their own.</p>
+            <summary>How long do owners have to reply, and how long do I have to book?</summary>
+            <p>5 minutes. No answer in time counts as a no. When an owner accepts, the price is held for you for an hour. Book once and the rest of that search's offers close.</p>
           </details>
           <details>
             <summary>When do I pay?</summary>

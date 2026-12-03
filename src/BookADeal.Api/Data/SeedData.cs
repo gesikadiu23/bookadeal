@@ -300,14 +300,15 @@ public static class SeedData
             Rooms = 1, Guests = 2, ListTotal = 390, Amount = 300, Status = OfferStatus.Countered, CounterAmount = 330,
             GuestMessage = "Celebrating our anniversary, a quiet room would be lovely.",
             OwnerMessage = "Happy anniversary! I can do €330 and add a late check-out.",
-            CreatedAt = DateTime.UtcNow.AddHours(-20), RespondedAt = DateTime.UtcNow.AddHours(-2), ExpiresAt = DateTime.UtcNow.AddHours(22),
+            // Countered a few minutes ago; the guest has the rest of the hour to take it.
+            CreatedAt = DateTime.UtcNow.AddMinutes(-8), RespondedAt = DateTime.UtcNow.AddMinutes(-5), ExpiresAt = DateTime.UtcNow.AddMinutes(55),
         });
         db.Offers.Add(new Offer
         {
-            // A separate search (Berat, €215), so a separate batch.
+            // An earlier search (Berat, €215) that the owner accepted, so the price is unlocked for the guest.
             BatchId = Guid.NewGuid(), PropertyId = mangalem.Id, GuestId = demoGuest.Id, CheckIn = offerIn, CheckOut = offerIn.AddDays(3),
-            Rooms = 1, Guests = 2, ListTotal = 270, Amount = 215, Status = OfferStatus.Pending,
-            CreatedAt = DateTime.UtcNow.AddHours(-20), ExpiresAt = DateTime.UtcNow.AddHours(4),
+            Rooms = 1, Guests = 2, ListTotal = 270, Amount = 215, Status = OfferStatus.Accepted,
+            CreatedAt = DateTime.UtcNow.AddMinutes(-20), RespondedAt = DateTime.UtcNow.AddMinutes(-17), ExpiresAt = DateTime.UtcNow.AddMinutes(43),
         });
 
         // ---------- Offers waiting in the demo owner's inbox ----------
@@ -327,9 +328,10 @@ public static class SeedData
                 Rooms = 1, Guests = 2, ListTotal = list, Amount = Math.Round(list * (1 - pct / 100m)),
                 Status = k < 4 ? OfferStatus.Pending : (k == 4 ? OfferStatus.Declined : OfferStatus.Expired),
                 GuestMessage = messages[k % messages.Length],
-                CreatedAt = DateTime.UtcNow.AddHours(-(k * 5 + 1)),
-                ExpiresAt = k < 4 ? DateTime.UtcNow.AddHours(24 - (k * 5 + 1)) : DateTime.UtcNow.AddHours(-k),
-                RespondedAt = k == 4 ? DateTime.UtcNow.AddHours(-3) : null,
+                // Owners get 5 minutes: these arrived 0–3 minutes before the app started.
+                CreatedAt = k < 4 ? DateTime.UtcNow.AddMinutes(-k) : DateTime.UtcNow.AddHours(-k),
+                ExpiresAt = k < 4 ? DateTime.UtcNow.AddMinutes(5 - k) : DateTime.UtcNow.AddHours(-k).AddMinutes(5),
+                RespondedAt = k == 4 ? DateTime.UtcNow.AddHours(-k).AddMinutes(2) : null,
             });
         }
 
@@ -338,7 +340,7 @@ public static class SeedData
         {
             BatchId = Guid.NewGuid(), PropertyId = golem.Id, GuestId = guests[2].Id, CheckIn = today.AddDays(40), CheckOut = today.AddDays(44),
             Rooms = 1, Guests = 3, ListTotal = 380 * 1.1m, Amount = 320, Status = OfferStatus.Pending,
-            CreatedAt = DateTime.UtcNow.AddHours(-6), ExpiresAt = DateTime.UtcNow.AddHours(18),
+            CreatedAt = DateTime.UtcNow.AddMinutes(-1), ExpiresAt = DateTime.UtcNow.AddMinutes(4),
         });
 
         await db.SaveChangesAsync();

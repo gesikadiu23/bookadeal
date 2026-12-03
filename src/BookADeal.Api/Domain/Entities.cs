@@ -11,23 +11,32 @@ public enum BookingStatus { Confirmed, Cancelled, Completed }
 /// <summary>How the price of a booking was reached.</summary>
 public enum BookingSource { ListPrice, InstantDeal, AcceptedOffer, AcceptedCounter }
 
+/// <summary>
+/// A guest's search sends their budget to every owner in the manual-approval range. The owner has a few minutes
+/// to answer (Pending). Accepting unlocks the stay at that price for the guest for a while (Accepted); a counter
+/// does the same once the guest takes it (Countered → CounterAccepted). The guest then books it (Booked).
+/// </summary>
 public enum OfferStatus
 {
-    /// <summary>Waiting for the owner.</summary>
+    /// <summary>Waiting for the owner, who has <see cref="PlatformSettings.OfferResponseMinutes"/> to answer.</summary>
     Pending,
-    /// <summary>Owner accepted: a booking was created.</summary>
+    /// <summary>Owner accepted: the stay is unlocked for the guest at the offered price until it expires.</summary>
     Accepted,
     Declined,
-    /// <summary>Owner proposed another amount: waiting for the guest.</summary>
+    /// <summary>Owner proposed a higher price: the guest can take it until it expires.</summary>
     Countered,
-    /// <summary>Guest accepted the counter: a booking was created.</summary>
+    /// <summary>Guest took the counter: the stay is unlocked at the counter price until it expires.</summary>
     CounterAccepted,
+    /// <summary>Guest said no to the counter.</summary>
     CounterDeclined,
+    /// <summary>The owner did not answer in time, or the guest did not book the unlocked price in time.</summary>
     Expired,
-    /// <summary>Guest withdrew the offer.</summary>
+    /// <summary>The guest withdrew it, or replaced it by searching with another budget or other dates.</summary>
     Withdrawn,
-    /// <summary>Another offer in the same batch became a booking first.</summary>
+    /// <summary>The guest booked another stay from the same search.</summary>
     Superseded,
+    /// <summary>The guest booked it.</summary>
+    Booked,
 }
 
 public class User
@@ -179,7 +188,10 @@ public class PlatformSettings
 {
     public int Id { get; set; } = 1;
     public decimal CommissionPercent { get; set; } = 15;
-    public int OfferExpiryHours { get; set; } = 24;
+    /// <summary>How long an owner has to answer an offer a search sent them.</summary>
+    public int OfferResponseMinutes { get; set; } = 5;
+    /// <summary>How long an accepted (or countered) price stays bookable for the guest.</summary>
+    public int DealHoldMinutes { get; set; } = 60;
     /// <summary>Owners cannot set a tier percentage above this.</summary>
     public decimal MaxDiscountPercent { get; set; } = 50;
 }

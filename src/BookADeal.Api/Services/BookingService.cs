@@ -30,8 +30,8 @@ public class BookingService(AppDbContext db, StayService stays, SettingsService 
         return booking;
     }
 
-    /// <summary>Turn an accepted offer into a booking and supersede the rest of the guest's batch.</summary>
-    public async Task<Booking> BookFromOfferAsync(Offer offer, decimal amount, BookingSource source, CancellationToken ct)
+    /// <summary>Book an unlocked offer and close the rest of the offers from the same search.</summary>
+    public async Task<Booking> BookFromOfferAsync(Offer offer, decimal amount, BookingSource source, string? note, CancellationToken ct)
     {
         var property = offer.Property ?? await db.Properties.FirstAsync(p => p.Id == offer.PropertyId, ct);
         if (property.Status != PropertyStatus.Active)
@@ -39,19 +39,16 @@ public class BookingService(AppDbContext db, StayService stays, SettingsService 
         var stay = new StayRequest(offer.CheckIn, offer.CheckOut, offer.Rooms, offer.Guests);
         var quote = await stays.QuoteAvailableAsync(property, stay, ct);
 
-        var booking = await NewBookingAsync(property, offer.GuestId, stay, quote.ListTotal, amount, source, offer.Id, offer.GuestMessage, ct);
+        var booking = await NewBookingAsync(property, offer.GuestId, stay, quote.ListTotal, amount, source, offer.Id, note ?? offer.GuestMessage, ct);
         await db.SaveChangesAsync(ct);
         offer.BookingId = booking.Id;
 
-        var now = DateTime.UtcNow;
         var siblings = await db.Offers
-            .Where(o => o.BatchId == offer.BatchId && o.Id != offer.Id &&
-                        (o.Status == OfferStatus.Pending || o.Status == OfferStatus.Countered))
+            .Where(o => o.BatchId == offer.BatchId && o.Id != offer.Id && OfferService.Open.Contains(o.Status))
             .ToListAsync(ct);
         foreach (var s in siblings)
         {
             s.Status = OfferStatus.Superseded;
-            s.RespondedAt = now;
         }
 
         await db.SaveChangesAsync(ct);

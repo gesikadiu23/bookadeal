@@ -97,7 +97,7 @@ export default function HomePage() {
               </span>
               <div>
                 <h4>Special deals</h4>
-                <p>Hidden stays whose owners may accept your price. Send one offer to all of them at once.</p>
+                <p>Hidden stays whose owners may accept your price. Your search sends it to them; a yes unlocks the stay.</p>
               </div>
             </div>
           </div>

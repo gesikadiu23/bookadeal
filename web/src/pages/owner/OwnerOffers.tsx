@@ -5,6 +5,7 @@ import { Empty, ErrorNote, Loading } from "../../components/ui";
 import { api } from "../../lib/api";
 import type { OwnerOffer } from "../../lib/types";
 import { useAsync } from "../../lib/useAsync";
+import { usePolling } from "../../lib/useNow";
 import { OfferCard, useOfferActions } from "./OfferActions";
 import { TierExplainer } from "./OwnerDashboard";
 
@@ -13,6 +14,8 @@ type Tab = "pending" | "countered" | "history";
 export default function OwnerOffers() {
   const offers = useAsync(() => api.get<OwnerOffer[]>("/api/owner/offers"), []);
   const actions = useOfferActions(offers.reload);
+  // Guests' searches send offers at any moment and you have minutes to answer: keep the inbox live.
+  usePolling(offers.reload, 5000, true);
   const [tab, setTab] = useState<Tab>("pending");
   const [propertyId, setPropertyId] = useState<number | "all">("all");
 
@@ -26,16 +29,16 @@ export default function OwnerOffers() {
   const scoped = propertyId === "all" ? all : all.filter((o) => o.property.id === propertyId);
   const groups: Record<Tab, OwnerOffer[]> = {
     pending: scoped.filter((o) => o.status === "Pending").sort((a, b) => a.expiresAt.localeCompare(b.expiresAt)),
-    countered: scoped.filter((o) => o.status === "Countered"),
+    countered: scoped.filter((o) => ["Countered", "Accepted", "CounterAccepted"].includes(o.status)),
     history: scoped
-      .filter((o) => o.status !== "Pending" && o.status !== "Countered")
+      .filter((o) => !["Pending", "Countered", "Accepted", "CounterAccepted"].includes(o.status))
       .sort((a, b) => (b.respondedAt ?? b.createdAt).localeCompare(a.respondedAt ?? a.createdAt)),
   };
   const list = groups[tab];
 
   const tabs: { key: Tab; label: string }[] = [
     { key: "pending", label: "Waiting for you" },
-    { key: "countered", label: "Countered" },
+    { key: "countered", label: "With guest" },
     { key: "history", label: "History" },
   ];
 
@@ -43,7 +46,7 @@ export default function OwnerOffers() {
     <>
       <PageHeader
         title="Offers"
-        subtitle="Guests whose budget landed in your 'your approval' range. Accept, counter or decline before the offer expires."
+        subtitle="When a guest searches with a budget in your 'your approval' range, their offer lands here. You have a few minutes to accept, counter or decline."
       />
 
       {offers.loading && !offers.data && <Loading />}
@@ -85,8 +88,8 @@ export default function OwnerOffers() {
                     "your approval" tier on a listing to receive more.
                   </Empty>
                 ) : tab === "countered" ? (
-                  <Empty icon={<Reply />} title="No open counter-offers">
-                    Counter-offers you send wait here until the guest accepts or declines.
+                  <Empty icon={<Reply />} title="Nothing waiting on guests">
+                    Offers you accepted or countered wait here until the guest books or the hold runs out.
                   </Empty>
                 ) : (
                   <Empty icon={<History />} title="No history yet">
@@ -105,16 +108,16 @@ export default function OwnerOffers() {
               </h3>
               <ul className="small">
                 <li>
-                  <b>Accept</b> books the stay straight away at the guest's price.
+                  <b>Accept</b> unlocks your place for that guest at their price. It becomes a booking when they confirm, usually within the hour.
                 </li>
                 <li>
-                  <b>Counter</b> proposes a price between their offer and your list price. The guest has the same window
-                  to reply.
+                  <b>Counter</b> proposes a price between their offer and your list price. If the guest takes it, it unlocks at your price.
                 </li>
                 <li>
                   <b>Decline</b> lets them know. They never learn your minimum.
                 </li>
-                <li>Guests may send offers to several places at once. The first host to accept gets the booking.</li>
+                <li>A search sends the guest's budget to several places at once. They can book only one, so answer fast.</li>
+                <li>No answer in time counts as a no. Nothing is booked on your behalf.</li>
               </ul>
             </div>
             <TierExplainer />

@@ -44,7 +44,7 @@ public static class AdminEndpoints
             if (user.IsSuspended)
             {
                 // A suspended guest's open offers are withdrawn so owners can't turn them into bookings.
-                await db.Offers.Where(o => o.GuestId == id && (o.Status == OfferStatus.Pending || o.Status == OfferStatus.Countered))
+                await db.Offers.Where(o => o.GuestId == id && OfferService.Open.Contains(o.Status))
                     .ExecuteUpdateAsync(u => u.SetProperty(o => o.Status, OfferStatus.Withdrawn), ct);
             }
             return new AdminUserDto(user.Id, user.Email, user.FullName, user.Role, user.IsSuspended, user.CreatedAt,
@@ -81,7 +81,7 @@ public static class AdminEndpoints
             if (r.Status == PropertyStatus.Suspended)
             {
                 // Guests waiting on a suspended listing get a clear answer instead of an offer that can never be accepted.
-                await db.Offers.Where(o => o.PropertyId == id && (o.Status == OfferStatus.Pending || o.Status == OfferStatus.Countered))
+                await db.Offers.Where(o => o.PropertyId == id && OfferService.Open.Contains(o.Status))
                     .ExecuteUpdateAsync(u => u
                         .SetProperty(o => o.Status, OfferStatus.Declined)
                         .SetProperty(o => o.OwnerMessage, "This listing is no longer available."), ct);
@@ -126,18 +126,20 @@ public static class AdminEndpoints
         admin.MapGet("/settings", async (SettingsService s, CancellationToken ct) =>
         {
             var x = await s.GetAsync(ct);
-            return new SettingsDto(x.CommissionPercent, x.OfferExpiryHours, x.MaxDiscountPercent);
+            return new SettingsDto(x.CommissionPercent, x.OfferResponseMinutes, x.DealHoldMinutes, x.MaxDiscountPercent);
         });
 
         admin.MapPut("/settings", async (SettingsDto r, AppDbContext db, CancellationToken ct) =>
         {
             if (r.CommissionPercent is < 0 or > 50) throw new AppException("Commission must be between 0% and 50%.");
-            if (r.OfferExpiryHours is < 1 or > 168) throw new AppException("Offers can stay open from 1 hour to 7 days.");
+            if (r.OfferResponseMinutes is < 1 or > 60) throw new AppException("Owners can get from 1 to 60 minutes to answer.");
+            if (r.DealHoldMinutes is < 10 or > 1440) throw new AppException("An accepted price can be held from 10 minutes to 24 hours.");
             if (r.MaxDiscountPercent is < 0 or > 90) throw new AppException("The maximum discount must be between 0% and 90%.");
             var x = await db.Settings.FirstOrDefaultAsync(ct);
             if (x is null) db.Settings.Add(x = new PlatformSettings());
             x.CommissionPercent = r.CommissionPercent;
-            x.OfferExpiryHours = r.OfferExpiryHours;
+            x.OfferResponseMinutes = r.OfferResponseMinutes;
+            x.DealHoldMinutes = r.DealHoldMinutes;
             x.MaxDiscountPercent = r.MaxDiscountPercent;
             await db.SaveChangesAsync(ct);
             return r;
@@ -150,12 +152,12 @@ public static class AdminEndpoints
         var props = await db.Properties.AsNoTracking().Select(p => p.Status).ToListAsync(ct);
         var bookings = await db.Bookings.AsNoTracking().Where(b => b.Status != BookingStatus.Cancelled)
             .Select(b => new { b.ListTotal, b.PaidTotal, b.CommissionAmount, b.Source, b.CreatedAt }).ToListAsync(ct);
-        var offers = await db.Offers.AsNoTracking().Select(o => o.Status).ToListAsync(ct);
+        await OfferService.ExpireAsync(db, ct);
+        var offerRows = await db.Offers.AsNoTracking().Select(o => new { o.Status, o.RespondedAt, o.CounterAmount }).ToListAsync(ct);
+        var offers = offerRows.Select(o => o.Status).ToList();
+        var acceptance = OfferService.AcceptancePercent(offerRows.Select(o => (o.RespondedAt, o.Status, o.CounterAmount)));
 
         var discounted = bookings.Where(b => b.ListTotal > b.PaidTotal).ToList();
-        var decided = offers.Count(s => s is OfferStatus.Accepted or OfferStatus.Declined or OfferStatus.Countered
-            or OfferStatus.CounterAccepted or OfferStatus.CounterDeclined);
-        var accepted = offers.Count(s => s is OfferStatus.Accepted or OfferStatus.CounterAccepted);
 
         // Bucket by the platform's local day (Tirana), like every other date on the site.
         var today = Clock.Today;
@@ -170,8 +172,8 @@ public static class AdminEndpoints
             props.Count, props.Count(s => s == PropertyStatus.Active), props.Count(s => s == PropertyStatus.PendingReview),
             bookings.Count, bookings.Sum(b => b.PaidTotal), bookings.Sum(b => b.CommissionAmount),
             discounted.Count == 0 ? 0 : Math.Round(discounted.Average(b => (b.ListTotal - b.PaidTotal) / b.ListTotal * 100), 1),
-            offers.Count, offers.Count(s => s is OfferStatus.Pending or OfferStatus.Countered),
-            decided == 0 ? 0 : (int)Math.Round(accepted * 100.0 / decided),
+            offers.Count, offers.Count(s => OfferService.Open.Contains(s)),
+            acceptance,
             Enum.GetValues<BookingSource>().ToDictionary(s => s.ToString(), s => bookings.Count(b => b.Source == s)),
             last30);
     }

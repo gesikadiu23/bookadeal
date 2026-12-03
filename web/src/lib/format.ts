@@ -98,16 +98,18 @@ export const bookingSourceLabel: Record<BookingSource, string> = {
   AcceptedCounter: "Counter-offer accepted",
 };
 
+/** How an offer's state reads to guests (hosts and admins see the same words). */
 export const offerStatusLabel: Record<OfferStatus, string> = {
-  Pending: "Waiting for host",
-  Accepted: "Accepted",
+  Pending: "Offer sent",
+  Accepted: "Accepted · unlocked",
   Declined: "Declined",
   Countered: "Counter-offer",
-  CounterAccepted: "Booked at counter",
+  CounterAccepted: "Counter taken · unlocked",
   CounterDeclined: "Counter declined",
   Expired: "Expired",
   Withdrawn: "Withdrawn",
   Superseded: "Booked elsewhere",
+  Booked: "Booked",
 };
 
 export type Tone = "brand" | "success" | "warning" | "danger" | "neutral";
@@ -122,7 +124,21 @@ export const offerStatusTone: Record<OfferStatus, Tone> = {
   Expired: "neutral",
   Withdrawn: "neutral",
   Superseded: "neutral",
+  Booked: "success",
 };
+
+/** Offers someone still has to act on: the owner (Pending) or the guest (Countered, unlocked prices). */
+export const openOfferStatuses: OfferStatus[] = ["Pending", "Countered", "Accepted", "CounterAccepted"];
+export const unlockedOfferStatuses: OfferStatus[] = ["Accepted", "CounterAccepted"];
+
+/** Time left until a deadline: "4:32" under an hour, "52 min", "3 h", or "0:00" once passed. */
+export function timeLeft(isoDateTime: string, now = Date.now()): string {
+  const ms = Math.max(0, new Date(isoDateTime).getTime() - now);
+  const totalSeconds = Math.floor(ms / 1000);
+  if (totalSeconds < 600) return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, "0")}`;
+  const minutes = Math.round(totalSeconds / 60);
+  return minutes < 90 ? `${minutes} min` : `${Math.round(minutes / 60)} h`;
+}
 
 export function percent(value: number, digits = 0): string {
   return `${value.toFixed(digits)}%`;

@@ -688,6 +688,10 @@ textarea {
   gap: 4px;
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 .tabs button,
 .tabs a {

@@ -39,10 +39,14 @@ public static class PublicEndpoints
     {
         var api = app.MapGroup("/api");
 
-        api.MapGet("/meta", async (AppDbContext db, SettingsService settings, CancellationToken ct) => new MetaDto(
-            Catalog.Facilities, Catalog.Tags, Enum.GetNames<PropertyType>(),
-            await db.Properties.Where(p => p.Status == PropertyStatus.Active).Select(p => p.City).Distinct().OrderBy(c => c).ToListAsync(ct),
-            (await settings.GetAsync(ct)).MaxDiscountPercent));
+        api.MapGet("/meta", async (AppDbContext db, SettingsService settings, CancellationToken ct) =>
+        {
+            var s = await settings.GetAsync(ct);
+            return new MetaDto(
+                Catalog.Facilities, Catalog.Tags, Enum.GetNames<PropertyType>(),
+                await db.Properties.Where(p => p.Status == PropertyStatus.Active).Select(p => p.City).Distinct().OrderBy(c => c).ToListAsync(ct),
+                s.MaxDiscountPercent, s.OfferResponseMinutes, s.DealHoldMinutes);
+        });
 
         api.MapGet("/destinations", async (AppDbContext db, CancellationToken ct) =>
         {

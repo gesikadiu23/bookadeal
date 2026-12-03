@@ -4,7 +4,7 @@ A booking site where guests search **with a budget** and owners decide how far b
 
 - **Within budget**: the list price fits. The guest pays the list price.
 - **Instant deal (tier 1)**: the list price is above the budget, but the owner's *instant approval* discount covers it. The guest pays **their budget** and the booking is confirmed straight away (e.g. a €120 room that auto-approves €100 shows as "€20 off").
-- **Special deal (tier 2)**: the budget is between the instant floor and the owner's *manual approval* floor. The guest sees an **anonymous card** (type, area, stars, rating, facilities; no name or photos) and can send their budget as an offer to one or many of them at once. The owner can **accept, decline or counter**. The first offer that becomes a booking wins, and the rest of that batch is withdrawn.
+- **Special deal (tier 2)**: the budget is between the instant floor and the owner's *manual approval* floor. The guest sees an **anonymous card** (type, area, stars, rating, facilities; no name or photos). If they are signed in, the search itself **sends their budget to every one of those owners**, who have **5 minutes** to **accept, decline or counter**. A yes **unlocks** the stay (name, photos, price) for the guest for **1 hour**; a counter unlocks once the guest takes it. Nobody is booked just for searching: the guest books an unlocked price, and the rest of that search's offers close.
 - Below every floor: not shown.
 
 Tier percentages apply to **each night's price** (calendar overrides such as weekends carry through). Floors never leave the API in a guest-facing response.
@@ -55,7 +55,7 @@ All use the password `Bookadeal!2026` (development seed only). In development th
 | Host | owner@bookadeal.test (also elira@, gentian@, blerina@) |
 | Admin | admin@bookadeal.test |
 
-Try the brief's example: search **Tirana**, 3 nights, budget **€300**. You get stays within budget, instant deals (Skanderbeg Square Hotel: €360 → €300) and one hidden special deal you can send an offer to. Sign in as `elira@bookadeal.test` to answer it.
+Try the brief's example: search **Tirana**, 3 nights, budget **€300**. You get stays within budget, instant deals (Skanderbeg Square Hotel: €360 → €300) and one hidden special deal. Signed in as the guest, your €300 is sent to its owner automatically. Sign in as `elira@bookadeal.test` in another browser within 5 minutes to accept it, and watch the card unlock on the guest's results page. Both windows can be changed in Admin → Settings.
 
 ### Tests
 

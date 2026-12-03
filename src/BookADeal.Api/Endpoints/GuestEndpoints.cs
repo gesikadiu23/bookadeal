@@ -98,17 +98,37 @@ public static class GuestEndpoints
         // ---------- Offers (guest side) ----------
         var offers = app.MapGroup("/api/offers").RequireAuthorization();
 
-        offers.MapPost("/", async (SendOffersRequest r, ClaimsPrincipal me, OfferService svc, CancellationToken ct) =>
+        // A signed-in guest's search sends their budget to the hidden owners. Safe to call again for the same search.
+        offers.MapPost("/auto", async (AutoOffersRequest r, ClaimsPrincipal me, OfferService svc, CancellationToken ct) =>
         {
-            var result = await svc.SendAsync(me.UserId(), r.Tokens, r.Message, ct);
-            return new SendOffersResponse(result.BatchId, result.Sent.Count, result.Skipped, result.Sent[0].ExpiresAt);
+            var result = await svc.AutoSendAsync(me.UserId(), r.Tokens, ct);
+            return new AutoOffersResponse(result.BatchId, result.Items.Select(i => new AutoOfferItemDto(i.Token, i.Offer.ToLiveDto())).ToList());
+        });
+
+        // The results page polls this while owners are answering.
+        offers.MapGet("/live", async (string? ids, ClaimsPrincipal me, AppDbContext db, CancellationToken ct) =>
+        {
+            var wanted = SearchParams.Split(ids).Select(s => int.TryParse(s, out var n) ? n : 0).Where(n => n > 0).Take(50).ToList();
+            if (wanted.Count == 0) return [];
+            await OfferService.ExpireAsync(db, ct);
+            var guestId = me.UserId();
+            var list = await db.Offers.AsNoTracking().Include(o => o.Property)
+                .Where(o => o.GuestId == guestId && wanted.Contains(o.Id)).ToListAsync(ct);
+            return list.Select(o => o.ToLiveDto()).ToList();
+        });
+
+        offers.MapGet("/{id:int}", async (int id, ClaimsPrincipal me, AppDbContext db, OfferService svc, CancellationToken ct) =>
+        {
+            await OfferService.ExpireAsync(db, ct);
+            return (await svc.LoadForGuestAsync(id, me.UserId(), ct)).ToLiveDto();
         });
 
         offers.MapGet("/mine", async (ClaimsPrincipal me, AppDbContext db, CancellationToken ct) =>
         {
+            await OfferService.ExpireAsync(db, ct);
             var id = me.UserId();
             var list = await db.Offers.AsNoTracking().Include(o => o.Property)
-                .Where(o => o.GuestId == id).OrderByDescending(o => o.CreatedAt).ToListAsync(ct);
+                .Where(o => o.GuestId == id).OrderByDescending(o => o.CreatedAt).Take(300).ToListAsync(ct);
             return list.Select(o => o.ToGuestDto()).ToList();
         });
 
@@ -116,22 +136,29 @@ public static class GuestEndpoints
         {
             var offer = await svc.LoadForGuestAsync(id, me.UserId(), ct);
             await svc.WithdrawAsync(offer, ct);
-            return offer.ToGuestDto();
+            return offer.ToLiveDto();
         });
 
-        offers.MapPost("/{id:int}/accept-counter", async (int id, ClaimsPrincipal me, OfferService svc, AppDbContext db, CancellationToken ct) =>
+        offers.MapPost("/{id:int}/take-counter", async (int id, ClaimsPrincipal me, OfferService svc, CancellationToken ct) =>
         {
             var offer = await svc.LoadForGuestAsync(id, me.UserId(), ct);
-            var booking = await svc.AcceptCounterAsync(offer, ct);
-            await db.Entry(booking).Reference(b => b.Property).LoadAsync(ct);
-            return booking.ToDto();
+            await svc.TakeCounterAsync(offer, ct);
+            return offer.ToLiveDto();
         });
 
         offers.MapPost("/{id:int}/decline-counter", async (int id, ClaimsPrincipal me, OfferService svc, CancellationToken ct) =>
         {
             var offer = await svc.LoadForGuestAsync(id, me.UserId(), ct);
             await svc.DeclineCounterAsync(offer, ct);
-            return offer.ToGuestDto();
+            return offer.ToLiveDto();
+        });
+
+        offers.MapPost("/{id:int}/book", async (int id, BookOfferRequest r, ClaimsPrincipal me, OfferService svc, AppDbContext db, CancellationToken ct) =>
+        {
+            var offer = await svc.LoadForGuestAsync(id, me.UserId(), ct);
+            var booking = await svc.BookAsync(offer, r.Note, ct);
+            await db.Entry(booking).Reference(b => b.Property).LoadAsync(ct);
+            return booking.ToDto();
         });
     }
 }

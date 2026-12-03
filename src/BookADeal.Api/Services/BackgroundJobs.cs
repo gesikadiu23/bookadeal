@@ -4,12 +4,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BookADeal.Api.Services;
 
-/// <summary>Every minute: expire offers nobody answered in time, and mark past stays as completed.</summary>
+/// <summary>Every 15 seconds: expire offers nobody answered in time (owners get minutes, not hours), and mark past stays as completed.</summary>
 public class BackgroundJobs(IServiceScopeFactory scopes, ILogger<BackgroundJobs> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(15));
         do
         {
             try

@@ -253,6 +253,15 @@
   width: 14px;
   height: 14px;
 }
+.own-expiry.urgent {
+  color: var(--danger);
+  animation: own-blink 1s steps(2, start) infinite;
+}
+@keyframes own-blink {
+  to {
+    opacity: 0.55;
+  }
+}
 .own-offer-compact {
   padding: 14px 16px;
   gap: 12px;

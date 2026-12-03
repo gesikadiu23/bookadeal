@@ -21,6 +21,7 @@ import { api } from "../../lib/api";
 import { dateRange, money, parseDate, plural, weekdayDate } from "../../lib/format";
 import type { OwnerSummary } from "../../lib/types";
 import { useAsync } from "../../lib/useAsync";
+import { usePolling } from "../../lib/useNow";
 import { OfferCard, useOfferActions } from "./OfferActions";
 
 const monthShort = new Intl.DateTimeFormat("en-GB", { month: "short" });
@@ -34,6 +35,7 @@ export default function OwnerDashboard() {
   const { user } = useAuth();
   const summary = useAsync(() => api.get<OwnerSummary>("/api/owner/summary"), []);
   const actions = useOfferActions(summary.reload);
+  usePolling(summary.reload, 10000, true);
   const s = summary.data;
   const firstName = user?.fullName.split(" ")[0] ?? "there";
 
@@ -203,8 +205,8 @@ export function TierExplainer() {
           <div>
             <b>Your approval</b>
             <p className="small muted">
-              Budgets between the two floors appear as an anonymous special deal. The guest sends an offer, and you accept,
-              counter or decline it.
+              Budgets between the two floors appear as an anonymous special deal. The guest's search sends you their offer
+              and you have a few minutes to accept, counter or decline it.
             </p>
           </div>
         </li>

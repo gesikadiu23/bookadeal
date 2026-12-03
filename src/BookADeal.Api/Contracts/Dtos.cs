@@ -9,7 +9,9 @@ public record UserDto(int Id, string Email, string FullName, UserRole Role);
 public record AuthResponse(string Token, UserDto User);
 
 // ---------- Catalogue ----------
-public record MetaDto(IReadOnlyList<string> Facilities, IReadOnlyList<string> Tags, IReadOnlyList<string> Types, IReadOnlyList<string> Cities, decimal MaxDiscountPercent);
+public record MetaDto(
+    IReadOnlyList<string> Facilities, IReadOnlyList<string> Tags, IReadOnlyList<string> Types, IReadOnlyList<string> Cities,
+    decimal MaxDiscountPercent, int OfferResponseMinutes, int DealHoldMinutes);
 /// <param name="Gallery">Cover photos of the city's listings, best rated first, for the home page carousel.</param>
 public record DestinationDto(string City, string Country, int PropertyCount, decimal FromPrice, string? Image, IReadOnlyList<string> Tags, IReadOnlyList<string> Gallery);
 
@@ -55,11 +57,24 @@ public record BookingDto(
 public record CreateReviewRequest(int Score, string Comment);
 
 // ---------- Offers ----------
-public record SendOffersRequest(IReadOnlyList<string> Tokens, string? Message);
-public record SendOffersResponse(Guid BatchId, int Sent, int Skipped, DateTime ExpiresAt);
+/// <summary>The special-deal tokens from one search; the server sends the guest's budget to those owners.</summary>
+public record AutoOffersRequest(IReadOnlyList<string> Tokens);
+public record AutoOfferItemDto(string Token, LiveOfferDto Offer);
+public record AutoOffersResponse(Guid BatchId, IReadOnlyList<AutoOfferItemDto> Items);
+public record BookOfferRequest(string? Note);
 
-/// <summary>Anonymous view of the property behind an offer, until it becomes a booking.</summary>
+/// <summary>Anonymous view of the property behind an offer, until the price is unlocked.</summary>
 public record AnonymousPropertyDto(PropertyType Type, string City, string Area, int Stars, double Rating);
+
+/// <summary>
+/// An offer as the guest sees it while it plays out. <see cref="Property"/> is only filled once the price is unlocked
+/// (accepted, counter taken) or booked. <see cref="PayTotal"/> is what the guest would pay: their offer, or the counter.
+/// </summary>
+public record LiveOfferDto(
+    int Id, OfferStatus Status, DateOnly CheckIn, DateOnly CheckOut, int Rooms, int Guests,
+    decimal ListTotal, decimal Amount, decimal? CounterAmount, decimal PayTotal, DateTime ExpiresAt, DateTime? RespondedAt,
+    string? OwnerMessage, int? BookingId, AnonymousPropertyDto Anonymous, PropertyCardDto? Property);
+
 public record GuestOfferDto(
     int Id, Guid BatchId, OfferStatus Status, DateOnly CheckIn, DateOnly CheckOut, int Nights, int Rooms, int Guests,
     decimal Amount, decimal? CounterAmount, string? GuestMessage, string? OwnerMessage,
@@ -109,4 +124,4 @@ public record AdminPropertyDto(
     int Stars, double Rating, decimal BasePricePerNight, decimal AutoAcceptDiscountPercent, decimal ManualApprovalDiscountPercent,
     string? Photo, DateTime CreatedAt, int Bookings);
 public record StatusUpdate(PropertyStatus Status);
-public record SettingsDto(decimal CommissionPercent, int OfferExpiryHours, decimal MaxDiscountPercent);
+public record SettingsDto(decimal CommissionPercent, int OfferResponseMinutes, int DealHoldMinutes, decimal MaxDiscountPercent);
