@@ -121,12 +121,12 @@ export default function ResultsPage() {
                 {s.budget !== null && (
                   <div className="summary-strip">
                     <SummaryTile icon={<BadgeCheck />} tone="neutral" count={r.withinBudget.length} label="within your budget" pressed={view === "within"} onClick={() => setView(view === "within" ? "all" : "within")} />
-                    <SummaryTile icon={<Zap />} tone="success" count={r.instantDeals.length} label="instant deals at your price" pressed={view === "instant"} onClick={() => setView(view === "instant" ? "all" : "instant")} />
+                    <SummaryTile icon={<Zap />} tone="success" count={r.instantDeals.length} label={r.instantDeals.length === 1 ? "instant deal at your price" : "instant deals at your price"} pressed={view === "instant"} onClick={() => setView(view === "instant" ? "all" : "instant")} />
                     <SummaryTile
                       icon={<EyeOff />}
                       tone="brand"
                       count={r.specialDeals.length}
-                      label="hidden special deals"
+                      label={r.specialDeals.length === 1 ? "hidden special deal" : "hidden special deals"}
                       onClick={() => document.getElementById("special-deals")?.scrollIntoView({ behavior: "smooth", block: "start" })}
                     />
                   </div>

@@ -11,8 +11,8 @@ namespace BookADeal.Api.Endpoints;
 public class SearchParams
 {
     public string? City { get; set; }
-    public DateOnly CheckIn { get; set; }
-    public DateOnly CheckOut { get; set; }
+    public DateOnly? CheckIn { get; set; }
+    public DateOnly? CheckOut { get; set; }
     public int? Rooms { get; set; }
     public int? Guests { get; set; }
     public decimal? Budget { get; set; }
@@ -71,7 +71,9 @@ public static class PublicEndpoints
     private static async Task<SearchResponse> Search(
         [AsParameters] SearchParams q, AppDbContext db, StayService stays, DealTokenService tokens, CancellationToken ct)
     {
-        var stay = new StayRequest(q.CheckIn, q.CheckOut, q.Rooms ?? 1, q.Guests ?? 2);
+        if (q.CheckIn is not { } checkIn || q.CheckOut is not { } checkOut)
+            throw new AppException("Choose check-in and check-out dates.");
+        var stay = new StayRequest(checkIn, checkOut, q.Rooms ?? 1, q.Guests ?? 2);
         stay.Validate();
         if (q.Budget is <= 0) throw new AppException("Budget must be more than zero.");
 

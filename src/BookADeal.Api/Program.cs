@@ -37,6 +37,9 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddHostedService<BackgroundJobs>();
 
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+// Outside development, a request that can't be read (broken JSON, a missing required value) would get an empty 400.
+// Throwing instead sends it through the exception handler below, which answers with a readable { "error" }.
+builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
