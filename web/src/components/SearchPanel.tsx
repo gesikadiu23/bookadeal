@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { CalendarDays, MapPin, Minus, Plus, Search, Users, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin, Minus, Plus, Search, Users, Wallet } from "lucide-react";
 import { api, toQuery } from "../lib/api";
-import { addDays, money, nightsBetween, plural, today } from "../lib/format";
+import { money, nightsBetween, plural, today, weekdayDate } from "../lib/format";
 import { rememberSearch, searchQuery, type SearchState } from "../lib/search";
 import type { Destination } from "../lib/types";
+import { DateRangeCalendar, useDismiss } from "./DateRangePicker";
 
 let destinationsCache: Promise<Destination[]> | null = null;
 function loadDestinations() {
@@ -38,6 +39,10 @@ export function SearchPanel({
   const [error, setError] = useState<string>();
   const guestsRef = useRef<HTMLDivElement>(null);
   const cityRef = useRef<HTMLDivElement>(null);
+  const datesRef = useRef<HTMLDivElement>(null);
+  const [showDates, setShowDates] = useState(false);
+  const closeDates = useCallback(() => setShowDates(false), []);
+  useDismiss(datesRef, showDates, closeDates);
 
   useEffect(() => {
     setS(initial);
@@ -130,31 +135,24 @@ export function SearchPanel({
           )}
         </div>
 
-        <div className="search-field">
-          <span className="search-label">
+        <div className={`search-field${showDates ? " is-open" : ""}`} ref={datesRef} onClick={() => setShowDates(true)} style={{ cursor: "pointer" }}>
+          <span className="search-label" id="sp-dates-label">
             <CalendarDays /> Dates
           </span>
-          <div className="search-dates">
-            <input
-              type="date"
-              aria-label="Check-in"
-              value={s.checkIn}
-              min={today()}
-              onChange={(e) => {
-                const checkIn = e.target.value;
-                if (!checkIn) return;
-                set({ checkIn, checkOut: s.checkOut <= checkIn ? addDays(checkIn, 1) : s.checkOut });
-              }}
-            />
-            <span>→</span>
-            <input
-              type="date"
-              aria-label="Check-out"
-              value={s.checkOut}
-              min={addDays(s.checkIn, 1)}
-              onChange={(e) => e.target.value && set({ checkOut: e.target.value })}
-            />
-          </div>
+          <button type="button" className="date-trigger" aria-labelledby="sp-dates-label" aria-expanded={showDates} aria-haspopup="dialog">
+            {weekdayDate(s.checkIn)} <ArrowRight /> {weekdayDate(s.checkOut)}
+          </button>
+          {!compact && <span className="search-hint">{plural(nights, "night")}</span>}
+          {showDates && (
+            <div className="drp-popover" role="dialog" aria-label="Choose dates" onClick={(e) => e.stopPropagation()}>
+              <DateRangeCalendar
+                checkIn={s.checkIn}
+                checkOut={s.checkOut}
+                onChange={(checkIn, checkOut) => set({ checkIn, checkOut })}
+                onDone={closeDates}
+              />
+            </div>
+          )}
         </div>
 
         <div className="search-field">

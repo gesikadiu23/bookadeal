@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import {
   BedDouble,
@@ -17,10 +17,11 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { DateRangeCalendar, useDismiss } from "../components/DateRangePicker";
 import { FacilityIcon, TagIcon } from "../components/icons";
 import { Avatar, Empty, ErrorNote, Loading, Rating, Stars } from "../components/ui";
 import { api, toQuery } from "../lib/api";
-import { addDays, longDate, money, nightsBetween, plural, propertyTypeLabel, ratingWord, timeLeft, today, unlockedOfferStatuses, weekdayDate } from "../lib/format";
+import { longDate, money, nightsBetween, plural, propertyTypeLabel, ratingWord, timeLeft, unlockedOfferStatuses, weekdayDate } from "../lib/format";
 import { sized } from "../lib/images";
 import { readSearch, searchQuery } from "../lib/search";
 import type { LiveOffer, PropertyDetail } from "../lib/types";
@@ -50,6 +51,10 @@ export default function PropertyPage() {
   const now = useNow(1000, !!offerId);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [showNights, setShowNights] = useState(false);
+  const [showDates, setShowDates] = useState(false);
+  const datesRef = useRef<HTMLDivElement>(null);
+  const closeDates = useCallback(() => setShowDates(false), []);
+  useDismiss(datesRef, showDates, closeDates);
 
   const update = (patch: Partial<typeof s>) => setParams(new URLSearchParams(toQuery(searchQuery({ ...s, ...patch })).slice(1)), { replace: true });
 
@@ -217,20 +222,22 @@ export default function PropertyPage() {
             )}
           </div>
 
-          <div className="date-pair">
-            <label>
-              Check-in
-              <input
-                type="date"
-                value={s.checkIn}
-                min={today()}
-                onChange={(e) => e.target.value && update({ checkIn: e.target.value, checkOut: s.checkOut <= e.target.value ? addDays(e.target.value, 1) : s.checkOut })}
-              />
-            </label>
-            <label>
-              Check-out
-              <input type="date" value={s.checkOut} min={addDays(s.checkIn, 1)} onChange={(e) => e.target.value && update({ checkOut: e.target.value })} />
-            </label>
+          <div className="date-pair-wrap" ref={datesRef}>
+            <div className={`date-pair date-pair-button${showDates ? " is-open" : ""}`}>
+              <button type="button" onClick={() => setShowDates((v) => !v)} aria-expanded={showDates} aria-haspopup="dialog">
+                <span>Check-in</span>
+                <b>{weekdayDate(s.checkIn)}</b>
+              </button>
+              <button type="button" onClick={() => setShowDates((v) => !v)} aria-expanded={showDates} aria-haspopup="dialog">
+                <span>Check-out</span>
+                <b>{weekdayDate(s.checkOut)}</b>
+              </button>
+            </div>
+            {showDates && (
+              <div className="drp-popover drp-align-right" role="dialog" aria-label="Choose dates">
+                <DateRangeCalendar checkIn={s.checkIn} checkOut={s.checkOut} onChange={(checkIn, checkOut) => update({ checkIn, checkOut })} onDone={closeDates} />
+              </div>
+            )}
           </div>
           <div className="date-pair">
             <label>
