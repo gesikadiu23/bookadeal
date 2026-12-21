@@ -1,10 +1,10 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { AuthProvider, RequireAuth } from "./auth/AuthContext";
 import { SiteLayout } from "./components/SiteLayout";
 import { Loading, ToastProvider } from "./components/ui";
 import HomePage from "./pages/HomePage";
-import RefinePage from "./pages/RefinePage";
+import SearchingPage from "./pages/SearchingPage";
 import ResultsPage from "./pages/ResultsPage";
 import PropertyPage from "./pages/PropertyPage";
 import CheckoutPage from "./pages/CheckoutPage";
@@ -41,7 +41,9 @@ export default function App() {
             <Routes>
               <Route element={<SiteLayout />}>
                 <Route index element={<HomePage />} />
-                <Route path="search/refine" element={<RefinePage />} />
+                <Route path="search/finding" element={<SearchingPage />} />
+                {/* The old optional refine step: links to it now go through the search screen. */}
+                <Route path="search/refine" element={<ToSearching />} />
                 <Route path="search" element={<ResultsPage />} />
                 <Route path="property/:id" element={<PropertyPage />} />
                 <Route path="book/:id" element={<RequireAuth><CheckoutPage /></RequireAuth>} />
@@ -78,4 +80,9 @@ export default function App() {
       </AuthProvider>
     </BrowserRouter>
   );
+}
+
+function ToSearching() {
+  const { search } = useLocation();
+  return <Navigate to={`/search/finding${search}`} replace />;
 }

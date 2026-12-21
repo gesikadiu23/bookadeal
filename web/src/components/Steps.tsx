@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Check } from "lucide-react";
 
-const labels = ["Search", "Refine", "Choose", "Confirm"];
+const labels = ["Search", "Choose", "Confirm"];
 
 /** Where the guest is in the booking flow. `current` is 1-based. */
 export function Steps({ current }: { current: number }) {

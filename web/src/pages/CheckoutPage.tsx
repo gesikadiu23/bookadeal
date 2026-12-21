@@ -74,7 +74,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="container" style={{ paddingTop: 28 }}>
-      <Steps current={4} />
+      <Steps current={3} />
       <h1 style={{ marginTop: 20 }}>Confirm your stay</h1>
       <p className="muted" style={{ marginTop: 6 }}>
         Check the details, add a note for your host, and you're done. No card needed.

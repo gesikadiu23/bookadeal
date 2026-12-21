@@ -17,8 +17,8 @@ function loadDestinations() {
 }
 
 /**
- * The main search: where, when, budget, who. On the home page it leads to the optional refine step;
- * on the results page (compact) it searches again straight away and keeps the filters.
+ * The main search: where, when, budget, who. On the home page it leads to the "finding stays" screen and then the
+ * results; on the results page (compact) it searches again straight away and keeps the filters.
  */
 export function SearchPanel({
   initial,
@@ -85,7 +85,7 @@ export function SearchPanel({
     // Typing a place replaces a map area searched before.
     const next = { ...s, budget, bbox: s.city.trim() ? null : s.bbox };
     rememberSearch(next);
-    navigate((compact ? "/search" : "/search/refine") + toQuery(searchQuery(next)));
+    navigate((compact ? "/search" : "/search/finding") + toQuery(searchQuery(next)));
   };
 
   return (

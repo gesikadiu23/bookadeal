@@ -32,7 +32,7 @@ src/BookADeal.Api/
   Data/SeedData.cs           demo data: ~45 listings across Albania, past stays, open offers
 tests/BookADeal.Tests/       pricing, map-area search and offer-flow tests
 web/src/
-  pages/                     guest site: home → refine (optional) → results → property → confirm
+  pages/                     guest site: home → finding stays (3 s) → results → property → confirm
   pages/owner/               host portal: dashboard, listings + editor (tiers, photos, calendar), offers, bookings
   pages/admin/               admin panel: overview, properties, users, bookings, offers, settings
 ```

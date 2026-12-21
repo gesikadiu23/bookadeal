@@ -11,6 +11,7 @@ import { Empty, ErrorNote } from "../components/ui";
 import { api, toQuery } from "../lib/api";
 import { dateRange, money, nightsBetween, plural } from "../lib/format";
 import { readSearch, searchQuery, type SearchState } from "../lib/search";
+import { takePrefetchedSearch } from "../lib/searchCache";
 import type { Meta, PropertyCard, SearchResponse } from "../lib/types";
 import { useAsync } from "../lib/useAsync";
 import type { LatLngTuple } from "../lib/map";
@@ -38,7 +39,8 @@ export default function ResultsPage() {
   const s = useMemo(() => readSearch(params), [params]);
   const nights = nightsBetween(s.checkIn, s.checkOut);
   const meta = useAsync(() => api.get<Meta>("/api/meta"), []);
-  const result = useAsync(() => api.get<SearchResponse>("/api/search", searchQuery(s)), [params.toString()]);
+  // Arriving from the "finding stays" screen, the search is already running (or done): use it.
+  const result = useAsync(() => takePrefetchedSearch(s) ?? api.get<SearchResponse>("/api/search", searchQuery(s)), [params.toString()]);
   const [view, setView] = useState<View>("all");
   const [showFilters, setShowFilters] = useState(false);
   const [showMap, setShowMap] = useState(false);
@@ -73,7 +75,7 @@ export default function ResultsPage() {
       <div className="results-top">
         <div className="container">
           <div className="row" style={{ marginBottom: 14 }}>
-            <Steps current={3} />
+            <Steps current={2} />
           </div>
           <SearchPanel initial={s} compact />
         </div>

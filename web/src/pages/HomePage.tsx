@@ -126,7 +126,7 @@ export default function HomePage() {
                 <Link
                   key={d.city}
                   className="dest-card"
-                  to={`/search${toQuery(searchQuery({ ...initial, city: d.city }))}`}
+                  to={`/search/finding${toQuery(searchQuery({ ...initial, city: d.city }))}`}
                 >
                   <img src={destinationImage(d.city, d.image)} alt="" loading="lazy" />
                   <div className="dest-tags">
@@ -210,7 +210,7 @@ function RecentSearches({ items }: { items: ReturnType<typeof recentSearches> })
       </div>
       <div className="carousel" ref={track}>
         {items.map((r) => (
-          <Link key={`${r.city}-${r.checkIn}-${r.checkOut}`} className="recent-card" to={`/search${toQuery(searchQuery({ ...defaultSearch(), ...r }))}`}>
+          <Link key={`${r.city}-${r.checkIn}-${r.checkOut}`} className="recent-card" to={`/search/finding${toQuery(searchQuery({ ...defaultSearch(), ...r }))}`}>
             <img src={destinationImage(r.city)} alt="" />
             <div style={{ minWidth: 0 }}>
               <b>{r.city}</b>

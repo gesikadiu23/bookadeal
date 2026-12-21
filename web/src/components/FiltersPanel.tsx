@@ -23,7 +23,7 @@ export function activeFilterCount(s: SearchState): number {
   return s.tags.length + s.stars.length + s.types.length + s.facilities.length + (s.maxDistanceKm ? 1 : 0);
 }
 
-/** The second round of filters: used on the optional refine step and in the results sidebar. */
+/** The second round of filters, in the results sidebar. */
 export function FiltersPanel({
   value,
   meta,
