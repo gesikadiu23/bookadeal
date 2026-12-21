@@ -83,7 +83,7 @@ export interface PropertyCard {
   /** Null for listings that were never pinned on the map. */
   latitude: number | null;
   longitude: number | null;
-  /** The room type this card is for: the cheapest within budget, else the best one the budget gets instantly. */
+  /** The room type this card is for: the cheapest within 5% of the budget, else the best one the budget gets instantly. */
   roomTypeId: number;
   roomTypeName: string;
   /** How many kinds of room the listing has. */

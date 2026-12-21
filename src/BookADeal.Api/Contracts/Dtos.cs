@@ -27,7 +27,7 @@ public record PropertyCardDto(
     ResultKind Kind, decimal ListTotal, decimal PayTotal, decimal Savings, string? DealLabel,
     double? Latitude, double? Longitude,
     int RoomTypeId, string RoomTypeName, int RoomTypeCount, int UnitsLeft);
-// A card shows one room type: the cheapest that fits the budget, else the best one the budget gets instantly.
+// A card shows one room type: the cheapest within 5% of the budget, else the best one the budget gets instantly.
 // MaxGuestsPerUnit, Bedrooms and the prices are that room type's. RoomTypeCount says how many kinds the listing has.
 
 /// <summary>

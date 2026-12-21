@@ -48,11 +48,40 @@ public class PricingEngineTests
     }
 
     [Fact]
-    public void A_budget_above_the_list_price_pays_the_list_price()
+    public void Stays_more_than_5_percent_cheaper_are_not_shown_when_searching_with_a_budget()
     {
-        var (q, kind) = Classify(Listing(80, 10, 20), 500);
+        var (_, kind) = Classify(Listing(80, 10, 20), 300);   // €240 for a €300 budget
+        Assert.Equal(DealKind.NoMatch, kind);
+    }
+
+    [Theory]
+    [InlineData(100, true)]       // €300
+    [InlineData(95, true)]        // €285: 5% under, the edge
+    [InlineData(94.99, false)]    // €284.97
+    [InlineData(105, true)]       // €315: 5% over, the edge
+    [InlineData(105.01, false)]   // €315.03: no tiers here, so nothing
+    public void A_stay_within_5_percent_of_the_budget_shows_at_its_list_price(double price, bool shown)
+    {
+        // €300 budget for 3 nights: €285 to €315. No discount tiers, so only the allowance can show it.
+        var (q, kind) = Classify(Listing((decimal)price, 0, 0), 300);
+        Assert.Equal(shown, kind == DealKind.Standard);
+        if (shown) Assert.Equal(q.ListTotal, PricingEngine.AmountToPay(q, kind, 300));
+    }
+
+    [Fact]
+    public void Inside_the_allowance_an_instant_tier_wins_so_the_guest_pays_their_budget()
+    {
+        var (q, kind) = Classify(Listing(104, 10, 20), 300);   // €312, instant from €280.80
+        Assert.Equal(DealKind.Instant, kind);
+        Assert.Equal(300m, PricingEngine.AmountToPay(q, kind, 300));
+    }
+
+    [Fact]
+    public void Inside_the_allowance_a_manual_only_stay_is_bookable_at_its_list_price()
+    {
+        var (q, kind) = Classify(Listing(104, 0, 20), 300);    // €312, owner approval from €249.60
         Assert.Equal(DealKind.Standard, kind);
-        Assert.Equal(240m, PricingEngine.AmountToPay(q, kind, 500));
+        Assert.Equal(312m, PricingEngine.AmountToPay(q, kind, 300));
     }
 
     [Fact]
@@ -90,7 +119,7 @@ public class PricingEngineTests
     [Fact]
     public void A_zero_instant_tier_sends_everything_below_list_to_the_owner()
     {
-        var (_, kind) = Classify(Listing(100, 0, 20), 299);
+        var (_, kind) = Classify(Listing(100, 0, 20), 280);   // €300 is more than 5% over €280
         Assert.Equal(DealKind.Special, kind);
     }
 

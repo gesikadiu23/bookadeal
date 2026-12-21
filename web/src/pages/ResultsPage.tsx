@@ -32,7 +32,7 @@ function score(p: PropertyCard) {
   return p.rating * 10 + (p.listTotal > 0 ? (p.savings / p.listTotal) * 20 : 0);
 }
 
-/** Step 3: everything that fits the budget, instant deals, and hidden special deals. */
+/** Step 3: stays within 5% of the budget, instant deals, and hidden special deals. Cheaper stays aren't shown. */
 export default function ResultsPage() {
   const [params, setParams] = useSearchParams();
   const s = useMemo(() => readSearch(params), [params]);
@@ -153,7 +153,7 @@ export default function ResultsPage() {
               <div style={{ opacity: result.loading ? 0.55 : 1, transition: "opacity .2s" }}>
                 {s.budget !== null && (
                   <div className="summary-strip">
-                    <SummaryTile icon={<BadgeCheck />} tone="neutral" count={r.withinBudget.length} label="within your budget" pressed={view === "within"} onClick={() => setView(view === "within" ? "all" : "within")} />
+                    <SummaryTile icon={<BadgeCheck />} tone="neutral" count={r.withinBudget.length} label={r.withinBudget.length === 1 ? "stay close to your budget" : "stays close to your budget"} pressed={view === "within"} onClick={() => setView(view === "within" ? "all" : "within")} />
                     <SummaryTile icon={<Zap />} tone="success" count={r.instantDeals.length} label={r.instantDeals.length === 1 ? "instant deal at your price" : "instant deals at your price"} pressed={view === "instant"} onClick={() => setView(view === "instant" ? "all" : "instant")} />
                     <SummaryTile
                       icon={<EyeOff />}
@@ -170,8 +170,10 @@ export default function ResultsPage() {
                 {bookable.length > 0 ? (
                   bookable.map((p) => <ResultCard key={p.id} p={p} search={s} nights={nights} />)
                 ) : r.totalCount === 0 ? (
-                  <Empty icon={<SearchX />} title="Nothing matches yet">
-                    Try a higher budget, other dates or fewer filters. Owners often accept more than you'd expect, so a small raise can unlock special deals.
+                  <Empty icon={<SearchX />} title={s.budget !== null ? `Nothing near ${money(s.budget)} yet` : "Nothing matches yet"}>
+                    {s.budget !== null
+                      ? `We show stays within 5% of your budget (${money(s.budget * 0.95)} to ${money(s.budget * 1.05)}), plus deals on pricier ones. Try another amount, other dates or fewer filters.`
+                      : "Try other dates or fewer filters."}
                   </Empty>
                 ) : view !== "all" ? (
                   <Empty icon={<SearchX />} title="None in this group" action={<button className="btn" onClick={() => setView("all")}>Show all</button>} />

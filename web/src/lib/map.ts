@@ -90,7 +90,7 @@ export function pinIcon(tone: "brand" | "dark" = "brand") {
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-/** A price label pinned to a point, like on hotel sites. Tones: within budget, instant deal, hidden deals. */
+/** A price label pinned to a point, like on hotel sites. Tones: close to the budget, instant deal, hidden deals. */
 export function labelIcon(text: string, tone: "standard" | "instant" | "hidden", active = false) {
   return L.divIcon({
     className: "map-label-icon",

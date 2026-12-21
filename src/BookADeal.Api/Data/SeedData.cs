@@ -40,14 +40,14 @@ public static partial class SeedData
         string Name, PropertyType Type, string City, string Area, int Stars, decimal Price, int Auto, int Manual,
         double Km, int Units, int Guests, int Beds, string[] Tags, string[] Facilities, string Blurb, int Owner = 0);
 
-    // Tirana is set up so the classic example works: a €300 budget for 3 nights finds listings within budget,
+    // Tirana is set up so the classic example works: a €300 budget for 3 weekday nights finds a listing at exactly that price,
     // instant deals (e.g. €120 a night, auto-approves €100) and special deals (e.g. €130, owner can approve €100).
     private static readonly Def[] Listings =
     [
         new("Blloku Loft Apartments", PropertyType.Apartment, "Tirana", "Blloku", 0, 85, 10, 20, 0.8, 4, 3, 1, ["City"], ["Free WiFi", "Air conditioning", "Kitchen", "Balcony", "Double bed"], "Bright lofts above the cafés of Blloku, Tirana's liveliest quarter. Exposed brick, a full kitchen and a balcony over the tree-lined street.", 0),
         new("Skanderbeg Square Hotel", PropertyType.Hotel, "Tirana", "Skanderbeg Square", 4, 120, 17, 25, 0.1, 12, 2, 1, ["City", "Historic"], ["Free WiFi", "Air conditioning", "Room service", "Breakfast included", "Fitness center", "Non-smoking rooms"], "A polished four-star right on the square, steps from the National History Museum and the Et'hem Bey Mosque. Rooftop breakfast with views of Mount Dajti.", 0),
         new("Grand Park Residence", PropertyType.Hotel, "Tirana", "Grand Park", 5, 130, 10, 25, 1.9, 10, 2, 1, ["City", "Nature"], ["Free WiFi", "Air conditioning", "Swimming pool", "Fitness center", "Room service", "Parking", "Breakfast included"], "Five-star calm on the edge of the Grand Park and its artificial lake. Outdoor pool, spa and suites with park views.", 1),
-        new("Tirana e Re Boutique", PropertyType.Hotel, "Tirana", "Tirana e Re", 3, 95, 8, 18, 1.2, 8, 2, 1, ["City"], ["Free WiFi", "Air conditioning", "Breakfast included", "Private bathroom"], "A small, design-led hotel in the residential New Tirana district, close to the Grand Park and the best bakeries in town.", 0),
+        new("Tirana e Re Boutique", PropertyType.Hotel, "Tirana", "Tirana e Re", 3, 100, 8, 18, 1.2, 8, 2, 1, ["City"], ["Free WiFi", "Air conditioning", "Breakfast included", "Private bathroom"], "A small, design-led hotel in the residential New Tirana district, close to the Grand Park and the best bakeries in town.", 0),
         new("Pyramid View Suites", PropertyType.Apartment, "Tirana", "Blloku", 0, 160, 10, 20, 0.6, 3, 4, 2, ["City"], ["Free WiFi", "Air conditioning", "Kitchen", "Balcony", "Family rooms"], "Two-bedroom suites with floor-to-ceiling windows facing the renovated Pyramid of Tirana.", 1),
         new("Komuna Garden Guesthouse", PropertyType.GuestHouse, "Tirana", "Komuna e Parisit", 0, 55, 5, 15, 2.4, 5, 2, 1, ["City"], ["Free WiFi", "Breakfast included", "Pet friendly"], "A family-run guesthouse with a fig-shaded garden and homemade byrek for breakfast.", 2),
         new("Dajti Mountain Lodge", PropertyType.Resort, "Tirana", "Dajti", 4, 110, 15, 25, 11.5, 6, 4, 2, ["Mountain", "Nature"], ["Free WiFi", "Parking", "Breakfast included", "Family rooms", "Jacuzzi"], "Pine forest, cable-car views over the capital and a wood-fired restaurant, twenty minutes from the centre.", 2),

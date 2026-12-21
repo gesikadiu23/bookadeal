@@ -5,13 +5,13 @@ namespace BookADeal.Api.Pricing;
 /// <summary>Where a guest's budget lands against a property's prices.</summary>
 public enum DealKind
 {
-    /// <summary>The list price fits the budget (or no budget was given). Guest pays the list price.</summary>
+    /// <summary>The list price is within 5% of the budget, either side (or no budget was given). Guest pays the list price.</summary>
     Standard,
     /// <summary>Over budget, but the budget is at or above the tier 1 floor. Guest pays their budget, confirmed instantly.</summary>
     Instant,
-    /// <summary>Budget is between the tier 2 and tier 1 floors. Shown anonymously; the owner decides.</summary>
+    /// <summary>Over budget by more than 5%, and the budget is between the tier 2 and tier 1 floors. Shown anonymously; the owner decides.</summary>
     Special,
-    /// <summary>Budget is below every floor. Not shown.</summary>
+    /// <summary>More than 5% cheaper than the budget, or the budget is below every floor. Not shown.</summary>
     NoMatch,
 }
 
@@ -68,15 +68,31 @@ public static class PricingEngine
     public static decimal NightlyPrice(RoomType room, DateOnly night) =>
         room.WeekendPricePerNight is { } weekend && IsWeekendNight(night) ? weekend : room.BasePricePerNight;
 
+    /// <summary>How far either side of the budget a stay's list price may be and still show at that price (€95–€105 for €100).</summary>
+    public const decimal BudgetAllowancePercent = 5;
+
+    /// <summary>
+    /// A guest who searches with a budget sees stays around that price only: stays whose list price is within
+    /// <see cref="BudgetAllowancePercent"/> of the budget, and pricier stays whose owner lets the budget through
+    /// (instantly, or by approving it). Cheaper stays aren't shown. Without a budget, every stay is shown at its list price.
+    /// </summary>
     public static DealKind Classify(StayQuote quote, decimal? budget)
     {
-        if (budget is null || budget >= quote.ListTotal) return DealKind.Standard;
-        if (quote.AutoAcceptFloor < quote.ListTotal && budget >= quote.AutoAcceptFloor) return DealKind.Instant;
-        if (quote.ManualApprovalFloor < quote.AutoAcceptFloor && budget >= quote.ManualApprovalFloor) return DealKind.Special;
+        if (budget is not { } b) return DealKind.Standard;
+        var list = quote.ListTotal;
+        // Over the budget, an instant tier that takes the budget beats paying the list price, even inside the allowance.
+        if (list > b && quote.AutoAcceptFloor < list && b >= quote.AutoAcceptFloor) return DealKind.Instant;
+        if (IsNearBudget(list, b)) return DealKind.Standard;
+        if (list < b) return DealKind.NoMatch;
+        if (quote.ManualApprovalFloor < quote.AutoAcceptFloor && b >= quote.ManualApprovalFloor) return DealKind.Special;
         return DealKind.NoMatch;
     }
 
-    /// <summary>What the guest pays: the list price when it fits their budget, otherwise their offer.</summary>
+    /// <summary>The list price is within <see cref="BudgetAllowancePercent"/> of the budget, either side.</summary>
+    public static bool IsNearBudget(decimal listTotal, decimal budget) =>
+        listTotal >= budget * (1 - BudgetAllowancePercent / 100m) && listTotal <= budget * (1 + BudgetAllowancePercent / 100m);
+
+    /// <summary>What the guest pays: the list price when it's close to their budget, otherwise their offer.</summary>
     public static decimal AmountToPay(StayQuote quote, DealKind kind, decimal? budget) => kind switch
     {
         DealKind.Standard => quote.ListTotal,

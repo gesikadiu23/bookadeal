@@ -23,14 +23,14 @@ export default function HowItWorksPage() {
           </div>
           <div className="how-grid">
             <Card n={1} title="Search with a budget" text="Where, when, who, and what you want to spend on the whole stay. That's it. Filters are optional." />
-            <Card n={2} title="Your budget goes out on its own" text="Book anything within budget or any instant deal straight away. Signed in, your search also sends your budget to the owners of hidden special deals. They have 5 minutes to answer." />
+            <Card n={2} title="Your budget goes out on its own" text="Book any stay close to your budget, or any instant deal, straight away. Signed in, your search also sends your budget to the owners of hidden special deals. They have 5 minutes to answer." />
             <Card n={3} title="A yes unlocks the stay" text="When an owner accepts, the stay appears with its name, photos and your price, held for an hour for you to book. If an owner suggests a higher price, you choose." />
           </div>
         </section>
 
         <section className="section">
           <div className="grid grid-3">
-            <Kind icon={<BadgeCheck />} tone="neutral" title="Within your budget" text="The list price fits. You pay the list price, even if your budget was higher." />
+            <Kind icon={<BadgeCheck />} tone="neutral" title="Close to your budget" text="The list price is within 5% of your budget: €95 to €105 for €100. You pay the list price. Cheaper stays aren't shown: you're searching for what your budget can get." />
             <Kind
               icon={<Zap />}
               tone="success"

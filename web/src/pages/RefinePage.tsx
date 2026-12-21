@@ -43,7 +43,7 @@ export default function RefinePage() {
         <div className="spacer">
           <h1>Fine-tune your search</h1>
           <p className="muted" style={{ marginTop: 6 }}>
-            Optional. Pick what matters, or skip straight to every stay that fits your budget.
+            Optional. Pick what matters, or skip straight to every stay at your budget.
           </p>
         </div>
       </div>
@@ -117,13 +117,13 @@ export default function RefinePage() {
 
 function PreviewText({ r }: { r: SearchResponse }) {
   const deals = r.instantDeals.length + r.specialDeals.length;
-  if (r.totalCount === 0) return <>No stays match. Try fewer filters or a higher budget.</>;
+  if (r.totalCount === 0) return <>No stays match. Try fewer filters or another budget.</>;
   return (
     <>
       <b className="strong" style={{ color: "var(--ink)" }}>
         {plural(r.withinBudget.length, "stay")}
       </b>{" "}
-      within budget
+      {r.budget !== null ? "close to your budget" : "to book"}
       {r.budget !== null && (
         <>
           {" "}

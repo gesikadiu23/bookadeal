@@ -168,7 +168,7 @@ public static class PublicEndpoints
             maxList = Math.Max(maxList, options.Min(o => o.Quote.ListTotal));
             var roomCount = p.RoomTypes.Count;
 
-            // One card per listing: the cheapest room within budget; else the best room the budget gets instantly;
+            // One card per listing: the cheapest room within 5% of the budget; else the best room the budget gets instantly;
             // else, as a hidden deal, the room whose owner is most likely to say yes (the smallest discount asked).
             // In a map area, bookable stays count by their pin and hidden deals only by their rounded position,
             // so shrinking the area can't narrow a hidden deal down to its exact pin.

@@ -78,8 +78,8 @@ export default function HomePage() {
                 <BadgeCheck />
               </span>
               <div>
-                <h4>Within your budget</h4>
-                <p>Stays whose list price already fits. Book them as usual.</p>
+                <h4>Close to your budget</h4>
+                <p>Stays priced within 5% of your budget, either way. Book them as usual.</p>
               </div>
             </div>
             <div className="tier">

@@ -2,12 +2,12 @@
 
 A booking site where guests search **with a budget** and owners decide how far below their list price they will go.
 
-- **Within budget**: the list price fits. The guest pays the list price.
-- **Instant deal (tier 1)**: the list price is above the budget, but the owner's *instant approval* discount covers it. The guest pays **their budget** and the booking is confirmed straight away (e.g. a €120 room that auto-approves €100 shows as "€20 off").
-- **Special deal (tier 2)**: the budget is between the instant floor and the owner's *manual approval* floor. The guest sees an **anonymous card** (type, area, stars, rating, facilities; no name or photos). If they are signed in, the search itself **sends their budget to every one of those owners**, who have **5 minutes** to **accept, decline or counter**. A yes **unlocks** the stay (name, photos, price) for the guest for **1 hour**; a counter unlocks once the guest takes it. Nobody is booked just for searching: the guest books an unlocked price, and the rest of that search's offers close.
+- **Close to the budget**: the list price is within **5%** of the budget, either way (€95–€105 for €100). The guest pays the list price. **Cheaper stays are not shown** when searching with a budget: the guest is looking for what their budget gets. Without a budget, every stay is shown at its list price. (`PricingEngine.BudgetAllowancePercent`)
+- **Instant deal (tier 1)**: the list price is above the budget, but the owner's *instant approval* discount covers it. This wins over the 5% allowance, so the guest pays their budget, not the slightly higher list price. The guest pays **their budget** and the booking is confirmed straight away (e.g. a €120 room that auto-approves €100 shows as "€20 off").
+- **Special deal (tier 2)**: the list price is more than 5% over the budget, and the budget is between the instant floor and the owner's *manual approval* floor. The guest sees an **anonymous card** (type, area, stars, rating, facilities; no name or photos). If they are signed in, the search itself **sends their budget to every one of those owners**, who have **5 minutes** to **accept, decline or counter**. A yes **unlocks** the stay (name, photos, price) for the guest for **1 hour**; a counter unlocks once the guest takes it. Nobody is booked just for searching: the guest books an unlocked price, and the rest of that search's offers close.
 - Below every floor: not shown.
 
-**Room types**: a listing has one or more kinds of room (a double, a family room, a whole villa…), each with its own count, size, price and optional weekend price. Guests book a number of identical units of one room type; search shows each listing once, with the cheapest room that fits the budget (or the best one the budget gets instantly). The two discount tiers are set once per listing and apply to every room type.
+**Room types**: a listing has one or more kinds of room (a double, a family room, a whole villa…), each with its own count, size, price and optional weekend price. Guests book a number of identical units of one room type; search shows each listing once, with its cheapest room close to the budget (or the best one the budget gets instantly). The two discount tiers are set once per listing and apply to every room type.
 
 **Listings go live straight away** when a host creates them; admins can still pause or suspend them.
 
@@ -68,7 +68,7 @@ All use the password `Bookadeal!2026` (development seed only). In development th
 | Host | owner@bookadeal.test (also elira@, gentian@, blerina@) |
 | Admin | admin@bookadeal.test |
 
-Try the brief's example: search **Tirana**, 3 nights, budget **€300**. You get stays within budget, instant deals (Skanderbeg Square Hotel: €360 → €300) and one hidden special deal. Signed in as the guest, your €300 is sent to its owner automatically. Sign in as `elira@bookadeal.test` in another browser within 5 minutes to accept it, and watch the card unlock on the guest's results page. Both windows can be changed in Admin → Settings.
+Try the brief's example: search **Tirana**, 3 nights, budget **€300**. Pick weekday nights (weekends can cost more). You get a stay close to €300 (Tirana e Re Boutique, €300), instant deals (Skanderbeg Square Hotel: €360 → €300) and one hidden special deal; cheaper stays such as the €25 hostel don't show. Signed in as the guest, your €300 is sent to its owner automatically. Sign in as `elira@bookadeal.test` in another browser within 5 minutes to accept it, and watch the card unlock on the guest's results page. Both windows can be changed in Admin → Settings.
 
 ### Tests
 

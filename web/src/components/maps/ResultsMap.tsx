@@ -247,7 +247,7 @@ export function ResultsMap({
           </p>
         </div>
         <div className="map-legend small hide-sm">
-          <span><i className="lg-standard" /> Fits your budget</span>
+          <span><i className="lg-standard" /> {budget !== null ? "Close to your budget" : "List price"}</span>
           <span><i className="lg-instant" /> Instant deal</span>
           {deals.length > 0 && <span><i className="lg-hidden" /> Hidden deals (area only)</span>}
         </div>

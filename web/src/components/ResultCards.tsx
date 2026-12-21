@@ -14,7 +14,7 @@ export function propertyLink(id: number, s: Pick<SearchState, "checkIn" | "check
   return `/property/${id}${toQuery({ ...q, room: roomTypeId ? String(roomTypeId) : null })}`;
 }
 
-/** A bookable result: within budget (list price) or an instant deal (the guest's budget, pre-approved). */
+/** A bookable result: priced within 5% of the budget (list price) or an instant deal (the guest's budget, pre-approved). */
 export function ResultCard({ p, search, nights }: { p: PropertyCard; search: SearchState; nights: number }) {
   const instant = p.kind === "Instant";
   const href = propertyLink(p.id, search, p.roomTypeId);
@@ -72,7 +72,7 @@ export function ResultCard({ p, search, nights }: { p: PropertyCard; search: Sea
             </span>
           ) : (
             <span className="small muted">
-              <Check size={13} style={{ verticalAlign: -2 }} /> Fits your budget
+              <Check size={13} style={{ verticalAlign: -2 }} /> {search.budget !== null ? "Close to your budget" : "List price"}
             </span>
           )}
         </div>
