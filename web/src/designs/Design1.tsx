@@ -9,6 +9,8 @@ import {
   BadgeCheck,
   BedDouble,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   EyeOff,
   Heart,
@@ -48,6 +50,13 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
 const day = (iso: string) => dayFormat.format(new Date(iso + "T12:00:00"));
 const place = (area: string, city: string) => (area && area !== city ? `${area}, ${city}` : city);
+/** How a hidden deal is named: by kind and place only, never by its listing. */
+function hiddenTitle(deal: ShowcaseHidden) {
+  const kind = deal.stars > 0 ? `${deal.stars}-star ${deal.typeLabel.toLowerCase()}` : deal.typeLabel.toLowerCase();
+  return `${/^[aeiou]/i.test(kind) ? "An" : "A"} ${kind} in ${place(deal.area, deal.city)}`;
+}
+/** How many stays and hidden deals the laptop "Up next" list shows at once. */
+const UP_NEXT = 7;
 
 export default function Design1() {
   // "Try again" remounts the feed, which reloads everything, and keeps the search the visitor had.
@@ -320,6 +329,17 @@ function Feed({ initial, onRetry }: { initial?: Partial<ShowcaseSearch>; onRetry
         )}
       </main>
 
+      <UpNext
+        items={items}
+        current={current}
+        ready={ready}
+        loading={loading}
+        city={city}
+        search={search}
+        nights={nights}
+        onJump={(i) => go(i, true)}
+      />
+
       {ready && items.length > 1 && (
         <div className="d1-nav">
           <button type="button" aria-label="Previous stay" disabled={current === 0} onClick={() => go(current - 1)}>
@@ -414,6 +434,7 @@ function StayCard({
   const count = stay.photos.length;
   const src = stay.photos[shown];
   const next = () => setShown((s) => (s + 1) % Math.max(1, count));
+  const prev = () => setShown((s) => (s - 1 + Math.max(1, count)) % Math.max(1, count));
   const nameId = `d1-name-${index}`;
 
   // Left and right arrows flip through the photos of the stay in view.
@@ -439,6 +460,24 @@ function StayCard({
         {near && src && <img key={src} src={src} alt={`${stay.name}, photo ${shown + 1} of ${count}`} decoding="async" />}
       </div>
       <div className="d1-scrim" aria-hidden="true" />
+
+      {count > 1 && (
+        <div className="d1-flip">
+          <button type="button" aria-label="Previous photo" onClick={prev}>
+            <ChevronLeft aria-hidden="true" />
+          </button>
+          <span aria-live="polite">
+            <span className="d1-sr">Photo </span>
+            {shown + 1}
+            <span aria-hidden="true">/</span>
+            <span className="d1-sr"> of </span>
+            {count}
+          </span>
+          <button type="button" aria-label="Next photo" onClick={next}>
+            <ChevronRight aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       <div className="d1-caption">
         <StayPrice stay={stay} kind={kind} active={active} reduced={reduced} nights={nights} guests={guests} budget={budget} />
@@ -488,7 +527,7 @@ function StayCard({
         {count > 0 && (
           <button
             type="button"
-            className="d1-rail-btn"
+            className="d1-rail-btn d1-photos"
             onClick={next}
             disabled={count < 2}
             aria-label={count < 2 ? "1 photo" : `Photo ${shown + 1} of ${count}. Show the next photo`}
@@ -582,8 +621,6 @@ function HiddenCard({
   nights: number;
   resultsHref: string;
 }) {
-  const kind = deal.stars > 0 ? `${deal.stars}-star ${deal.typeLabel.toLowerCase()}` : deal.typeLabel.toLowerCase();
-  const article = /^[aeiou]/i.test(kind) ? "An" : "A";
   const titleId = `d1-hidden-${index}`;
   const offer = euros(deal.offerTotal);
 
@@ -601,7 +638,7 @@ function HiddenCard({
             </span>
           </p>
           <h2 id={titleId} className="d1-name">
-            {article} {kind} in {place(deal.area, deal.city)}
+            {hiddenTitle(deal)}
           </h2>
           <p className="d1-was">may accept</p>
           <p className="d1-now" data-long={offer.length > 5 || undefined}>
@@ -630,6 +667,120 @@ function HiddenCard({
         </Link>
       </div>
     </article>
+  );
+}
+
+/**
+ * Laptop only: the stays after the one in view, with a photo, name and price each, so a guest can jump ahead.
+ * Hidden deals keep to their kind and place, with no photo. Not shown on phones, where the feed is the screen.
+ */
+function UpNext({
+  items,
+  current,
+  ready,
+  loading,
+  city,
+  search,
+  nights,
+  onJump,
+}: {
+  items: FeedItem[];
+  current: number;
+  ready: boolean;
+  loading: boolean;
+  city: string;
+  search: ShowcaseSearch;
+  nights: number;
+  onJump: (i: number) => void;
+}) {
+  const isCard = (it: FeedItem) => it.kind === "stay" || it.kind === "hidden";
+  const cardCount = ready ? items.filter(isCard).length : 0;
+  const position = ready && items[current] && isCard(items[current]) ? items.slice(0, current + 1).filter(isCard).length : 0;
+
+  const rows: { it: FeedItem; i: number }[] = [];
+  if (ready) {
+    let cards = 0;
+    for (let i = current + 1; i < items.length && cards < UP_NEXT; i++) {
+      const it = items[i];
+      if (it.kind === "empty") continue;
+      if (isCard(it)) cards++;
+      rows.push({ it, i });
+    }
+  }
+  const trip = `${day(search.checkIn)} to ${day(search.checkOut)}, ${plural(search.guests, "guest")}`;
+
+  return (
+    <aside className="d1-next" aria-labelledby="d1-next-title">
+      <div className="d1-next-head">
+        <h2 id="d1-next-title">Up next</h2>
+        {position > 0 && (
+          <p className="d1-next-count">
+            {position} of {cardCount}
+          </p>
+        )}
+      </div>
+      <p className="d1-next-trip">{trip}</p>
+
+      {loading ? (
+        <p className="d1-next-quiet">{city ? `Finding stays in ${city}` : "Finding stays"}</p>
+      ) : ready && rows.length === 0 ? (
+        <p className="d1-next-quiet">{cardCount > 0 ? "That's the last one." : "Nothing more to show."}</p>
+      ) : (
+        <ol className="d1-next-list">
+          {rows.map(({ it, i }) => {
+            if (it.kind === "divider")
+              return (
+                <li key={it.key} className="d1-next-rule">
+                  List prices from here
+                </li>
+              );
+            if (it.kind === "end")
+              return (
+                <li key={it.key} className="d1-next-rule">
+                  End of {city}
+                </li>
+              );
+            if (it.kind === "hidden") {
+              const offer = euros(it.deal.offerTotal);
+              return (
+                <li key={it.key}>
+                  <button type="button" className="d1-next-row" data-kind="hidden" onClick={() => onJump(i)}>
+                    <span className="d1-next-thumb d1-next-veil" aria-hidden="true">
+                      <Lock />
+                    </span>
+                    <span className="d1-next-text">
+                      <span className="d1-next-name">{hiddenTitle(it.deal)}</span>
+                      <span className="d1-next-price">
+                        <b>{offer}</b> may accept
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            }
+            if (it.kind !== "stay") return null;
+            const stay = it.stay;
+            const kind = stay.instant ? "instant" : "list";
+            return (
+              <li key={it.key}>
+                <button type="button" className="d1-next-row" data-kind={kind} onClick={() => onJump(i)}>
+                  <span className="d1-next-thumb">
+                    {stay.photos[0] && <img src={photo(stay.photos[0], 240)} alt="" loading="lazy" decoding="async" />}
+                  </span>
+                  <span className="d1-next-text">
+                    <span className="d1-next-name">{stay.name}</span>
+                    <span className="d1-next-place">{place(stay.area, stay.city)}</span>
+                    <span className="d1-next-price">
+                      <b>{euros(stay.payTotal)}</b> {stay.instant ? "instant deal" : `for ${plural(nights, "night")}`}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </aside>
   );
 }
 

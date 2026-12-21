@@ -1036,6 +1036,307 @@
   letter-spacing: -0.02em;
 }
 
+/* ---- Laptop and desktop: three panels side by side ----
+   Left: the headline, budget and guests. Middle: every city as a story. Right: the chat, always on the first
+   screen and scrolling on its own. The top band stays clear for the design switcher pill. */
+.d2 .d2-cities-title,
+.d2 .d2-peek {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .d2 .d2-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 460px);
+    grid-template-rows: auto auto auto auto auto 1fr;
+    grid-template-areas:
+      "top top"
+      "intro chat"
+      "budget chat"
+      "cities chat"
+      "foot chat"
+      ". chat";
+    column-gap: 40px;
+    max-width: 1480px;
+    padding: 14px 32px 32px;
+  }
+  .d2 .d2-top {
+    grid-area: top;
+    height: 44px;
+    margin-bottom: 18px;
+  }
+  .d2 .d2-intro {
+    grid-area: intro;
+  }
+  .d2 .d2-title {
+    margin-top: 0;
+    font-size: clamp(44px, 3.7vw, 58px);
+  }
+  .d2 .d2-lede {
+    max-width: 24em;
+    margin-top: 14px;
+  }
+  .d2 .d2-budget {
+    grid-area: budget;
+    margin-top: 30px;
+  }
+  .d2 .d2-amount {
+    font-size: clamp(56px, 5vw, 76px);
+  }
+  .d2 .d2-step {
+    width: 66px;
+    height: 66px;
+  }
+  .d2 .d2-foot {
+    grid-area: foot;
+    margin-top: 28px;
+    text-align: left;
+  }
+
+  /* Cities: a grid of every story ring, no "show more". */
+  .d2 .d2-cities {
+    grid-area: cities;
+    margin-top: 36px;
+  }
+  .d2 .d2-cities-title {
+    display: block;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .d2 .d2-ring {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 16px 8px;
+    margin: 14px 0 0;
+    padding: 4px 0 0;
+    overflow: visible;
+  }
+  .d2 .d2-ring li,
+  .d2 .d2-ring:not(.is-all) li:nth-child(n + 13) {
+    display: flex;
+    justify-content: center;
+  }
+  .d2 .d2-more-cities {
+    display: none;
+  }
+
+  /* The chat: a framed panel pinned below the switcher band; the thread scrolls inside it. */
+  .d2 .d2-chat {
+    position: sticky;
+    top: 76px;
+    grid-area: chat;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 100px);
+    min-height: 460px;
+    margin-top: 0;
+    overflow: hidden;
+    border: 3px solid var(--d2-ink);
+    border-radius: 30px;
+    background: var(--d2-lemon);
+  }
+  .d2 .d2-chat-head {
+    flex: none;
+    padding: 14px 14px 14px 16px;
+    background: var(--d2-paper);
+  }
+  .d2 .d2-thread {
+    flex: 1;
+    min-height: 0;
+    padding: 20px 18px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--d2-ink) transparent;
+  }
+  .d2 .d2-bubble {
+    max-width: 88%;
+  }
+  .d2 .d2-all {
+    min-height: 56px;
+    margin-top: 6px;
+  }
+}
+
+/* Wide screens: the cities get their own middle column, scrolling on their own when there are many. */
+@media (min-width: 1240px) {
+  .d2 .d2-wrap {
+    grid-template-columns: minmax(380px, 410px) minmax(220px, 1fr) minmax(380px, 450px);
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-areas:
+      "top top top"
+      "intro cities chat"
+      "budget cities chat"
+      "foot cities chat"
+      ". cities chat";
+    column-gap: 36px;
+  }
+  .d2 .d2-cities {
+    position: sticky;
+    top: 76px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 100px);
+    margin-top: 0;
+  }
+  .d2 .d2-cities-title {
+    flex: none;
+    padding-top: 6px;
+  }
+  .d2 .d2-ring {
+    min-height: 0;
+    padding: 6px 6px 12px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.35) transparent;
+  }
+}
+
+/* The story viewer on a laptop: the current story large in the middle, the ones either side as dimmed cards. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .d2 .d2-viewer {
+    --d2-peek-w: clamp(140px, 11vw, 230px);
+    gap: 16px;
+    padding: 76px 24px 28px;
+  }
+  .d2 .d2-frame {
+    height: 100%;
+    max-width: calc(100vw - 2 * var(--d2-peek-w) - 2 * 56px - 4 * 16px - 48px);
+    aspect-ratio: 4 / 3;
+    border-radius: 32px;
+  }
+  .d2 .d2-v-top {
+    padding: 16px 18px 0;
+  }
+  .d2 .d2-v-bottom {
+    padding: 0 28px 28px;
+  }
+  .d2 .d2-v-name {
+    max-width: 18em;
+    font-size: clamp(32px, 2.8vw, 44px);
+  }
+  .d2 .d2-v-meta {
+    font-size: 18px;
+  }
+  .d2 .d2-v-price b {
+    font-size: 54px;
+  }
+  .d2 .d2-v-cta {
+    display: inline-flex;
+    width: auto;
+    min-height: 58px;
+    padding: 2px 40px 0;
+  }
+  .d2 .d2-slide--secret,
+  .d2 .d2-slide--note {
+    padding-right: 48px;
+    padding-left: 48px;
+  }
+  .d2 .d2-secret-title,
+  .d2 .d2-secret-text {
+    max-width: 22em;
+  }
+  .d2 .d2-secret-title {
+    font-size: clamp(34px, 3vw, 46px);
+  }
+
+  .d2 .d2-peek {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-self: center;
+    width: var(--d2-peek-w);
+    height: 62%;
+    padding: 0;
+    overflow: hidden;
+    border: 3px solid var(--d2-ink);
+    border-radius: 24px;
+    background: var(--d2-ink);
+    color: var(--d2-paper);
+    text-align: left;
+    cursor: pointer;
+    opacity: 0.5;
+    transform: scale(0.96);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .d2 .d2-peek:hover {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  .d2 .d2-peek.is-empty {
+    visibility: hidden;
+  }
+  .d2 .d2-peek.is-secret {
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .d2 .d2-peek-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #1c1c1c;
+    pointer-events: none;
+  }
+  .d2 .d2-peek:has(.d2-peek-img)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.85) 100%);
+  }
+  .d2 .d2-peek-mark {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 0 12px 14px;
+    border-radius: 50%;
+    background: var(--d2-sun);
+    color: var(--d2-ink);
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1;
+    transform: rotate(-8deg);
+  }
+  .d2 .d2-peek-text {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 0 14px 14px;
+  }
+  .d2 .d2-peek-dir {
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0.85;
+  }
+  .d2 .d2-peek-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.1;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .d2 .d2-peek-price {
+    margin-top: 6px;
+    padding: 2px 10px 0;
+    border-radius: 999px;
+    background: var(--d2-lemon);
+    color: var(--d2-ink);
+    font-size: 15px;
+    font-weight: 800;
+  }
+}
+
 @keyframes d2-fill {
   from {
     transform: scaleX(0);

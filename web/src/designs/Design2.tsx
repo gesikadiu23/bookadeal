@@ -264,7 +264,7 @@ export default function Design2() {
               The lowest price there is {euros(cheapest)} for {yourNights(nights)}.
             </p>
           )}
-          <p>Try another budget, or tap another city above.</p>
+          <p>Try another budget, or pick another city.</p>
         </div>
         <QuickReplies budgets={suggestions} onPick={pickBudget} />
       </>
@@ -311,9 +311,15 @@ export default function Design2() {
           </Link>
         </header>
 
-        <h1 className="d2-title">Name your price. See who says yes.</h1>
-        <p className="d2-lede">Set a budget, then tap a city to flick through its stays. Hosts who can do your price reply below.</p>
+        <div className="d2-intro">
+          <h1 className="d2-title">Name your price. See who says yes.</h1>
+          <p className="d2-lede">Set a budget, then tap a city to flick through its stays. Hosts who can do your price reply in the chat.</p>
+        </div>
 
+        <section className="d2-cities" aria-labelledby="d2-cities-title">
+        <h2 id="d2-cities-title" className="d2-cities-title">
+          Pick a city to watch
+        </h2>
         {destinations.length > 0 ? (
           <>
           <ul className={`d2-ring${allCities ? " is-all" : ""}`} aria-label="Cities">
@@ -353,6 +359,7 @@ export default function Design2() {
             </ul>
           )
         )}
+        </section>
 
         <section className="d2-budget" aria-labelledby="d2-budget-label">
           <h2 id="d2-budget-label" className="d2-label">
@@ -476,6 +483,8 @@ export default function Design2() {
           reduced={reduced}
           suggestions={suggestions}
           nextCity={destinations[cityIndex + 1]?.city}
+          prevDest={cityIndex > 0 ? destinations[cityIndex - 1] : undefined}
+          nextDest={destinations[cityIndex + 1]}
           onNext={nextStory}
           onPrev={prevStory}
           onClose={closeViewer}
@@ -610,6 +619,9 @@ interface ViewerProps {
   reduced: boolean;
   suggestions: number[];
   nextCity: string | undefined;
+  /** The cities either side, for the laptop's side cards. */
+  prevDest: Destination | undefined;
+  nextDest: Destination | undefined;
   onNext: () => void;
   onPrev: () => void;
   onClose: () => void;
@@ -877,6 +889,16 @@ function StoryViewer(props: ViewerProps) {
     announce = `${at + 1} of ${stories.length}: hidden deal, ${hiddenTitle(h)}`;
   }
 
+  // Laptop side cards: the stories either side of this one, or the city before or after when at an end.
+  let prevPeek: Peek | undefined;
+  let nextPeek: Peek | undefined;
+  if (story) {
+    prevPeek = at > 0 ? peekOf(stories[at - 1], "Previous") : props.prevDest && cityPeek(props.prevDest, "Previous city");
+    nextPeek = at < stories.length - 1 ? peekOf(stories[at + 1], "Up next") : props.nextDest && cityPeek(props.nextDest, "Next city");
+  } else if (ready && !error && props.nextDest) {
+    nextPeek = cityPeek(props.nextDest, "Next city");
+  }
+
   const frameClass = ["d2-frame", story ? "" : "is-light", hideUi ? "is-holding" : "", dragY > 0 ? "is-dragging" : ""].filter(Boolean).join(" ");
   const frameStyle: CSSProperties | undefined =
     dragY > 0 ? { transform: `translateY(${dragY}px) scale(${Math.max(0.88, 1 - dragY / 1200)})` } : undefined;
@@ -886,6 +908,7 @@ function StoryViewer(props: ViewerProps) {
       <button type="button" className="d2-v-arrow" aria-label="Previous stay" onClick={props.onPrev}>
         <ChevronLeft aria-hidden="true" />
       </button>
+      <PeekCard peek={prevPeek} side="prev" onClick={props.onPrev} />
 
       <div className={frameClass} style={frameStyle}>
         {slide}
@@ -946,6 +969,7 @@ function StoryViewer(props: ViewerProps) {
         {bottom}
       </div>
 
+      <PeekCard peek={nextPeek} side="next" onClick={props.onNext} />
       <button type="button" className="d2-v-arrow" aria-label="Next stay" onClick={props.onNext}>
         <ChevronRight aria-hidden="true" />
       </button>
@@ -953,5 +977,37 @@ function StoryViewer(props: ViewerProps) {
         {announce}
       </p>
     </div>
+  );
+}
+
+type Peek = { dir: string; title: string; price?: string; img?: string; secret?: boolean };
+
+/** A side card's content. Hidden deals show only their anonymous description, never a photo or name. */
+function peekOf(s: Story, dir: string): Peek {
+  if (s.kind === "stay") return { dir, title: s.stay.name, price: euros(s.stay.payTotal), img: s.stay.photos[0] && photo(s.stay.photos[0], 480) };
+  return { dir, title: hiddenTitle(s.deal), price: euros(s.deal.offerTotal), secret: true };
+}
+
+const cityPeek = (d: Destination, dir: string): Peek => ({ dir, title: d.city, img: cityPhoto(d, 480) });
+
+/**
+ * The dimmed card either side of the current story on a laptop. Clicking it moves there; keyboard users have the
+ * arrow buttons and arrow keys, so the card stays out of the tab order. An empty slot keeps the story centred.
+ */
+function PeekCard({ peek, side, onClick }: { peek: Peek | undefined; side: "prev" | "next"; onClick: () => void }) {
+  if (!peek) return <span className={`d2-peek d2-peek--${side} is-empty`} aria-hidden="true" />;
+  return (
+    <button type="button" tabIndex={-1} aria-hidden="true" className={`d2-peek d2-peek--${side}${peek.secret ? " is-secret" : ""}`} onClick={onClick}>
+      {peek.img ? (
+        <img className="d2-peek-img" src={peek.img} alt="" draggable={false} loading="lazy" />
+      ) : (
+        peek.secret && <span className="d2-peek-mark">?</span>
+      )}
+      <span className="d2-peek-text">
+        <span className="d2-peek-dir">{peek.dir}</span>
+        <b className="d2-peek-title">{peek.title}</b>
+        {peek.price && <span className="d2-peek-price">{peek.price}</span>}
+      </span>
+    </button>
   );
 }
