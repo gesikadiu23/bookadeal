@@ -1,0 +1,1722 @@
+/* Design 3, "Swipe to bid". Warm paper cards on a deep Ionian teal; tangerine means "offer", seafoam means "skip". */
+
+.d3 {
+  --sea: #0b3b3e;
+  --sea-deep: #06282a;
+  --sea-raised: #154c4d;
+  --sea-line: rgba(255, 238, 221, 0.18);
+  --tangerine: #ff8a3d;
+  --ember: #b8400d;
+  --paper: #ffeedd;
+  --paper-2: #f8dfc5;
+  --ink: #14211f;
+  --ink-2: #4a5753;
+  --foam: #9fd3c7;
+  --text: #fff3e6;
+  --text-2: #a9cbc4;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.2'/%3E%3C/svg%3E");
+  --card-h: clamp(380px, calc(100dvh - 360px), 580px);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--sea);
+  color: var(--text);
+  font-family: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-optical-sizing: auto;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.d3 h1,
+.d3 h2,
+.d3 h3 {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+}
+:where(.d3) :where(p, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+:where(.d3) ul {
+  list-style: none;
+}
+.d3 a,
+.d3 a:hover {
+  color: inherit;
+}
+.d3 svg {
+  flex: none;
+}
+.d3 :focus-visible {
+  outline: 3px solid var(--tangerine);
+  outline-offset: 3px;
+}
+.d3 ::selection {
+  background: var(--tangerine);
+  color: var(--sea-deep);
+}
+.d3-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The room warms up as you drag right and cools as you drag left. */
+.d3-glow {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.d3-glow.is-right {
+  background: radial-gradient(55% 70% at 100% 55%, rgba(255, 138, 61, 0.34), transparent 70%);
+  opacity: max(0, var(--pull, 0));
+}
+.d3-glow.is-left {
+  background: radial-gradient(55% 70% at 0% 55%, rgba(159, 211, 199, 0.24), transparent 70%);
+  opacity: max(0, calc(-1 * var(--pull, 0)));
+}
+.d3[data-dragging] .d3-glow {
+  transition: none;
+}
+
+/* Top bar. The switcher pill owns the top centre, so only the edges are used. */
+.d3-top {
+  position: absolute;
+  z-index: 20;
+  top: 52px;
+  right: 16px;
+  left: 16px;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.d3-top > * {
+  pointer-events: auto;
+}
+.d3-logo {
+  display: none;
+  font-size: 22px;
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.d3-sl-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1.5px solid var(--sea-line);
+  border-radius: 999px;
+  background: var(--sea-raised);
+  font-weight: 600;
+  cursor: pointer;
+}
+.d3-sl-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+.d3-sl-toggle-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.d3-count {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--tangerine);
+  color: var(--sea-deep);
+  font-size: 13px;
+  font-weight: 750;
+  animation: d3-bump 420ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes d3-bump {
+  from {
+    transform: scale(1.6);
+  }
+}
+
+/* Page layout: one column on phones; controls beside the stack from 760px; the shortlist joins from 1140px. */
+.d3-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "controls" "stage";
+  gap: 14px;
+  padding: 52px 16px 20px;
+}
+
+/* Search controls */
+.d3-controls {
+  grid-area: controls;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "place guests" "budget budget";
+  gap: 12px;
+  align-items: start;
+  min-width: 0;
+}
+.d3-intro,
+.d3-tally,
+.d3-list-link,
+.d3-budget-value,
+.d3-range {
+  display: none;
+}
+.d3-label {
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.d3-place {
+  grid-area: place;
+  min-width: 0;
+}
+.d3-place .d3-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.d3-city {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  border-radius: 8px;
+}
+.d3-city span {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 24px;
+  font-stretch: 78%;
+  font-weight: 750;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.d3-city svg {
+  width: 20px;
+  height: 20px;
+  color: var(--tangerine);
+}
+.d3-city select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.d3-city:has(select:focus-visible) {
+  outline: 3px solid var(--tangerine);
+  outline-offset: 3px;
+}
+.d3-when {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.d3-guests {
+  grid-area: guests;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* Room for the shortlist button, which sits on this row on phones (about 75px wide). */
+  margin-right: 84px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.d3-guests button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1.5px solid var(--sea-line);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.d3-guests button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.d3-guests svg {
+  width: 15px;
+  height: 15px;
+}
+.d3-budget {
+  grid-area: budget;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.d3-chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 2px 16px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.d3-chips::-webkit-scrollbar {
+  display: none;
+}
+.d3-chips.is-wrap {
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+.d3-chip {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 1.5px solid var(--sea-line);
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.d3-chip:hover {
+  border-color: var(--text-2);
+}
+.d3-chip[aria-pressed="true"] {
+  border-color: var(--tangerine);
+  background: var(--tangerine);
+  color: var(--sea-deep);
+}
+
+/* The budget dial (wider screens): the number gets heavier as the price goes up. */
+.d3-budget-value {
+  color: var(--tangerine);
+  font-size: clamp(84px, 8.4vw, 124px);
+  font-stretch: 75%;
+  font-weight: calc(380 + 420 * var(--t, 0.5));
+  font-variant-numeric: tabular-nums;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+.d3-range {
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.d3-range:focus-visible {
+  outline: none;
+}
+.d3-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(to right, var(--tangerine) calc(var(--t, 0) * 100%), var(--sea-raised) 0);
+}
+.d3-range::-moz-range-track {
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(to right, var(--tangerine) calc(var(--t, 0) * 100%), var(--sea-raised) 0);
+}
+.d3-range::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border: 5px solid var(--tangerine);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 4px 12px rgba(3, 20, 21, 0.45);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.d3-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 5px solid var(--tangerine);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 4px 12px rgba(3, 20, 21, 0.45);
+}
+.d3-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--sea), 0 0 0 6px var(--paper);
+}
+.d3-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--sea), 0 0 0 6px var(--paper);
+}
+
+/* Stage: the stack, its buttons and progress */
+.d3-stage {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.d3-stack {
+  position: relative;
+  width: min(100%, 400px);
+  height: var(--card-h);
+  touch-action: pan-y;
+}
+
+/* A card. The top one follows the pointer (transform set from script); the ones beneath are dealt slightly askew. */
+.d3-card {
+  position: absolute;
+  inset: 0 0 26px;
+  transform-origin: 50% 110%;
+  transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.d3-card[data-depth="0"] {
+  z-index: 3;
+  cursor: grab;
+}
+.d3-card[data-depth="0"]:active {
+  cursor: grabbing;
+}
+.d3-card[data-depth="1"] {
+  z-index: 2;
+  transform: translateY(calc(14px * (1 - var(--pull-abs, 0)))) scale(calc(0.95 + 0.05 * var(--pull-abs, 0)))
+    rotate(calc(-1.8deg * (1 - var(--pull-abs, 0))));
+}
+.d3-card[data-depth="2"] {
+  z-index: 1;
+  transform: translateY(28px) scale(0.9) rotate(2.4deg);
+}
+.d3[data-dragging] .d3-card[data-depth="1"] {
+  transition: none;
+}
+.d3-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--grain), var(--paper);
+  color: var(--ink);
+  container: d3card / size;
+  box-shadow:
+    0 26px 44px -20px rgba(2, 18, 19, 0.75),
+    0 3px 8px rgba(2, 18, 19, 0.35);
+}
+.d3-card[data-depth="2"] .d3-face {
+  box-shadow: 0 3px 8px rgba(2, 18, 19, 0.35);
+}
+.d3-card .d3-face :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Photo with tap zones */
+.d3-photo {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 140px;
+  background: var(--sea-raised);
+}
+.d3-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.d3-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(6, 40, 42, 0.38), transparent 26%);
+  pointer-events: none;
+}
+.d3-nophoto {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  font-size: 40px;
+  font-stretch: 75%;
+  font-weight: 800;
+}
+.d3-ticks {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 14px;
+  left: 14px;
+  display: flex;
+  gap: 4px;
+}
+.d3-ticks i {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 243, 230, 0.42);
+}
+.d3-ticks i[data-on] {
+  background: var(--text);
+}
+.d3-zone {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  width: 42%;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: inherit;
+}
+.d3-zone.is-prev {
+  left: 0;
+  justify-content: flex-start;
+}
+.d3-zone.is-next {
+  right: 0;
+  justify-content: flex-end;
+}
+.d3-zone svg {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 50%;
+  background: rgba(255, 238, 221, 0.9);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.d3-card .d3-face .d3-zone:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: -8px;
+  border-radius: 22px;
+}
+.d3-zone:focus-visible svg {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .d3-zone:hover svg {
+    opacity: 1;
+  }
+}
+.d3-badge {
+  position: absolute;
+  z-index: 2;
+  bottom: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--tangerine);
+  color: var(--sea-deep);
+  font-size: 14px;
+  font-weight: 700;
+}
+.d3-badge small {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Paper half of the card, with a ticket-stub perforation above the price */
+.d3-paper {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  gap: 5px;
+  padding: 14px 18px 16px;
+}
+.d3-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 27px;
+  font-stretch: 80%;
+  font-weight: 720;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.d3-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.d3-where > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.d3-where svg {
+  width: 14px;
+  height: 14px;
+}
+.d3-stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--ember);
+}
+.d3-stars svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+.d3-score b {
+  color: var(--ink);
+  font-weight: 750;
+}
+.d3-room {
+  font-size: 14px;
+}
+.d3-facts {
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, #000 85%, transparent);
+}
+.d3-facts li {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.d3-price {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 2px dashed rgba(20, 33, 31, 0.2);
+}
+.d3-price::before,
+.d3-price::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sea);
+}
+.d3-price::before {
+  left: -28px;
+}
+.d3-price::after {
+  right: -28px;
+}
+.d3-price strong {
+  font-size: 40px;
+  font-stretch: 72%;
+  font-weight: 800;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+.d3-price.is-deal strong {
+  color: var(--ember);
+}
+.d3-price s {
+  color: var(--ink-2);
+  font-size: 20px;
+  font-stretch: 80%;
+  font-weight: 500;
+  text-decoration-thickness: 2px;
+}
+.d3-price-note {
+  display: grid;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.d3-price-note em {
+  color: var(--ink);
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Short cards keep the photo: one line of name, no facility chips. */
+@container d3card (max-height: 440px) {
+  .d3-name {
+    font-size: 24px;
+    -webkit-line-clamp: 1;
+  }
+  .d3-facts {
+    display: none;
+  }
+  .d3-envelope {
+    min-height: 96px;
+  }
+  .d3-envelope-type {
+    font-size: 48px;
+  }
+  .d3-seal {
+    top: calc(60% - 26px);
+    left: calc(50% - 26px);
+    width: 52px;
+    height: 52px;
+    font-size: 30px;
+  }
+  .d3-price strong {
+    font-size: 34px;
+  }
+  .d3-paper {
+    padding-top: 12px;
+  }
+}
+
+/* Stamps that appear as the card is dragged */
+.d3-stamp {
+  position: absolute;
+  z-index: 4;
+  top: 30px;
+  padding: 6px 14px 4px;
+  border-radius: 10px;
+  font-size: 32px;
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.d3-stamp.is-right {
+  left: 16px;
+  background: var(--tangerine);
+  color: var(--sea-deep);
+  box-shadow: inset 0 0 0 3px var(--tangerine), inset 0 0 0 5px var(--sea-deep);
+  opacity: var(--right, 0);
+  transform: rotate(-11deg) scale(calc(1.3 - 0.3 * var(--right, 0)));
+}
+.d3-stamp.is-left {
+  right: 16px;
+  background: var(--foam);
+  color: var(--sea-deep);
+  box-shadow: inset 0 0 0 3px var(--foam), inset 0 0 0 5px var(--sea-deep);
+  opacity: var(--left, 0);
+  transform: rotate(11deg) scale(calc(1.3 - 0.3 * var(--left, 0)));
+}
+
+/* Details sheet, slides up over the card */
+.d3-more {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 20px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--grain), var(--paper);
+  visibility: hidden;
+  transform: translateY(102%);
+  transition:
+    transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s 360ms;
+}
+.d3-more[data-open] {
+  visibility: visible;
+  transform: none;
+  transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.d3-more h3 {
+  padding-right: 40px;
+  font-size: 24px;
+  font-stretch: 80%;
+  font-weight: 720;
+  line-height: 1.05;
+}
+.d3-more-summary {
+  max-width: 60ch;
+}
+.d3-more-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper-2);
+  cursor: pointer;
+}
+.d3-more-close svg {
+  width: 18px;
+  height: 18px;
+}
+.d3-more-facts {
+  display: grid;
+  gap: 8px;
+}
+.d3-more-facts div {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 10px;
+}
+.d3-more-facts dt {
+  color: var(--ink-2);
+}
+.d3-more-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.d3-more-list li {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  font-size: 13px;
+}
+.d3 .d3-more-link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--sea);
+  color: var(--text);
+  font-weight: 650;
+  text-decoration: none;
+}
+.d3 .d3-more-link:hover {
+  color: var(--text);
+  background: var(--sea-raised);
+}
+
+/* Hidden deal: an airmail envelope, sealed until the owner says yes */
+.d3-envelope {
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  place-items: end center;
+  min-height: 140px;
+  overflow: hidden;
+  border: 12px solid transparent;
+  border-image: repeating-linear-gradient(
+      -45deg,
+      var(--tangerine) 0 14px,
+      var(--paper) 14px 24px,
+      var(--sea) 24px 38px,
+      var(--paper) 38px 48px
+    )
+    12;
+  background: var(--paper-2);
+}
+.d3-envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), rgba(11, 59, 62, 0.28) 50%, transparent calc(50% + 1.5px)) left top / 50%
+      60% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 1px), rgba(11, 59, 62, 0.28) 50%, transparent calc(50% + 1.5px)) right top / 50%
+      60% no-repeat;
+}
+.d3-envelope-type {
+  position: relative;
+  margin-bottom: 2px;
+  color: transparent;
+  font-size: clamp(52px, 17vw, 76px);
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: 0.9;
+  -webkit-text-stroke: 1.5px var(--sea);
+}
+.d3-seal {
+  position: absolute;
+  top: calc(60% - 36px);
+  left: calc(50% - 34px);
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--tangerine);
+  box-shadow:
+    inset 0 0 0 5px rgba(6, 40, 42, 0.16),
+    0 6px 14px -4px rgba(6, 40, 42, 0.5);
+  color: var(--sea-deep);
+  font-size: 38px;
+  font-stretch: 75%;
+  font-weight: 800;
+  transform: rotate(-9deg);
+}
+.d3-badge.is-hidden {
+  top: 8px;
+  bottom: auto;
+  left: 8px;
+  background: var(--sea);
+  color: var(--text);
+}
+.d3-mystery-note {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+/* The break between "at your price" and everything else */
+.d3-card[data-kind="divider"] .d3-face {
+  background: var(--sea-raised);
+  color: var(--text);
+  box-shadow:
+    inset 0 0 0 1.5px var(--sea-line),
+    0 26px 44px -20px rgba(2, 18, 19, 0.75);
+}
+.d3-divider {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  padding: 72px 24px 24px;
+  overflow-y: auto;
+}
+.d3-divider h2 {
+  font-size: 42px;
+  font-stretch: 76%;
+  font-weight: 780;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.d3-divider p {
+  max-width: 34ch;
+}
+.d3-divider-raise {
+  display: grid;
+  gap: 8px;
+  cursor: auto;
+}
+.d3-divider-raise p {
+  color: var(--text-2);
+  font-size: 14px;
+}
+.d3-divider-go {
+  margin-top: auto;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.d3-card[data-kind="divider"] .d3-face :focus-visible {
+  outline-color: var(--tangerine);
+}
+
+/* Round buttons under the stack */
+.d3-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 26px;
+}
+.d3-act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.d3-act:focus-visible {
+  outline: none;
+}
+.d3-act:focus-visible .d3-act-disc {
+  outline: 3px solid var(--text);
+  outline-offset: 4px;
+}
+.d3-act-disc {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  transition: transform 0.15s;
+}
+.d3-act:active .d3-act-disc {
+  transform: scale(0.92);
+}
+.d3-act-disc svg {
+  width: 26px;
+  height: 26px;
+}
+.d3-act.is-skip .d3-act-disc {
+  border: 2px solid var(--foam);
+  color: var(--foam);
+}
+.d3-act.is-skip .d3-act-disc svg {
+  stroke-width: 2.6;
+}
+.d3-act.is-info .d3-act-disc {
+  width: 46px;
+  height: 46px;
+  margin: 7px 0;
+  background: var(--sea-raised);
+}
+.d3-act.is-info .d3-act-disc svg {
+  width: 20px;
+  height: 20px;
+}
+.d3-act.is-offer .d3-act-disc {
+  width: 72px;
+  height: 72px;
+  margin-top: -6px;
+  background: var(--tangerine);
+  color: var(--sea-deep);
+  box-shadow: 0 12px 26px -10px rgba(255, 138, 61, 0.75);
+}
+.d3-act.is-offer .d3-act-disc svg {
+  width: 30px;
+  height: 30px;
+}
+.d3-act.is-offer .d3-act-label {
+  color: var(--tangerine);
+}
+
+.d3-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 400px);
+  color: var(--text-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.d3-hint.is-keys {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .d3-hint.is-keys {
+    display: inline;
+  }
+  .d3-hint.is-touch {
+    display: none;
+  }
+}
+.d3 kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 5px;
+  border: 1.5px solid var(--sea-line);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  text-align: center;
+}
+.d3-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.d3 .d3-undo {
+  color: var(--text-2);
+}
+.d3-undo:hover:not(:disabled) {
+  background: var(--sea-raised);
+}
+.d3-undo:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.d3-undo svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Loading: blank cards shuffle while the stack is dealt */
+.d3-dealing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 400px);
+  height: var(--card-h);
+}
+.d3-dealing i {
+  position: absolute;
+  inset: 0 0 26px;
+  border: 1.5px solid var(--sea-line);
+  border-radius: 26px;
+  background: var(--sea-raised);
+  animation: d3-shuffle 1.5s ease-in-out infinite;
+}
+.d3-dealing i:nth-child(2) {
+  animation-delay: -0.5s;
+  opacity: 0.8;
+}
+.d3-dealing i:nth-child(3) {
+  animation-delay: -1s;
+  opacity: 0.6;
+}
+@keyframes d3-shuffle {
+  0%,
+  100% {
+    transform: translateX(-8px) rotate(-3deg);
+  }
+  50% {
+    transform: translateX(8px) rotate(3deg);
+  }
+}
+.d3-dealing p {
+  position: relative;
+  max-width: 24ch;
+  padding: 0 20px;
+  font-size: 22px;
+  font-stretch: 80%;
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+}
+
+/* End of the stack, nothing found, or an error */
+.d3-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(100%, 400px);
+  min-height: calc(var(--card-h) - 26px);
+  padding: 28px 24px 24px;
+  border: 1.5px solid var(--sea-line);
+  border-radius: 26px;
+  background: var(--sea-raised);
+}
+.d3-panel h2 {
+  font-size: 36px;
+  font-stretch: 76%;
+  font-weight: 780;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.d3-panel h3 {
+  margin-bottom: 8px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+.d3-panel.is-error {
+  justify-content: center;
+}
+.d3-panel.is-error p {
+  color: var(--text-2);
+}
+.d3-places {
+  display: grid;
+  gap: 6px;
+}
+.d3-places button {
+  display: grid;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--sea-line);
+  border-radius: 14px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.d3-places button:hover {
+  border-color: var(--text-2);
+}
+.d3-places b {
+  font-size: 18px;
+  font-stretch: 82%;
+  font-weight: 720;
+}
+.d3-places span {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.d3-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: auto;
+}
+.d3-solid {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tangerine);
+  color: var(--sea-deep);
+  font-weight: 700;
+  cursor: pointer;
+}
+.d3 .d3-solid {
+  color: var(--sea-deep);
+}
+.d3-solid svg {
+  width: 17px;
+  height: 17px;
+}
+.d3-textbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--tangerine);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* Shortlist: a sheet from the bottom on phones, from the side on tablets, a column on wide screens */
+.d3-shortlist {
+  position: fixed;
+  z-index: 40;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 78dvh;
+  padding: 18px 16px 24px;
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0;
+  background: var(--sea-deep);
+  box-shadow: 0 -20px 40px rgba(2, 18, 19, 0.5);
+  visibility: hidden;
+  transform: translateY(102%);
+  transition:
+    transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s 320ms;
+}
+.d3-shortlist[data-open] {
+  visibility: visible;
+  transform: none;
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.d3-scrim {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  border: 0;
+  background: rgba(2, 18, 19, 0.55);
+  cursor: default;
+}
+.d3-sl-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.d3-sl-head h2 {
+  font-size: 26px;
+  font-stretch: 78%;
+  font-weight: 760;
+  line-height: 1;
+}
+.d3-sl-head h2:focus {
+  outline: none;
+}
+.d3-sl-n {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--tangerine);
+  color: var(--sea-deep);
+  font-size: 13px;
+  font-weight: 750;
+}
+.d3-sl-close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sea-raised);
+  cursor: pointer;
+}
+.d3-sl-close svg {
+  width: 18px;
+  height: 18px;
+}
+.d3-sl-empty {
+  padding: 22px 18px;
+  border: 1.5px dashed var(--sea-line);
+  border-radius: 18px;
+  color: var(--text-2);
+}
+.d3-sl-list {
+  display: grid;
+  gap: 8px;
+}
+.d3-sl-list li {
+  position: relative;
+}
+.d3-sl-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: 12px;
+  padding: 8px 44px 8px 8px;
+  border-radius: 16px;
+  background: var(--grain), var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+}
+.d3 .d3-sl-item,
+.d3 .d3-sl-item:hover {
+  color: var(--ink);
+}
+.d3-sl-item img,
+.d3-sl-item .d3-sl-noimg {
+  grid-row: 1 / 4;
+  width: 64px;
+  height: 64px;
+  border-radius: 11px;
+  object-fit: cover;
+}
+.d3-sl-noimg {
+  display: block;
+  background: var(--sea-raised);
+}
+.d3-sl-name {
+  overflow: hidden;
+  font-size: 17px;
+  font-stretch: 82%;
+  font-weight: 720;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.d3-sl-where {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.d3-sl-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.d3-sl-price em {
+  color: var(--ember);
+  font-style: normal;
+}
+.d3-sl-remove {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper-2);
+  color: var(--ink);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.d3 .d3-sl-remove {
+  color: var(--ink);
+}
+.d3-sl-remove:focus-visible {
+  outline-color: var(--ink);
+}
+.d3-sl-remove svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* The match: an instant deal. Loud on purpose; it's the one moment that shouts. */
+.d3-match {
+  position: fixed;
+  z-index: 1500;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 56px 16px 24px;
+  overflow-y: auto;
+  background: var(--grain), var(--tangerine);
+  color: var(--sea-deep);
+  animation: d3-fade 240ms ease-out;
+}
+.d3-match :focus-visible {
+  outline-color: var(--sea-deep);
+}
+.d3-match-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 440px);
+  text-align: center;
+}
+.d3-match-art {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.d3-match-art img,
+.d3-match-art .d3-sl-noimg,
+.d3-match-coin {
+  width: 132px;
+  height: 132px;
+  border: 6px solid var(--paper);
+  border-radius: 50%;
+}
+.d3-match-art img,
+.d3-match-art .d3-sl-noimg {
+  position: relative;
+  z-index: 1;
+  object-fit: cover;
+  box-shadow: 0 14px 30px -12px rgba(6, 40, 42, 0.6);
+  transform: rotate(-6deg);
+  animation: d3-meet-left 620ms cubic-bezier(0.2, 1.3, 0.35, 1) both;
+}
+.d3-match-coin {
+  display: grid;
+  place-items: center;
+  margin-left: -26px;
+  background: var(--sea);
+  color: var(--paper);
+  font-size: 34px;
+  font-stretch: 75%;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transform: rotate(8deg);
+  animation: d3-meet-right 620ms cubic-bezier(0.2, 1.3, 0.35, 1) both;
+}
+@keyframes d3-meet-left {
+  from {
+    transform: translateX(-90px) rotate(-24deg);
+    opacity: 0;
+  }
+}
+@keyframes d3-meet-right {
+  from {
+    transform: translateX(90px) rotate(24deg);
+    opacity: 0;
+  }
+}
+.d3-match h2 {
+  font-size: clamp(64px, 19vw, 112px);
+  font-stretch: 100%;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  animation: d3-swell 760ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+@keyframes d3-swell {
+  from {
+    font-stretch: 75%;
+    font-weight: 250;
+    opacity: 0;
+  }
+}
+@keyframes d3-fade {
+  from {
+    opacity: 0;
+  }
+}
+.d3-match-inner > p {
+  max-width: 34ch;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.d3-match-prices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  padding: 12px 0;
+  border-top: 2px dashed rgba(6, 40, 42, 0.35);
+  border-bottom: 2px dashed rgba(6, 40, 42, 0.35);
+}
+.d3-match-prices div {
+  display: grid;
+}
+.d3-match-prices dt {
+  font-size: 13px;
+  font-weight: 600;
+}
+.d3-match-prices dd {
+  font-size: 34px;
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.d3-match-prices s {
+  font-weight: 500;
+  text-decoration-thickness: 3px;
+}
+.d3-match-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.d3-match-book,
+.d3-match-keep {
+  display: inline-grid;
+  place-items: center;
+  height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.d3 .d3-match-book,
+.d3 .d3-match-book:hover {
+  border: 0;
+  background: var(--sea-deep);
+  color: var(--paper);
+}
+.d3-match-keep {
+  border: 2px solid var(--sea-deep);
+  background: transparent;
+}
+.d3 .d3-match-keep {
+  color: var(--sea-deep);
+}
+.d3-match-note {
+  font-size: 14px;
+}
+
+/* 760px and up: controls beside the stack */
+@media (min-width: 760px) {
+  .d3 {
+    --card-h: clamp(460px, calc(100dvh - 250px), 620px);
+  }
+  .d3-top {
+    top: 12px;
+    right: 24px;
+    left: 24px;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .d3-logo {
+    display: block;
+  }
+  .d3-sl-toggle {
+    padding: 0 8px 0 14px;
+  }
+  .d3-sl-toggle-text {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .d3-shell {
+    grid-template-columns: minmax(260px, 340px) minmax(360px, 440px);
+    grid-template-areas: "controls stage";
+    align-items: center;
+    justify-content: center;
+    gap: 40px clamp(32px, 5vw, 72px);
+    min-height: 100dvh;
+    padding: 72px 28px 28px;
+  }
+  .d3-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .d3-intro,
+  .d3-tally {
+    display: block;
+  }
+  .d3-budget-value {
+    display: block;
+  }
+  .d3-range {
+    display: block;
+  }
+  .d3-list-link {
+    display: inline-block;
+    align-self: flex-start;
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-color: var(--tangerine);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .d3-intro h1 {
+    font-size: 32px;
+    font-stretch: 80%;
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .d3-intro p {
+    max-width: 34ch;
+    margin-top: 10px;
+    color: var(--text-2);
+  }
+  .d3-budget {
+    gap: 8px;
+  }
+  .d3-chips {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .d3-chip {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .d3-place .d3-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .d3-city span {
+    font-size: 30px;
+  }
+  .d3-guests {
+    margin-right: 0;
+  }
+  .d3-tally {
+    max-width: 36ch;
+    color: var(--text-2);
+  }
+  .d3-stack {
+    width: min(100%, 420px);
+  }
+  .d3-dealing,
+  .d3-panel,
+  .d3-progress {
+    width: min(100%, 420px);
+  }
+  .d3-shortlist {
+    top: 0;
+    left: auto;
+    width: min(380px, 90vw);
+    max-height: none;
+    padding: 60px 20px 24px;
+    border-radius: 24px 0 0 24px;
+    box-shadow: -20px 0 40px rgba(2, 18, 19, 0.5);
+    transform: translateX(102%);
+  }
+}
+
+/* 1140px and up: the shortlist is always on show */
+@media (min-width: 1140px) {
+  .d3-shell {
+    grid-template-columns: minmax(280px, 340px) minmax(380px, 440px) minmax(260px, 300px);
+    grid-template-areas: "controls stage list";
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+  .d3-sl-toggle,
+  .d3-sl-close,
+  .d3-scrim {
+    display: none;
+  }
+  .d3-shortlist,
+  .d3-shortlist[data-open] {
+    position: static;
+    grid-area: list;
+    align-self: center;
+    width: auto;
+    max-height: calc(100dvh - 120px);
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Short phones: tuck the labels under the round buttons */
+@media (max-width: 759px) and (max-height: 700px) {
+  .d3 {
+    --card-h: clamp(340px, calc(100dvh - 300px), 580px);
+  }
+  .d3-act-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d3 *,
+  .d3 *::before,
+  .d3 *::after {
+    animation: none !important;
+  }
+  .d3-card,
+  .d3-glow,
+  .d3-more,
+  .d3-more[data-open],
+  .d3-shortlist,
+  .d3-shortlist[data-open],
+  .d3-zone svg,
+  .d3-act-disc {
+    transition: none;
+  }
+}

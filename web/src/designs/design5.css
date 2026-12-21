@@ -1,0 +1,861 @@
+/* Design 5, "Glass": frosted glass over an Ionian dusk. Every selector is scoped to .d5. */
+
+.d5 {
+  --d5-night: #0a1433;
+  --d5-ionian: #1d2f6b;
+  --d5-violet: #4c3d8f;
+  --d5-mauve: #a07aab;
+  --d5-afterglow: #ffc29a;
+  --d5-moon: #f4f1fb;
+  --d5-moon-2: rgba(244, 241, 251, 0.78);
+  --d5-moon-3: rgba(244, 241, 251, 0.6);
+  --d5-ink: #1a1740;
+  --d5-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --d5-sans: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --d5-gutter: clamp(16px, 5vw, 72px);
+  --d5-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --d5-card-w: clamp(264px, 80vw, 316px);
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--d5-night);
+  color: var(--d5-moon);
+  font-family: var(--d5-sans);
+  font-size: 15px;
+  font-weight: 430;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The site's global element styles, reset for this page. */
+.d5 h1,
+.d5 h2,
+.d5 h3 {
+  margin: 0;
+  color: inherit;
+  font-family: var(--d5-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.d5 p {
+  margin: 0;
+}
+.d5 a,
+.d5 a:hover {
+  color: inherit;
+  text-decoration: none;
+}
+.d5 button {
+  font: inherit;
+}
+.d5 svg {
+  flex: none;
+}
+.d5 :focus-visible {
+  outline: 2px solid var(--d5-moon);
+  outline-offset: 3px;
+}
+.d5 ::selection {
+  background: rgba(255, 194, 154, 0.45);
+  color: #fff;
+}
+.d5 .d5-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Ground: the city's photo under a dusk sky, and a low sun that rises with the budget ---------- */
+
+.d5 .d5-ground {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #f1ecf6;
+}
+.d5 .d5-ground img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.75) contrast(1.06);
+  animation: d5-photo-in 1.4s ease both;
+}
+/* The photo is graded into the dusk by multiplying: its brightest pixel can only reach the sky colour at
+   that height, so light text stays readable over a white beach, while the photo's detail still shows. */
+.d5 .d5-tint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #141d4c 0%, #222c68 30%, #3d3580 56%, #6a4f8f 80%, #a8708f 100%);
+  mix-blend-mode: multiply;
+}
+.d5 .d5-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(8, 12, 40, 0.32), rgba(8, 12, 40, 0) 58%);
+}
+.d5 .d5-sun {
+  position: absolute;
+  left: 58%;
+  bottom: -46vh;
+  width: 130vmax;
+  height: 92vh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 196, 150, 0.5), rgba(240, 150, 150, 0.22) 46%, rgba(150, 100, 170, 0.08) 74%, transparent);
+  opacity: calc(0.45 + var(--sun, 0.4) * 0.55);
+  mix-blend-mode: screen;
+  transform: translate(-50%, calc((1 - var(--sun, 0.4)) * 18vh));
+  transition:
+    transform 0.9s var(--d5-ease),
+    opacity 0.9s var(--d5-ease);
+  pointer-events: none;
+}
+
+@keyframes d5-photo-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+/* ---------- Glass ---------- */
+
+.d5 .d5-glass {
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0.02)),
+    rgba(16, 22, 62, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -14px 26px -20px rgba(255, 210, 180, 0.4),
+    0 26px 60px -30px rgba(4, 6, 30, 0.8);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  backdrop-filter: blur(24px) saturate(145%);
+}
+
+/* ---------- Top bar (kept below the design switcher on narrow screens) ---------- */
+
+.d5 .d5-top {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px var(--d5-gutter) 0;
+}
+.d5 .d5-mark {
+  font-family: var(--d5-serif);
+  font-size: 28px;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.d5 .d5-trip {
+  position: relative;
+}
+.d5 .d5-trip-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+  color: var(--d5-moon);
+  font-size: 14px;
+  font-weight: 520;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.d5 .d5-trip-chip svg {
+  width: 17px;
+  height: 17px;
+  opacity: 0.85;
+}
+.d5 .d5-trip-chip:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+.d5 .d5-trip-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  gap: 16px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 20px;
+  border-radius: 26px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 45%),
+    rgba(22, 20, 64, 0.8);
+  animation: d5-pop 0.28s var(--d5-ease) both;
+  transform-origin: top right;
+}
+@keyframes d5-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+.d5 .d5-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--d5-moon-2);
+}
+.d5 .d5-field input {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--d5-moon);
+  font: inherit;
+  font-size: 15px;
+  color-scheme: dark;
+}
+.d5 .d5-stepper {
+  display: grid;
+  grid-template-columns: 1fr 40px 36px 40px;
+  align-items: center;
+  gap: 4px;
+}
+.d5 .d5-stepper-label {
+  font-size: 15px;
+}
+.d5 .d5-stepper output {
+  font-family: var(--d5-serif);
+  font-size: 24px;
+  line-height: 1;
+  text-align: center;
+}
+.d5 .d5-stepper button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--d5-moon);
+  cursor: pointer;
+}
+.d5 .d5-stepper button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+.d5 .d5-stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.d5 .d5-stepper svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Hero: the headline and the slider ---------- */
+
+.d5 .d5-hero {
+  max-width: 1180px;
+  padding: clamp(36px, 7vh, 110px) var(--d5-gutter) 0;
+  animation: d5-focus 1.2s var(--d5-ease) both;
+}
+@keyframes d5-focus {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(10px);
+  }
+}
+.d5 .d5-headline {
+  font-size: clamp(44px, 6.8vw, 104px);
+  line-height: 0.97;
+  letter-spacing: -0.022em;
+  text-shadow: 0 2px 40px rgba(8, 12, 44, 0.45);
+}
+.d5 .d5-headline span {
+  display: block;
+  text-wrap: balance;
+}
+.d5 .d5-sub {
+  margin-top: 18px;
+  color: var(--d5-moon-2);
+  font-size: 17px;
+}
+
+.d5 .d5-budget {
+  max-width: 780px;
+  margin-top: clamp(20px, 4vh, 44px);
+}
+.d5 .d5-slider {
+  --thumb-w: 66px;
+  --h: 64px;
+  position: relative;
+  height: var(--h);
+}
+.d5 .d5-range {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: grab;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.d5 .d5-range:active {
+  cursor: grabbing;
+}
+.d5 .d5-range:focus-visible {
+  outline: none;
+}
+.d5 .d5-range::-webkit-slider-runnable-track {
+  height: var(--h);
+  border: 0;
+  background: transparent;
+}
+.d5 .d5-range::-webkit-slider-thumb {
+  width: var(--thumb-w);
+  height: var(--h);
+  border: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.d5 .d5-range::-moz-range-track {
+  height: var(--h);
+  border: 0;
+  background: transparent;
+}
+.d5 .d5-range::-moz-range-progress {
+  background: transparent;
+}
+.d5 .d5-range::-moz-range-thumb {
+  width: var(--thumb-w);
+  height: var(--h);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.d5 .d5-range::-moz-focus-outer {
+  border: 0;
+}
+
+/* A sunken glass channel; the fill is the dusk itself, violet at the low end, afterglow at the high end. */
+.d5 .d5-rail {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 999px;
+  background: rgba(6, 8, 36, 0.42);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 20, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+    0 0 0 1px rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+.d5 .d5-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6d6ad6 0%, #9a78c8 35%, #e398b4 70%, var(--d5-afterglow) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  clip-path: inset(0 calc((1 - var(--f)) * (100% - var(--thumb-w)) + var(--thumb-w) / 2) 0 0 round 999px);
+}
+/* At rest a moonlit pill; while dragged it becomes a clear lens over the rail. */
+.d5 .d5-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--f) * (100% - var(--thumb-w)));
+  width: var(--thumb-w);
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 999px;
+  background-color: var(--d5-moon);
+  box-shadow:
+    inset 0 -3px 6px rgba(26, 23, 64, 0.14),
+    inset 0 1px 0 #fff,
+    0 8px 22px -6px rgba(8, 8, 48, 0.6);
+  pointer-events: none;
+  transition:
+    transform 0.4s var(--d5-ease),
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.d5 .d5-slider.is-dragging .d5-thumb {
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    inset 0 0 16px rgba(255, 255, 255, 0.28),
+    0 12px 30px -8px rgba(8, 8, 48, 0.7);
+  transform: scale(1.24);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.2);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.2);
+}
+.d5 .d5-range:focus-visible ~ .d5-thumb {
+  outline: 2px solid var(--d5-moon);
+  outline-offset: 4px;
+}
+.d5 .d5-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  color: var(--d5-moon-3);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Results ---------- */
+
+.d5 .d5-results {
+  margin-top: clamp(28px, 5vh, 64px);
+  padding-bottom: 132px;
+}
+.d5 .d5-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 0 var(--d5-gutter);
+}
+.d5 .d5-count {
+  color: var(--d5-moon);
+  font-size: 15px;
+  text-shadow: 0 1px 12px rgba(8, 12, 44, 0.5);
+}
+.d5 .d5-arrows {
+  display: flex;
+  gap: 8px;
+}
+.d5 .d5-arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--d5-moon);
+  cursor: pointer;
+}
+.d5 .d5-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+.d5 .d5-arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.d5 .d5-row {
+  display: flex;
+  gap: 16px;
+  padding: 16px var(--d5-gutter) 28px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--d5-gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  transition:
+    opacity 0.3s ease,
+    filter 0.3s ease;
+}
+.d5 .d5-row::-webkit-scrollbar {
+  display: none;
+}
+.d5 .d5-row[aria-busy="true"] {
+  opacity: 0.55;
+  filter: saturate(0.7);
+}
+
+.d5 .d5-card {
+  display: flex;
+  flex: 0 0 var(--d5-card-w);
+  flex-direction: column;
+  padding: 8px;
+  border-radius: 30px;
+  scroll-snap-align: start;
+}
+.d5 .d5-card:hover {
+  border-color: rgba(255, 255, 255, 0.34);
+}
+.d5 .d5-card:focus-visible {
+  outline-offset: 4px;
+}
+.d5 .d5-card-photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.d5 .d5-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.d5 .d5-chip {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(16, 16, 52, 0.62);
+  color: var(--d5-moon);
+  font-size: 12.5px;
+  font-weight: 560;
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+.d5 .d5-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 10px 8px;
+}
+.d5 .d5-card-name {
+  display: -webkit-box;
+  margin-bottom: 6px;
+  overflow: hidden;
+  font-size: 27px;
+  line-height: 1.06;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.d5 .d5-card-line {
+  overflow: hidden;
+  color: var(--d5-moon-2);
+  font-size: 14px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.d5 .d5-price-block {
+  margin-top: auto;
+  padding-top: 12px;
+}
+.d5 .d5-price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+}
+.d5 .d5-price s {
+  color: var(--d5-moon-3);
+  font-size: 17px;
+  text-decoration-thickness: 1px;
+}
+.d5 .d5-price b {
+  font-family: var(--d5-serif);
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1;
+}
+.d5 .d5-price-note {
+  min-height: 2.8em;
+  margin-top: 4px;
+  color: var(--d5-moon-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Loading placeholders, shaped like the cards. */
+.d5 .d5-skel {
+  display: flex;
+  flex: 0 0 var(--d5-card-w);
+  flex-direction: column;
+  gap: 10px;
+  height: 400px;
+  padding: 8px;
+  border-radius: 30px;
+}
+.d5 .d5-skel i,
+.d5 .d5-skel b {
+  display: block;
+  border-radius: 10px;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.05) 70%);
+  background-size: 300% 100%;
+  animation: d5-shimmer 1.8s linear infinite;
+}
+.d5 .d5-skel i {
+  aspect-ratio: 3 / 2;
+  margin-bottom: 8px;
+  border-radius: 22px;
+}
+.d5 .d5-skel b {
+  width: 70%;
+  height: 14px;
+  margin-left: 10px;
+}
+.d5 .d5-skel b:first-of-type {
+  width: 82%;
+  height: 26px;
+}
+@keyframes d5-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* The anonymous deals: one quiet note, never a name or photo. */
+.d5 .d5-hidden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  max-width: 640px;
+  margin: 4px var(--d5-gutter) 0;
+  padding: 16px 16px 16px 22px;
+  border-radius: 24px;
+  transition: opacity 0.3s ease;
+}
+.d5 .d5-hidden.is-dim {
+  opacity: 0.55;
+}
+.d5 .d5-hidden:hover {
+  border-color: rgba(255, 255, 255, 0.34);
+}
+.d5 .d5-hidden-title {
+  flex: 1 1 260px;
+  font-family: var(--d5-serif);
+  font-size: 25px;
+  line-height: 1.15;
+}
+.d5 .d5-hidden-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--d5-moon);
+  color: var(--d5-ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.d5 .d5-hidden-action svg {
+  width: 15px;
+  height: 15px;
+}
+.d5 .d5-hidden-text {
+  flex-basis: 100%;
+  color: var(--d5-moon-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+/* Empty and error states. */
+.d5 .d5-panel {
+  max-width: 580px;
+  margin: 12px var(--d5-gutter) 24px;
+  padding: 26px 26px 24px;
+  border-radius: 28px;
+}
+.d5 .d5-panel h2 {
+  font-size: clamp(28px, 4vw, 36px);
+  line-height: 1.05;
+}
+.d5 .d5-panel p {
+  max-width: 46ch;
+  margin-top: 10px;
+  color: var(--d5-moon-2);
+  line-height: 1.55;
+}
+.d5 .d5-panel .d5-btn {
+  margin-top: 18px;
+}
+
+.d5 .d5-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--d5-moon);
+  color: var(--d5-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.d5 .d5-btn:hover {
+  background: #fff;
+}
+.d5 .d5-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Dock: switch places ---------- */
+
+.d5 .d5-dock {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 40;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 45%),
+    rgba(18, 18, 56, 0.56);
+  transform: translateX(-50%);
+}
+.d5 .d5-dock ul {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  border-radius: 999px;
+  list-style: none;
+  scrollbar-width: none;
+}
+.d5 .d5-dock ul::-webkit-scrollbar {
+  display: none;
+}
+/* Keep each city whole; the dock scrolls sideways instead of squeezing the names. */
+.d5 .d5-dock li {
+  flex: none;
+}
+.d5 .d5-dock button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 16px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--d5-moon-2);
+  font-size: 14.5px;
+  font-weight: 520;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+.d5 .d5-dock button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--d5-moon);
+}
+.d5 .d5-dock button:focus-visible {
+  outline-offset: -2px;
+}
+.d5 .d5-dock button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  color: var(--d5-moon);
+}
+.d5 .d5-dock img,
+.d5 .d5-dock i {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.d5 .d5-dock i {
+  display: block;
+  background: linear-gradient(160deg, var(--d5-violet), var(--d5-afterglow));
+}
+
+/* ---------- Without backdrop-filter: solid translucent glass ---------- */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .d5 .d5-glass,
+  .d5 .d5-trip-panel,
+  .d5 .d5-dock {
+    background: rgba(30, 28, 76, 0.92);
+  }
+  .d5 .d5-chip {
+    background: rgba(16, 16, 52, 0.85);
+  }
+  .d5 .d5-slider.is-dragging .d5-thumb {
+    background-color: rgba(255, 255, 255, 0.32);
+  }
+}
+
+/* ---------- Narrow screens ---------- */
+
+/* Below this width the design switcher at the top centre would overlap the top bar. */
+@media (max-width: 879px) {
+  .d5 .d5-top {
+    padding-top: 60px;
+  }
+  .d5 .d5-hero {
+    padding-top: clamp(32px, 6vh, 64px);
+  }
+}
+
+@media (max-width: 600px) {
+  .d5 {
+    --d5-card-w: min(80vw, 316px);
+  }
+  .d5 .d5-mark {
+    font-size: 25px;
+  }
+  .d5 .d5-trip-chip {
+    height: 40px;
+    padding: 0 13px 0 11px;
+    font-size: 13.5px;
+  }
+  .d5 .d5-sub {
+    font-size: 15.5px;
+  }
+  .d5 .d5-slider {
+    --thumb-w: 58px;
+  }
+  .d5 .d5-arrows {
+    display: none;
+  }
+  .d5 .d5-row {
+    gap: 12px;
+  }
+  .d5 .d5-hidden {
+    padding: 16px 16px 16px 18px;
+  }
+  .d5 .d5-hidden-title {
+    font-size: 23px;
+  }
+  .d5 .d5-dock button {
+    height: 44px;
+    padding: 0 14px 0 7px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d5 *,
+  .d5 *::before,
+  .d5 *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

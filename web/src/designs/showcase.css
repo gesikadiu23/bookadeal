@@ -1,0 +1,134 @@
+/* The switcher pill shown on every showcase design. Neutral on purpose, so it sits on any of them. */
+.sc-switch {
+  position: fixed;
+  z-index: 2000;
+  top: 8px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 2px;
+  border-radius: 999px;
+  background: rgba(20, 20, 28, 0.72);
+  color: #fff;
+  font: 600 12.5px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  transform: translateX(-50%);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.sc-switch a,
+.sc-switch button {
+  color: inherit;
+  font: inherit;
+}
+.sc-switch-arrow {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.sc-switch-arrow:hover,
+.sc-switch-name:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.sc-switch-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+.sc-switch-name {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sc-switch :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.sc-switch-menu {
+  position: absolute;
+  top: 38px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(20, 20, 28, 0.92);
+  transform: translateX(-50%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.sc-switch-menu a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.sc-switch-menu a:hover,
+.sc-switch-menu a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.12);
+}
+.sc-switch-menu b {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 11px;
+}
+.sc-switch-menu svg {
+  width: 15px;
+  height: 15px;
+}
+.sc-switch-menu hr {
+  width: 100%;
+  height: 1px;
+  margin: 4px 0;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* The index of designs, inside the normal site. */
+.sc-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.sc-index a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.sc-index a:hover {
+  border-color: var(--brand-120);
+}
+.sc-index b {
+  font-size: 18px;
+}
+.sc-index span {
+  color: var(--ink-3);
+}
+.sc-index em {
+  margin-top: auto;
+  color: var(--brand);
+  font-style: normal;
+  font-weight: 600;
+}

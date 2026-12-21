@@ -4,6 +4,7 @@ import { AuthProvider, RequireAuth } from "./auth/AuthContext";
 import { SiteLayout } from "./components/SiteLayout";
 import { Loading, ToastProvider } from "./components/ui";
 import HomePage from "./pages/HomePage";
+import { ShowcaseFrame } from "./designs/ShowcaseFrame";
 import SearchingPage from "./pages/SearchingPage";
 import ResultsPage from "./pages/ResultsPage";
 import PropertyPage from "./pages/PropertyPage";
@@ -25,6 +26,14 @@ const OwnerOffers = lazy(() => import("./pages/owner/OwnerOffers"));
 const OwnerBookings = lazy(() => import("./pages/owner/OwnerBookings"));
 
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+
+// Design concepts for showing people (/design-1 … /design-5), each in its own chunk.
+const DesignsIndex = lazy(() => import("./designs/DesignsIndex"));
+const Design1 = lazy(() => import("./designs/Design1"));
+const Design2 = lazy(() => import("./designs/Design2"));
+const Design3 = lazy(() => import("./designs/Design3"));
+const Design4 = lazy(() => import("./designs/Design4"));
+const Design5 = lazy(() => import("./designs/Design5"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
 const AdminProperties = lazy(() => import("./pages/admin/AdminProperties"));
@@ -39,8 +48,15 @@ export default function App() {
         <ToastProvider>
           <Suspense fallback={<Loading />}>
             <Routes>
+              {/* Showcase designs: full screen, without the site's header and footer. */}
+              <Route path="design-1" element={<ShowcaseFrame n={1}><Design1 /></ShowcaseFrame>} />
+              <Route path="design-2" element={<ShowcaseFrame n={2}><Design2 /></ShowcaseFrame>} />
+              <Route path="design-3" element={<ShowcaseFrame n={3}><Design3 /></ShowcaseFrame>} />
+              <Route path="design-4" element={<ShowcaseFrame n={4}><Design4 /></ShowcaseFrame>} />
+              <Route path="design-5" element={<ShowcaseFrame n={5}><Design5 /></ShowcaseFrame>} />
               <Route element={<SiteLayout />}>
                 <Route index element={<HomePage />} />
+                <Route path="designs" element={<DesignsIndex />} />
                 <Route path="search/finding" element={<SearchingPage />} />
                 {/* The old optional refine step: links to it now go through the search screen. */}
                 <Route path="search/refine" element={<ToSearching />} />

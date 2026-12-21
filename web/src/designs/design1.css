@@ -1,0 +1,1003 @@
+/* Design 1, "Feed". Every selector is scoped under .d1.
+   Colour carries meaning here: Ionian turquoise is a price the owner has accepted (your budget), dusk apricot is a
+   price an owner may accept (hidden deals), foam white is a list price. */
+
+.d1 {
+  --sea: #031a24;
+  --deep: #0a2c38;
+  --deep-2: #12404f;
+  --foam: #eef5f2;
+  --mist: rgba(238, 245, 242, 0.76);
+  --faint: rgba(238, 245, 242, 0.18);
+  --ionian: #5ce6d2;
+  --dusk: #ffb27a;
+  --glass: rgba(3, 26, 36, 0.52);
+  --display: "Unbounded Variable", "Manrope Variable", system-ui, sans-serif;
+  --body: "Manrope Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --d1-drop: 1500ms;
+  /* The feed column: the whole screen on a phone, a phone-width column on wider screens. */
+  --col: 100%;
+  /* Room at the top for the design switcher pill, and on phones for the city tabs under it. */
+  --top-clear: 100px;
+  --bottom-safe: env(safe-area-inset-bottom, 0px);
+
+  position: relative;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--sea);
+  color: var(--foam);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.d1 h1,
+.d1 h2,
+.d1 h3 {
+  margin: 0;
+  color: var(--foam);
+  font-family: var(--display);
+  letter-spacing: -0.01em;
+}
+.d1 p {
+  margin: 0;
+}
+.d1 button {
+  cursor: pointer;
+}
+.d1 button:disabled {
+  cursor: default;
+}
+.d1 :focus-visible {
+  outline: 2px solid var(--foam);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--sea);
+}
+.d1 .d1-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Desktop backdrop: a blurred, darkened copy of the photo in view ---------- */
+.d1 .d1-backdrop {
+  display: none;
+}
+
+/* ---------- The column and the feed ---------- */
+.d1 .d1-stage {
+  position: relative;
+  z-index: 1;
+  width: var(--col);
+  height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--sea);
+}
+.d1 .d1-feed {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+.d1 .d1-feed::-webkit-scrollbar {
+  display: none;
+}
+.d1 .d1-item {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: var(--deep);
+}
+.d1 .d1-item:focus {
+  outline: none;
+}
+.d1 .d1-item:focus-visible {
+  outline: 2px solid rgba(238, 245, 242, 0.5);
+  outline-offset: -6px;
+  box-shadow: none;
+}
+
+.d1 .d1-photo {
+  position: absolute;
+  inset: 0;
+}
+.d1 .d1-photo img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  animation: d1-fade 0.45s ease-out;
+}
+.d1 .d1-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(3, 26, 36, 0.97) 0%, rgba(3, 26, 36, 0.86) 28%, rgba(3, 26, 36, 0.3) 56%, rgba(3, 26, 36, 0) 70%),
+    linear-gradient(to bottom, rgba(3, 26, 36, 0.6) 0, rgba(3, 26, 36, 0) 170px);
+}
+
+/* ---------- Caption: price, name, place, stars, rating, room ---------- */
+.d1 .d1-caption {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 96px calc(26px + var(--bottom-safe)) 20px;
+}
+.d1 .d1-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.d1 .d1-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--faint);
+  color: var(--foam);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.d1 .d1-tag svg {
+  width: 15px;
+  height: 15px;
+}
+.d1 .d1-tag-instant {
+  color: var(--ionian);
+  box-shadow: inset 0 0 0 1px rgba(92, 230, 210, 0.55);
+}
+.d1 .d1-tag-hidden {
+  color: var(--dusk);
+  box-shadow: inset 0 0 0 1px rgba(255, 178, 122, 0.55);
+}
+
+.d1 .d1-was {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-height: 21px;
+  color: var(--mist);
+  font-size: 14px;
+  font-weight: 600;
+}
+.d1 .d1-strike {
+  position: relative;
+  color: var(--mist);
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  animation: d1-rise 0.35s var(--ease-out);
+}
+/* The line drawn through the list price as it falls. */
+.d1 .d1-strike::after {
+  content: "";
+  position: absolute;
+  top: 52%;
+  left: -3px;
+  right: -3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ionian);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: d1-strike 0.55s var(--ease-out) 0.1s forwards;
+}
+.d1 .d1-saving {
+  color: var(--ionian);
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+}
+.d1 .d1-price[data-phase="done"] .d1-saving {
+  opacity: 1;
+}
+
+.d1 .d1-now {
+  margin-top: 2px;
+  color: var(--foam);
+  font-family: var(--display);
+  font-size: clamp(44px, 14vw, 58px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.d1 .d1-now[data-long] {
+  font-size: clamp(36px, 11vw, 48px);
+}
+/* While it falls, the number cools from list-price white to the guest's turquoise. */
+.d1 .d1-price[data-kind="instant"][data-phase="drop"] .d1-now,
+.d1 .d1-price[data-kind="instant"][data-phase="done"] .d1-now {
+  color: var(--ionian);
+  transition: color var(--d1-drop) linear;
+}
+.d1 .d1-price[data-kind="hidden"] .d1-now {
+  color: var(--dusk);
+}
+.d1 .d1-note {
+  margin-top: 6px;
+  color: var(--mist);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.d1 .d1-name {
+  display: -webkit-box;
+  margin-top: 18px;
+  overflow: hidden;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.18;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.d1 .d1-name-link,
+.d1 .d1-name-link:hover {
+  color: var(--foam);
+}
+.d1 .d1-name-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.d1 .d1-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 7px;
+  color: var(--mist);
+  font-size: 14px;
+  font-weight: 600;
+}
+.d1 .d1-meta svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: -4px;
+}
+.d1 .d1-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.d1 .d1-score {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--foam);
+  color: var(--sea);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* ---------- Right-side action rail ---------- */
+.d1 .d1-rail {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  bottom: calc(30px + var(--bottom-safe));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 76px;
+}
+.d1 .d1-rail-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--foam);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.d1 .d1-ico {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--faint);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background-color 0.2s;
+}
+.d1 .d1-ico svg {
+  width: 23px;
+  height: 23px;
+}
+.d1 .d1-rail-btn:not(:disabled):hover .d1-ico {
+  background: rgba(3, 26, 36, 0.78);
+}
+.d1 .d1-heart[aria-pressed="true"] svg {
+  fill: var(--foam);
+  animation: d1-pop 0.32s var(--ease-out);
+}
+
+/* The main action: the price on a disc. Turquoise for an instant deal, white for list price, apricot for a hidden deal. */
+.d1 .d1-go,
+.d1 .d1-go:hover {
+  display: grid;
+  place-content: center;
+  gap: 3px;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: var(--foam);
+  color: var(--sea);
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  transition: transform 0.18s var(--ease-out);
+}
+.d1 .d1-go:hover {
+  transform: scale(1.05);
+}
+.d1 .d1-go[data-kind="instant"] {
+  background: var(--ionian);
+}
+.d1 .d1-go[data-kind="hidden"] {
+  background: var(--dusk);
+}
+.d1 .d1-go span {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+.d1 .d1-go b {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.d1 .d1-go b[data-long] {
+  font-size: 11.5px;
+}
+
+/* ---------- Hidden deal: no name, no photos ---------- */
+.d1 .d1-hidden {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--top-clear);
+  background: var(--deep);
+}
+.d1 .d1-veil {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  margin: 0 16px;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px dashed rgba(255, 178, 122, 0.5);
+  border-radius: 22px;
+  background: repeating-linear-gradient(135deg, rgba(255, 178, 122, 0.09) 0 2px, transparent 2px 14px);
+  color: var(--dusk);
+  text-align: center;
+}
+.d1 .d1-veil svg {
+  width: 30px;
+  height: 30px;
+}
+.d1 .d1-veil p {
+  max-width: 22ch;
+  font-size: 14px;
+  font-weight: 700;
+}
+.d1 .d1-hidden .d1-caption {
+  position: relative;
+  flex: none;
+  padding-top: 22px;
+}
+.d1 .d1-hidden .d1-name {
+  margin-top: 0;
+  margin-bottom: 10px;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+.d1 .d1-fine {
+  max-width: 34ch;
+  margin-top: 12px;
+  color: var(--mist);
+  font-size: 13px;
+}
+
+/* ---------- Typographic cards: no stays, end of the deals, end of the feed, loading, error ---------- */
+.d1 .d1-info,
+.d1 .d1-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 14px;
+  padding: var(--top-clear) 24px calc(56px + var(--bottom-safe));
+  background: var(--sea);
+}
+.d1 .d1-screen {
+  position: relative;
+  height: 100%;
+}
+.d1 .d1-screen > :not(.d1-screen-img) {
+  position: relative;
+}
+.d1 .d1-screen-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0.3;
+}
+.d1 .d1-statement {
+  max-width: 15ch;
+  font-size: clamp(25px, 7.4vw, 30px);
+  font-weight: 600;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+.d1 .d1-lede {
+  max-width: 34ch;
+  color: var(--mist);
+  font-size: 16px;
+  font-weight: 600;
+}
+.d1 .d1-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--mist);
+  font-size: 14px;
+  font-weight: 600;
+}
+.d1 .d1-hint svg {
+  width: 18px;
+  height: 18px;
+}
+.d1 .d1-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.d1 .d1-pill,
+.d1 .d1-pill:hover {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(238, 245, 242, 0.1);
+  box-shadow: inset 0 0 0 1px var(--faint);
+  color: var(--foam);
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.d1 .d1-pill:hover {
+  background: rgba(238, 245, 242, 0.18);
+}
+.d1 .d1-pill-solid,
+.d1 .d1-pill-solid:hover {
+  background: var(--foam);
+  box-shadow: none;
+  color: var(--sea);
+}
+.d1 .d1-pill:disabled {
+  opacity: 0.45;
+}
+.d1 .d1-sweep {
+  position: relative;
+  width: 200px;
+  height: 2px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--faint);
+}
+.d1 .d1-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--ionian);
+  animation: d1-sweep 1.3s ease-in-out infinite;
+}
+
+/* ---------- Top bar: city tabs and the budget chip, clear of the switcher pill ---------- */
+.d1 .d1-top {
+  position: fixed;
+  z-index: 40;
+  top: 52px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: var(--col);
+  padding: 0 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.d1 .d1-top > * {
+  pointer-events: auto;
+}
+.d1 .d1-cities {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.d1 .d1-cities::-webkit-scrollbar {
+  display: none;
+}
+.d1 .d1-city {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--faint);
+  color: var(--foam);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.d1 .d1-city:hover {
+  background: rgba(3, 26, 36, 0.78);
+}
+.d1 .d1-city[aria-pressed="true"] {
+  background: var(--foam);
+  box-shadow: none;
+  color: var(--sea);
+}
+.d1 .d1-budget {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1.5px var(--ionian);
+  color: var(--mist);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 34px;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.d1 .d1-budget b {
+  color: var(--ionian);
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+}
+.d1 .d1-budget:hover {
+  background: rgba(3, 26, 36, 0.78);
+}
+
+/* ---------- Desktop-only aids ---------- */
+.d1 .d1-nav,
+.d1 .d1-keys {
+  display: none;
+}
+
+/* ---------- Toast ---------- */
+.d1 .d1-toast-slot {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(24px + var(--bottom-safe));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.d1 .d1-toast {
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--foam);
+  color: var(--sea);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  animation: d1-rise 0.25s var(--ease-out);
+}
+
+/* ---------- Budget sheet ---------- */
+.d1 .d1-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: var(--col);
+  max-width: 100%;
+  max-height: 88dvh;
+  margin: 0 auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--deep);
+  color: var(--foam);
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+}
+.d1 .d1-sheet[open] {
+  animation: d1-sheet-in 0.32s var(--ease-out);
+}
+.d1 .d1-sheet::backdrop {
+  background: rgba(3, 26, 36, 0.62);
+}
+.d1 .d1-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 20px calc(24px + var(--bottom-safe));
+}
+.d1 .d1-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.d1 .d1-sheet-head h2 {
+  font-size: 21px;
+  font-weight: 600;
+}
+.d1 .d1-sheet-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(238, 245, 242, 0.1);
+  color: var(--foam);
+}
+.d1 .d1-sheet-close svg {
+  width: 20px;
+  height: 20px;
+}
+.d1 .d1-sheet-sub {
+  margin-top: -10px;
+  color: var(--mist);
+  font-size: 14px;
+  font-weight: 600;
+}
+.d1 .d1-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.d1 .d1-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(238, 245, 242, 0.07);
+  box-shadow: inset 0 0 0 1px var(--faint);
+  color: var(--foam);
+  text-align: left;
+}
+.d1 .d1-choice:hover {
+  background: rgba(238, 245, 242, 0.13);
+}
+.d1 .d1-choice b {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 600;
+}
+.d1 .d1-choice span {
+  color: var(--mist);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.d1 .d1-choice[aria-pressed="true"] {
+  background: var(--ionian);
+  box-shadow: none;
+  color: var(--sea);
+}
+.d1 .d1-choice[aria-pressed="true"] span {
+  color: rgba(3, 26, 36, 0.78);
+}
+.d1 .d1-custom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.d1 .d1-custom label {
+  color: var(--mist);
+  font-size: 14px;
+  font-weight: 700;
+}
+.d1 .d1-custom div {
+  display: flex;
+  gap: 8px;
+}
+.d1 .d1-custom input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(238, 245, 242, 0.08);
+  box-shadow: inset 0 0 0 1px var(--faint);
+  color: var(--foam);
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 500;
+}
+.d1 .d1-custom input::placeholder {
+  color: rgba(238, 245, 242, 0.45);
+}
+.d1 .d1-guests {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid var(--faint);
+  font-size: 15px;
+  font-weight: 700;
+}
+.d1 .d1-guests div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.d1 .d1-guests button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(238, 245, 242, 0.1);
+  color: var(--foam);
+}
+.d1 .d1-guests button:disabled {
+  opacity: 0.35;
+}
+.d1 .d1-guests svg {
+  width: 18px;
+  height: 18px;
+}
+.d1 .d1-guests output {
+  min-width: 2ch;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---------- Wider screens: a phone-width column over the blurred photo ---------- */
+@media (min-width: 720px) {
+  .d1 {
+    --col: clamp(380px, 54dvh, 460px);
+  }
+  .d1 .d1-backdrop {
+    position: fixed;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    background: var(--sea);
+  }
+  .d1 .d1-backdrop img {
+    position: absolute;
+    inset: -80px;
+    width: calc(100% + 160px);
+    height: calc(100% + 160px);
+    max-width: none;
+    object-fit: cover;
+    filter: blur(44px) saturate(1.15) brightness(0.4);
+    animation: d1-fade 0.8s ease-out;
+  }
+  .d1 .d1-stage {
+    box-shadow: 0 0 0 1px rgba(238, 245, 242, 0.08), 0 30px 90px rgba(0, 0, 0, 0.55);
+  }
+  .d1 .d1-nav {
+    position: fixed;
+    z-index: 30;
+    top: 50%;
+    left: calc(50% + var(--col) / 2 + 22px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transform: translateY(-50%);
+  }
+  .d1 .d1-nav button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(238, 245, 242, 0.12);
+    box-shadow: inset 0 0 0 1px var(--faint);
+    color: var(--foam);
+  }
+  .d1 .d1-nav button:not(:disabled):hover {
+    background: rgba(238, 245, 242, 0.22);
+  }
+  .d1 .d1-nav button:disabled {
+    opacity: 0.3;
+  }
+  .d1 .d1-nav svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .d1 {
+    /* The tabs move out beside the pill, so the column only needs room for the pill itself. */
+    --top-clear: 64px;
+  }
+  .d1 .d1-top {
+    top: 7px;
+    left: 0;
+    right: 0;
+    width: auto;
+    padding: 0 20px;
+    transform: none;
+  }
+  .d1 .d1-cities {
+    flex: 0 1 auto;
+    max-width: calc(50% - 170px);
+  }
+  .d1 .d1-budget {
+    margin-left: auto;
+  }
+  .d1 .d1-keys {
+    position: fixed;
+    z-index: 30;
+    left: 20px;
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: var(--mist);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .d1 .d1-keys span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .d1 .d1-keys kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: rgba(238, 245, 242, 0.12);
+    box-shadow: inset 0 -1px 0 rgba(238, 245, 242, 0.2);
+    color: var(--foam);
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .d1 .d1-scrim {
+    background:
+      linear-gradient(to top, rgba(3, 26, 36, 0.97) 0%, rgba(3, 26, 36, 0.86) 28%, rgba(3, 26, 36, 0.3) 56%, rgba(3, 26, 36, 0) 70%),
+      linear-gradient(to bottom, rgba(3, 26, 36, 0.45) 0, rgba(3, 26, 36, 0) 110px);
+  }
+}
+
+/* Very short screens: tighten the caption so it clears the rail and the top bar. */
+@media (max-height: 640px) {
+  .d1 .d1-tags {
+    margin-bottom: 8px;
+  }
+  .d1 .d1-name {
+    margin-top: 10px;
+    font-size: 19px;
+  }
+  .d1 .d1-rail {
+    gap: 10px;
+  }
+}
+
+/* ---------- Motion ---------- */
+@keyframes d1-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes d1-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes d1-strike {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes d1-pop {
+  40% {
+    transform: scale(1.3);
+  }
+}
+@keyframes d1-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@keyframes d1-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d1 *,
+  .d1 *::before,
+  .d1 *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .d1 .d1-strike::after {
+    animation-delay: 0s !important;
+  }
+  .d1 .d1-sweep::after {
+    width: 100%;
+    opacity: 0.6;
+    animation: none !important;
+  }
+}
